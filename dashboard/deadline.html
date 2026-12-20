@@ -1,0 +1,60 @@
+<!doctype html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>FAB Out 일정 · Affect</title>
+<link rel="icon" href="../assets/mark.svg">
+<link rel="stylesheet" href="../assets/dashboard.css">
+<style>
+:root{--bg:#f3f4fb;--fg:#201d42;--muted:#635f7f;--line:#e1dfee;--focus:#624be5}
+main{padding:36px 40px}
+header{margin-bottom:29px}h1{margin-bottom:9px}
+.graph{display:grid;grid-template-columns:333px 1fr 171px;align-items:center;width:100%;padding:0 23px}
+.scale{height:196px;background:#262344;color:white;border-radius:17px 17px 0 0}
+.scale small{color:#c6c0e1}
+.days{display:flex;height:100%;align-items:end}
+.days div{flex:1;text-align:center;font-size:14px}
+.days i{display:block;margin:7px auto;background:#a99afb;width:33px;border-radius:4px}
+.days b{display:block;padding:10px 0 13px;border-top:1px solid #514b70}
+.eta{text-align:right;display:flex;flex-direction:column;gap:3px}
+button.graph{height:66px;background:#fff;border-bottom:1px solid var(--line)}
+main .track{position:relative;height:100%;background:repeating-linear-gradient(90deg,transparent 0,transparent calc(6.25% - 1px),var(--line) calc(6.25% - 1px),var(--line) 6.25%)}
+main .track:before{content:'';position:absolute;inset:0 auto 0 0;width:18.75%;background:#ffecdf88}
+main .track i{position:absolute;top:29px;height:8px;background:#c7bdfb;border-radius:10px}
+main .track span{position:absolute;top:50%;display:grid;place-items:center;transform:translate(-50%,-50%);color:white;background:#614bd6;border-radius:50%;font-size:14px;font-weight:700}
+main .track .first{background:#d65128;outline:3px solid #ffbd9d;outline-offset:2px}
+footer{padding:22px 8px;font-size:16px;color:var(--muted)}
+</style>
+</head>
+<body>
+<nav aria-label="대시보드 탐색">
+  <a href="../#deadline" class="back"><img src="../assets/mark.svg" alt="">전체 보기</a>
+  <b>03　FAB Out 일정</b>
+  <div><a href="matrix.html" aria-label="이전 시안" title="공정별 집중도">←</a><a href="products.html" aria-label="다음 시안" title="제품별 영향 범위">→</a></div>
+</nav>
+<div class="viewport"><main aria-label="FAB Out 일정"></main></div>
+<dialog aria-label="사고 상세"></dialog>
+<script src="../assets/data.js"></script>
+<script src="../assets/dashboard.js"></script>
+<script>
+const maxDue=Math.max(...totals.due.map(d=>d.wafers));
+const xy=n=>100*(n-.5)/16;
+const rows=sorted(i=>-i.leadEta).map(i=>{
+  const lots=fab(i), days=[...new Set(lots.map(l=>l.etaDays))],lo=Math.min(...days),hi=Math.max(...days);
+  const marks=days.map(n=>{
+    const v=sum(lots.filter(l=>l.etaDays===n),l=>l.wf),d=26+v*.21;
+    return `<span class="${n===i.leadEta?'first':''}" style="left:${xy(n)}%;width:${d}px;height:${d}px">${v}</span>`;
+  }).join('');
+  return incident(i,identity(i)+`<span class="track"><i style="left:${xy(lo)}%;width:${xy(hi)-xy(lo)}%"></i>${marks}</span><span class="eta"><b>${due(i)}　${i.states.fabin}장</b><small>${i.lead.lotid}</small></span>`);
+}).join('');
+main.innerHTML=`<header class="between"><div><h1>FAB Out 일정</h1><small>${date} 기준　·　향후 16일</small></div>
+${metrics([['FAB In',fmt(totals.stageTotals[1].wafers)+'장'],['3일 내 선두 도착',soon+'건'],['3일 내 예정',sum(totals.due.slice(0,4),d=>d.wafers)+'장']])}</header>
+<section class="graph scale"><div><h2>일별 도착 물량</h2><small>원 안의 숫자는 웨이퍼 수입니다.</small></div>
+<div class="days">${totals.due.slice(1,17).map(d=>`<div>${d.wafers||''}<i style="height:${100*d.wafers/maxDue}px;background:${d.day<=3?'#ffa274':'#aea4fc'}"></i><b>+${d.day}일</b></div>`).join('')}</div>
+<div class="eta"><b>선두 / FAB In</b><small>선두 lot ID</small></div></section>${rows}
+<footer class="between">${legend([['선두 lot 도착일','#d65128'],['그 외 도착일','#614bd6'],['첫 도착부터 마지막 도착까지','#c7bdfb']])}<b>하루 최대 ${maxDue}장</b></footer>`;
+main.querySelectorAll('button').forEach(b=>b.className='graph');
+</script>
+</body>
+</html>

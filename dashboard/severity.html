@@ -1,0 +1,86 @@
+<!doctype html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>심각도별 대응 현황 · Affect</title>
+<link rel="icon" href="../assets/mark.svg">
+<link rel="stylesheet" href="../assets/dashboard.css">
+<style>
+:root{--bg:#1b162a;--fg:#fffafd;--muted:#c5bbd3;--line:#4b415d;--focus:#fff;--face:Bahnschrift}
+main{padding:43px 56px}
+header{height:92px;border-bottom:1px solid var(--line);padding-bottom:18px}
+header h1{font-size:42px}
+header small{display:block;margin-top:7px}
+main .metrics b{font-size:30px}
+.layout{display:grid;grid-template-columns:450px 1fr 450px;height:839px;align-items:center}
+.side{display:grid;gap:44px}
+.group h2{font-size:25px;color:var(--ink);border-bottom:2px solid var(--ink);padding-bottom:12px;margin-bottom:4px}
+.group h2 span{font-size:19px}
+main button{width:100%;border-bottom:1px solid var(--line);height:108px;padding:0 8px;display:flex;align-items:center;justify-content:space-between}
+main button small{font-size:16px}
+main button b{font-size:35px}
+main button b small{font-weight:400;margin-left:5px}
+.sun{width:750px;height:750px;position:relative;margin:auto}
+.disc{border-radius:50%;position:absolute;display:grid;place-content:center;text-align:center}
+.outside{inset:0}
+.inside{inset:135px;border:6px solid var(--bg)}
+.hub{inset:227px;background:var(--bg);color:var(--fg)}
+.hub b{display:block;font-size:77px;line-height:1.15;letter-spacing:-3px;margin:10px 0 4px}
+.hub small{font-size:18px}
+.sun label{position:absolute;color:#21192e;text-align:center;transform:translate(-50%,-50%);font-weight:700;font-size:21px}
+.sun label span{display:block;font-size:16px}
+footer{border-top:1px solid var(--line);height:70px;color:var(--muted);font-size:17px}
+</style>
+</head>
+<body>
+<nav aria-label="대시보드 탐색">
+  <a href="../#severity" class="back"><img src="../assets/mark.svg" alt="">전체 보기</a>
+  <b>10　심각도별 대응 현황</b>
+  <div><a href="shipping.html" aria-label="이전 시안" title="후공정·출하 추적">←</a><a href="volume.html" aria-label="다음 시안" title="단계별 물량 순위">→</a></div>
+</nav>
+<div class="viewport"><main aria-label="심각도별 대응 현황"></main></div>
+<dialog aria-label="사고 상세"></dialog>
+<script src="../assets/data.js"></script>
+<script src="../assets/dashboard.js"></script>
+<script>
+const groupNames=['주의','종결임박','관찰','긴급'];
+const shades=['#ffbe68','#9cabff','#6fded2','#ff818f'];
+const groups=groupNames.map((name,j)=>{
+  const items=sorted(i=>i.risk).filter(i=>i.sev===name);
+  return {name,items,color:shades[j],risk:sum(items,i=>i.risk)};
+});
+const tag=(angle,r,text)=>{
+  const rad=angle*Math.PI/180;
+  return `<label style="left:${375+r*Math.sin(rad)}px;top:${375-r*Math.cos(rad)}px">${text}</label>`;
+};
+const inner=[],outer=[],tags=[];
+let angle=0;
+for(const g of groups){
+  const start=angle;
+  g.items.forEach((i,n)=>{
+    const end=angle+i.risk/totals.risk*360;
+    const tone=`color-mix(in srgb,${g.color},white ${n%2?36:12}%)`;
+    outer.push(`var(--bg) ${angle}deg ${angle+.6}deg,${tone} ${angle+.6}deg ${end}deg`);
+    tags.push(tag((angle+end)/2,305,`${i.id}<span>${pct(i.risk,totals.risk)}</span>`));
+    angle=end;
+  });
+  inner.push(`var(--bg) ${start}deg ${start+.9}deg,${g.color} ${start+.9}deg ${angle}deg`);
+  tags.push(tag((angle+start)/2,190,g.name));
+}
+const list=ids=>`<div class="side">${ids.map(j=>{
+  const g=groups[j];
+  return `<section class="group" style="--ink:${g.color}"><h2 class="between">${g.name}　${g.items.length}건<span>${g.risk}장　·　${pct(g.risk,totals.risk)}</span></h2>
+    ${g.items.map(i=>incident(i,`<span class="identity"><small>${i.id}　${i.line}　${i.product}　·　${due(i)}</small><strong>${i.title}</strong></span><b>${i.risk}<small>장</small></b>`)).join('')}</section>`;
+}).join('')}</div>`;
+main.innerHTML=`<header class="between"><div><h1>심각도별 대응 현황</h1><small>사고별 잔여 위험 물량　/　${date}</small></div>
+${metrics([['사고',cases.length+'건'],['대상',fmt(totals.target)+'장'],['대상 중 잔여 위험',pct(totals.risk,totals.target)]])}</header>
+<div class="layout">${list([3,2])}
+  <div class="sun"><div class="disc outside" style="background:conic-gradient(${outer.join(',')})"></div>
+  <div class="disc inside" style="background:conic-gradient(${inner.join(',')})"></div>
+  <div class="disc hub"><small>잔여 위험</small><b>${fmt(totals.risk)}</b><small>웨이퍼 수량 (장)</small></div>${tags.join('')}</div>
+${list([0,1])}</div>
+<footer class="between"><span>안쪽은 심각도, 바깥쪽은 개별 사고가 전체 잔여 위험에서 차지하는 비중입니다.</span><span>잔여 위험 = FAB In + FAB Out + EDS</span></footer>`;
+</script>
+</body>
+</html>

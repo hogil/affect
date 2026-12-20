@@ -1,0 +1,53 @@
+<!doctype html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>공정별 집중도 · Affect</title>
+<link rel="icon" href="../assets/mark.svg">
+<link rel="stylesheet" href="../assets/dashboard.css">
+<style>
+:root{--bg:#091926;--fg:#e7f5ff;--muted:#97b1c7;--line:#233e51;--face:Bahnschrift;--focus:#8cf9e4}
+main{padding:33px 52px}
+header{height:91px;border-bottom:1px solid #385062}
+h1{margin-bottom:6px}
+.metrics{gap:60px}
+.gridhead,main button{display:grid;grid-template-columns:316px repeat(6,1fr) 114px 135px;align-items:center;width:100%;text-align:center}
+.gridhead{height:100px;color:var(--muted)}
+.gridhead b{font-size:23px;color:var(--c);display:block;margin-top:4px}
+main button{height:79px;border-top:1px solid var(--line)}
+main button:nth-child(even){background:#ffffff03}
+.identity,.gridhead span:first-child{text-align:left;padding-left:12px}
+.cell{height:100%;position:relative;display:flex;align-items:center;justify-content:center;border-left:1px solid var(--line);font-weight:700}
+.cell i{position:absolute;border-radius:50%;background:var(--c);width:var(--d);height:var(--d);opacity:.31}
+.cell b{z-index:1;color:var(--c);font-size:18px}
+.cell:empty:after{content:'·';color:#496279}
+main button>b{font-size:22px}
+footer{height:55px;border-top:1px solid #385062;color:var(--muted);font-size:15px}
+footer i{width:15px;height:15px;border:1px solid #bde3ee;border-radius:50%;display:inline-block;vertical-align:middle;margin-right:7px}
+</style>
+</head>
+<body>
+<nav aria-label="대시보드 탐색">
+  <a href="../#matrix" class="back"><img src="../assets/mark.svg" alt="">전체 보기</a>
+  <b>02　공정별 집중도</b>
+  <div><a href="volume.html" aria-label="이전 시안" title="단계별 물량 순위">←</a><a href="deadline.html" aria-label="다음 시안" title="FAB Out 일정">→</a></div>
+</nav>
+<div class="viewport"><main aria-label="공정별 집중도"></main></div>
+<dialog aria-label="사고 상세"></dialog>
+<script src="../assets/data.js"></script>
+<script src="../assets/dashboard.js"></script>
+<script>
+const maxStage=Math.max(...cases.flatMap(i=>Object.values(i.states)));
+const hues=['#ff898c','#54ebd6','#7ccaff','#b6a5ff','#ef9fdf','#c1e775'];
+main.innerHTML=`<header class="between"><div><h1>공정별 집중도</h1><small>원의 면적은 웨이퍼 수에 비례합니다.　·　${date}</small></div>
+${metrics([['사고',cases.length+'건'],['대상',fmt(totals.target)],['잔여 위험',fmt(totals.risk)],['HOLD',totals.holdLots],['P1',totals.p1Lots]])}</header>
+<div class="gridhead"><span>사고 / 제품</span>${totals.stageTotals.map((s,j)=>`<span>${s.label}<b style="--c:${hues[j]}">${fmt(s.wafers)}</b></span>`).join('')}<span>대상</span><span>선두 도착</span></div>
+${sorted(i=>i.states.fabin).map(i=>incident(i,identity(i)+stages.map(({key},j)=>{
+  const v=i.states[key];
+  return `<span class="cell" style="--c:${hues[j]};--d:${74*Math.sqrt(v/maxStage)}px">${v?'<i></i><b>'+v+'</b>':''}</span>`;
+}).join('')+`<b>${i.target}</b><b style="color:${i.leadEta<=3?hues[0]:'inherit'}">${due(i)}</b>`)).join('')}
+<footer class="between"><span>FAB In 물량순　　　·　물량 없음</span><span><i></i>12장　　 <i style="width:30px;height:30px"></i>50장　　 <i style="width:43px;height:43px"></i>100장</span><span>단위　웨이퍼 장수</span></footer>`;
+</script>
+</body>
+</html>

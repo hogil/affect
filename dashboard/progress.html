@@ -1,0 +1,69 @@
+<!doctype html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>공정 진행 위치 · Affect</title>
+<link rel="icon" href="../assets/mark.svg">
+<link rel="stylesheet" href="../assets/dashboard.css">
+<style>
+:root{--bg:#fff;--fg:#142e36;--muted:#47666c;--line:#c8dad9;--face:Bahnschrift;--focus:#068073}
+main{padding:32px 39px}
+header{height:89px}
+h1{font-size:35px}
+header small{display:block;margin-top:7px}
+.scale,main button{display:grid;align-items:center;grid-template-columns:305px 1fr 127px 115px 105px;width:100%;text-align:center}
+.scale{background:#163e43;color:#fff;height:53px;font-size:16px}
+.scale strong{padding-left:16px;text-align:left;font-size:21px}
+.marks{display:flex;justify-content:space-between;padding-right:8px}
+.marks span{position:relative}
+main button{height:76px;border-bottom:1px solid var(--line)}
+.identity{text-align:left;padding-left:16px}
+main section{margin-bottom:18px}
+.plot{background:linear-gradient(90deg,#f2f8f7 0 75%,#fff4db 75%);border-right:3px solid #ff9e39}
+.plot svg{overflow:visible}
+.blurb{font-size:16px;color:var(--muted)}
+main button b{font-size:21px}main button em{font-size:15px;font-style:normal;color:var(--muted)}
+</style>
+</head>
+<body>
+<nav aria-label="대시보드 탐색">
+  <a href="../#progress" class="back"><img src="../assets/mark.svg" alt="">전체 보기</a>
+  <b>07　공정 진행 위치</b>
+  <div><a href="loss.html" aria-label="이전 시안" title="폐기와 잔여 위험">←</a><a href="ledger.html" aria-label="다음 시안" title="라인별 사고 대장">→</a></div>
+</nav>
+<div class="viewport"><main aria-label="공정 진행 위치"></main></div>
+<dialog aria-label="사고 상세"></dialog>
+<script src="../assets/data.js"></script>
+<script src="../assets/dashboard.js"></script>
+<script>
+function dots(i){
+  const foil=i.fabOut,w=1187;
+  let svg=[0,1,2,3].map(n=>`<line x1="${w*n/4}" y1="0" x2="${w*n/4}" y2="74" stroke="#b7d1d2" stroke-dasharray="4 4"/>`).join('');
+  const taken=[];
+  const lots=[...i.goodLots,...i.lots].filter(l=>l.prog<foil).sort((a,b)=>a.prog-b.prog);
+  for(const l of lots){
+    const x=l.prog*w/foil,r=3+Math.sqrt(l.wf/25)*3;
+    const y=[37,22,52,8,66].find(v=>taken.every(([a,b])=>Math.hypot(x-a,v-b)>13))??37;
+    taken.push([x,y]);
+    const c=l.stage==='scrap'?'#c93837':l.stage?'#067874':'#829eaa';
+    const mark=l.stage==='scrap'?'<path d="M-5 -5L5 5M-5 5L5 -5" stroke="#c93837" stroke-width="3"/>':
+      `<circle r="${r}" fill="${l.stage?c:'white'}" stroke="${c}" stroke-width="2"/>`;
+    svg+=`<g transform="translate(${x} ${y})"><title>${l.lotid}　${l.wf}장　${l.prog}</title>${mark}${l===i.lead?'<circle r="10" fill="none" stroke="#aa5400" stroke-width="2.5"/>':''}</g>`;
+  }
+  return `<span class="plot"><svg viewBox="0 0 ${w} 74">${svg}</svg></span>`;
+}
+function family(name){
+  const rows=sorted(i=>i.lead.prog).filter(i=>i.family===name);
+  const out=rows[0].fabOut;
+  return `<section><div class="scale"><strong>${name}　${rows.length}건</strong><div class="marks">${[0,1,2,3,4].map(n=>'<span>'+n*out/4+'</span>').join('')}</div>
+    <span>선두 진행도</span><span>FAB In</span><span>도착</span></div>
+    ${rows.map(i=>incident(i,identity(i)+dots(i)+`<b>${i.lead.prog.toFixed(1)}</b><em>${i.states.fabin}장</em><b class="${i.leadEta<=3?'urgent':''}">${due(i)}</b>`)).join('')}</section>`;
+}
+main.innerHTML=`<header class="between"><div><h1>공정 진행 위치</h1><small>제품군별 선두 진행도순　·　${date}</small></div>
+${legend([['FAB In','#067874'],['양호 ○','#829eaa'],['Scrap ×','#c93837'],['선두 ◎','#aa5400'],['FAB Out 경계','#ff9e39']])}</header>
+${family('DRAM')}${family('Flash')}
+<div class="between blurb"><span>점 하나는 lot 한 개입니다. FAB Out 이전 물량만 표시합니다.</span><span>DRAM 0–40　 /　Flash 0–80</span></div>`;
+</script>
+</body>
+</html>

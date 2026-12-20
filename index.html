@@ -1,110 +1,88 @@
 <!doctype html>
 <html lang="ko">
 <head>
-  <meta charset="utf-8">
-  <meta name="viewport" content="width=device-width,initial-scale=1">
-  <title>Affect · 품질 사고 대시보드 20종</title>
-  <link rel="icon" href="affect.svg">
-  <link rel="stylesheet" href="gallery.css">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Affect · 품질 사고 대시보드</title>
+<meta name="description" content="반도체 품질 사고 10건을 물량, 진행도, 출하 단계 등 서로 다른 관점으로 보여주는 대시보드 시안 10개입니다.">
+<link rel="icon" href="assets/mark.svg">
+<link rel="stylesheet" href="assets/gallery.css">
 </head>
 <body>
+<aside>
+  <div class="brand"><img src="assets/mark.svg" width="36" height="36" alt="">Affect</div>
+  <nav aria-label="시안 바로가기">
+    <h2>시안 바로가기</h2>
+    <a href="dashboard/volume.html"><span>01</span>단계별 물량 순위</a>
+    <a href="dashboard/matrix.html"><span>02</span>공정별 집중도</a>
+    <a href="dashboard/deadline.html"><span>03</span>FAB Out 일정</a>
+    <a href="dashboard/products.html"><span>04</span>제품별 영향 범위</a>
+    <a href="dashboard/lots.html"><span>05</span>Lot 가동 현황</a>
+    <a href="dashboard/loss.html"><span>06</span>폐기와 잔여 위험</a>
+    <a href="dashboard/progress.html"><span>07</span>공정 진행 위치</a>
+    <a href="dashboard/ledger.html"><span>08</span>라인별 사고 대장</a>
+    <a href="dashboard/shipping.html"><span>09</span>후공정·출하 추적</a>
+    <a href="dashboard/severity.html"><span>10</span>심각도별 대응 현황</a>
+  </nav>
+  <div class="date">샘플 데이터　<time datetime="2026-12-19">2026.12.19</time></div>
+</aside>
+<main>
   <header>
-    <div class="container">
-      <div class="brand"><img width="33" height="33" src="affect.svg" alt="">Affect</div>
-      <span>샘플 데이터 <time datetime="2026-12-19">2026.12.19</time></span>
-    </div>
+    <h1>품질 사고 대시보드</h1>
+    <p>같은 사고 10건을 서로 다른 방식으로 비교합니다. 시안을 열고 사고명을 선택하면 보고서와 조치 내역을 볼 수 있습니다.</p>
   </header>
-  <main class="container">
-    <div class="heading">
-      <h1>품질 사고 대시보드</h1>
-      <fieldset aria-label="시리즈 선택">
-        <label><input name="series" type="radio" value="all" checked>전체 <small>20</small></label>
-        <label><input name="series" type="radio" value="aa">AA 시리즈 <small>10</small></label>
-        <label><input name="series" type="radio" value="y">Y 시리즈 <small>10</small></label>
-      </fieldset>
-    </div>
-    <div class="gallery">
-    <a class="study aa" href="views/aa01_tide.html" id="aa01_tide">
-      <img src="preview/aa01_tide.jpg?v=2" width="960" height="540" alt="">
-      <span><b>AA01</b>사고·양호 물량 비교<svg aria-hidden="true" viewBox="0 0 20 20"><path d="M4 16 16 4M5 4h11v11"/></svg></span>
+  <div class="gallery">
+    <a id="volume" href="dashboard/volume.html">
+      <img src="images/volume.jpg" alt="" width="960" height="540">
+      <h2><span>01</span>단계별 물량 순위<small>누적 막대</small></h2>
+      <p>사고별 대상 물량을 큰 순서대로 놓고 단계별 구성을 비교합니다.</p>
     </a>
-    <a class="study aa" href="views/aa02_ranking.html" id="aa02_ranking">
-      <img src="preview/aa02_ranking.jpg?v=2" width="960" height="540" alt="">
-      <span><b>AA02</b>지표별 물량 순위<svg aria-hidden="true" viewBox="0 0 20 20"><path d="M4 16 16 4M5 4h11v11"/></svg></span>
+    <a id="matrix" href="dashboard/matrix.html">
+      <img src="images/matrix.jpg" alt="" width="960" height="540">
+      <h2><span>02</span>공정별 집중도<small>버블 매트릭스</small></h2>
+      <p>원 크기와 수치로 물량이 몰린 공정을 찾습니다.</p>
     </a>
-    <a class="study aa" href="views/aa03_rain.html" id="aa03_rain">
-      <img src="preview/aa03_rain.jpg?v=2" width="960" height="540" alt="">
-      <span><b>AA03</b>공정별 대기 현황<svg aria-hidden="true" viewBox="0 0 20 20"><path d="M4 16 16 4M5 4h11v11"/></svg></span>
+    <a id="deadline" href="dashboard/deadline.html">
+      <img src="images/deadline.jpg" alt="" width="960" height="540">
+      <h2><span>03</span>FAB Out 일정<small>일정표</small></h2>
+      <p>선두 lot부터 마지막 lot까지 날짜별 도착 물량을 확인합니다.</p>
     </a>
-    <a class="study aa" href="views/aa04_pleats.html" id="aa04_pleats">
-      <img src="preview/aa04_pleats.jpg?v=2" width="960" height="540" alt="">
-      <span><b>AA04</b>구간별 묶음 막대<svg aria-hidden="true" viewBox="0 0 20 20"><path d="M4 16 16 4M5 4h11v11"/></svg></span>
+    <a id="products" href="dashboard/products.html">
+      <img src="images/products.jpg" alt="" width="960" height="540">
+      <h2><span>04</span>제품별 영향 범위<small>트리맵</small></h2>
+      <p>제품 안에서 사고가 차지하는 비중을 면적으로 비교합니다.</p>
     </a>
-    <a class="study aa" href="views/aa05_barcode.html" id="aa05_barcode">
-      <img src="preview/aa05_barcode.jpg?v=2" width="960" height="540" alt="">
-      <span><b>AA05</b>구간별 lot 개수<svg aria-hidden="true" viewBox="0 0 20 20"><path d="M4 16 16 4M5 4h11v11"/></svg></span>
+    <a id="lots" href="dashboard/lots.html">
+      <img src="images/lots.jpg" alt="" width="960" height="540">
+      <h2><span>05</span>Lot 가동 현황<small>블록 차트</small></h2>
+      <p>작업이 멈춘 lot과 우선 처리할 lot을 구분합니다.</p>
     </a>
-    <a class="study aa" href="views/aa06_quartiles.html" id="aa06_quartiles">
-      <img src="preview/aa06_quartiles.jpg?v=2" width="960" height="540" alt="">
-      <span><b>AA06</b>진행도 중앙값과 분포<svg aria-hidden="true" viewBox="0 0 20 20"><path d="M4 16 16 4M5 4h11v11"/></svg></span>
+    <a id="loss" href="dashboard/loss.html">
+      <img src="images/loss.jpg" alt="" width="960" height="540">
+      <h2><span>06</span>폐기와 잔여 위험<small>양방향 막대</small></h2>
+      <p>이미 폐기한 물량과 위험이 남은 물량을 비교합니다.</p>
     </a>
-    <a class="study aa" href="views/aa07_sunrise.html" id="aa07_sunrise">
-      <img src="preview/aa07_sunrise.jpg" width="960" height="540" alt="" loading="lazy">
-      <span><b>AA07</b>FAB Out 통과 비율<svg aria-hidden="true" viewBox="0 0 20 20"><path d="M4 16 16 4M5 4h11v11"/></svg></span>
+    <a id="progress" href="dashboard/progress.html">
+      <img src="images/progress.jpg" alt="" width="960" height="540">
+      <h2><span>07</span>공정 진행 위치<small>점 분포도</small></h2>
+      <p>제품별 FAB Out 경계에 가까운 lot을 찾습니다.</p>
     </a>
-    <a class="study aa" href="views/aa08_priority.html" id="aa08_priority">
-      <img src="preview/aa08_priority.jpg?v=2" width="960" height="540" alt="" loading="lazy">
-      <span><b>AA08</b>상태와 우선순위<svg aria-hidden="true" viewBox="0 0 20 20"><path d="M4 16 16 4M5 4h11v11"/></svg></span>
+    <a id="ledger" href="dashboard/ledger.html">
+      <img src="images/ledger.jpg" alt="" width="960" height="540">
+      <h2><span>08</span>라인별 사고 대장<small>라인별 집계표</small></h2>
+      <p>라인별 합계와 개별 사고의 수치를 함께 봅니다.</p>
     </a>
-    <a class="study aa" href="views/aa09_flow.html" id="aa09_flow">
-      <img src="preview/aa09_flow.jpg" width="960" height="540" alt="" loading="lazy">
-      <span><b>AA09</b>공정 속 물량의 흐름<svg aria-hidden="true" viewBox="0 0 20 20"><path d="M4 16 16 4M5 4h11v11"/></svg></span>
+    <a id="shipping" href="dashboard/shipping.html">
+      <img src="images/shipping.jpg" alt="" width="960" height="540">
+      <h2><span>09</span>후공정·출하 추적<small>칸반 보드</small></h2>
+      <p>출하 여부와 후공정 진입 여부로 사고를 분류합니다.</p>
     </a>
-    <a class="study aa" href="views/aa10_ternary.html" id="aa10_ternary">
-      <img src="preview/aa10_ternary.jpg?v=2" width="960" height="540" alt="" loading="lazy">
-      <span><b>AA10</b>사고 물량 구성비<svg aria-hidden="true" viewBox="0 0 20 20"><path d="M4 16 16 4M5 4h11v11"/></svg></span>
+    <a id="severity" href="dashboard/severity.html">
+      <img src="images/severity.jpg" alt="" width="960" height="540">
+      <h2><span>10</span>심각도별 대응 현황<small>선버스트</small></h2>
+      <p>심각도별 잔여 위험과 개별 사고의 비중을 확인합니다.</p>
     </a>
-    <a class="study y" href="views/y01_dies.html" id="y01_dies">
-      <img src="preview/y01_dies.jpg?v=2" width="960" height="540" alt="" loading="lazy">
-      <span><b>Y01</b>웨이퍼 물량 지도<svg aria-hidden="true" viewBox="0 0 20 20"><path d="M4 16 16 4M5 4h11v11"/></svg></span>
-    </a>
-    <a class="study y" href="views/y02_exposure.html" id="y02_exposure">
-      <img src="preview/y02_exposure.jpg?v=2" width="960" height="540" alt="" loading="lazy">
-      <span><b>Y02</b>도착일과 잔여 위험<svg aria-hidden="true" viewBox="0 0 20 20"><path d="M4 16 16 4M5 4h11v11"/></svg></span>
-    </a>
-    <a class="study y" href="views/y03_fishbone.html" id="y03_fishbone">
-      <img src="preview/y03_fishbone.jpg?v=2" width="960" height="540" alt="" loading="lazy">
-      <span><b>Y03</b>원인별 특성요인도<svg aria-hidden="true" viewBox="0 0 20 20"><path d="M4 16 16 4M5 4h11v11"/></svg></span>
-    </a>
-    <a class="study y" href="views/y04_gauges.html" id="y04_gauges">
-      <img src="preview/y04_gauges.jpg?v=2" width="960" height="540" alt="" loading="lazy">
-      <span><b>Y04</b>사고별 위험 비율<svg aria-hidden="true" viewBox="0 0 20 20"><path d="M4 16 16 4M5 4h11v11"/></svg></span>
-    </a>
-    <a class="study y" href="views/y05_calendar.html" id="y05_calendar">
-      <img src="preview/y05_calendar.jpg?v=2" width="960" height="540" alt="" loading="lazy">
-      <span><b>Y05</b>FAB Out 달력<svg aria-hidden="true" viewBox="0 0 20 20"><path d="M4 16 16 4M5 4h11v11"/></svg></span>
-    </a>
-    <a class="study y" href="views/y06_cascade.html" id="y06_cascade">
-      <img src="preview/y06_cascade.jpg?v=2" width="960" height="540" alt="" loading="lazy">
-      <span><b>Y06</b>공정별 도달 물량<svg aria-hidden="true" viewBox="0 0 20 20"><path d="M4 16 16 4M5 4h11v11"/></svg></span>
-    </a>
-    <a class="study y" href="views/y07_petals.html" id="y07_petals">
-      <img src="preview/y07_petals.jpg?v=2" width="960" height="540" alt="" loading="lazy">
-      <span><b>Y07</b>Lot별 물량 구성<svg aria-hidden="true" viewBox="0 0 20 20"><path d="M4 16 16 4M5 4h11v11"/></svg></span>
-    </a>
-    <a class="study y" href="views/y08_mosaic.html" id="y08_mosaic">
-      <img src="preview/y08_mosaic.jpg?v=2" width="960" height="540" alt="" loading="lazy">
-      <span><b>Y08</b>단계별 면적 비교<svg aria-hidden="true" viewBox="0 0 20 20"><path d="M4 16 16 4M5 4h11v11"/></svg></span>
-    </a>
-    <a class="study y" href="views/y09_pendulum.html" id="y09_pendulum">
-      <img src="preview/y09_pendulum.jpg?v=2" width="960" height="540" alt="" loading="lazy">
-      <span><b>Y09</b>HOLD와 대기 일수<svg aria-hidden="true" viewBox="0 0 20 20"><path d="M4 16 16 4M5 4h11v11"/></svg></span>
-    </a>
-    <a class="study y" href="views/y10_circuit.html" id="y10_circuit">
-      <img src="preview/y10_circuit.jpg?v=2" width="960" height="540" alt="" loading="lazy">
-      <span><b>Y10</b>사고 공정별 분기<svg aria-hidden="true" viewBox="0 0 20 20"><path d="M4 16 16 4M5 4h11v11"/></svg></span>
-    </a>
-    </div>
-  </main>
+  </div>
+</main>
 </body>
 </html>

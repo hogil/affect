@@ -1,0 +1,69 @@
+<!doctype html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>라인별 사고 대장 · Affect</title>
+<link rel="icon" href="../assets/mark.svg">
+<link rel="stylesheet" href="../assets/dashboard.css">
+<style>
+:root{--bg:#fdfdfc;--fg:#1e242b;--muted:#565e67;--line:#d6dbe0;--focus:#0569c0}
+main{padding:30px 42px}
+header.between{height:100px;align-items:baseline}
+h1{font-size:43px;letter-spacing:-2px}
+header p{margin-top:6px;color:var(--muted);font-size:17px}
+header b{font:24px Consolas}
+.sheet{border-top:3px solid}
+.labels,.group,.total{display:grid;grid-template-columns:207px 1fr}
+.labels,.total{align-items:center;height:58px}
+.labels>strong,.total>strong{padding-left:22px}
+.group{border-top:2px solid #1e242b}
+.group aside{padding:24px 22px;background:#f1f3f5}
+.group aside h2{font:700 40px/1.4 Consolas}
+.group aside p{margin:7px 0 20px;color:var(--muted)}
+.group aside b{display:block;font-size:22px}
+.cells{display:grid;grid-template-columns:115px 1fr 112px 110px 100px 115px 100px 85px 75px 135px 90px;align-items:stretch}
+.cells>*{display:flex;align-items:center;justify-content:center}
+.cells>*:nth-child(2){justify-content:start;padding-left:13px}
+.cells>*:nth-child(4){border-right:1px solid var(--line)}
+main button{height:75px;width:100%;border-top:1px solid var(--line);font-size:19px}
+main button:first-child{border-top:0}
+main button b{font-size:24px;font-weight:600}
+main button .number,main button .lot{font:18px Consolas;color:var(--muted)}
+.cells .hot{background:rgb(var(--rgb) / var(--opacity));border-left:1px solid #fff}
+.cells .critical{color:#b72b26;font-weight:700}
+.total{background:#1e242b;color:#fff;height:66px;font-size:21px}
+footer{height:60px;font-size:16px;color:var(--muted)}
+
+</style>
+</head>
+<body>
+<nav aria-label="대시보드 탐색">
+  <a href="../#ledger" class="back"><img src="../assets/mark.svg" alt="">전체 보기</a>
+  <b>08　라인별 사고 대장</b>
+  <div><a href="progress.html" aria-label="이전 시안" title="공정 진행 위치">←</a><a href="shipping.html" aria-label="다음 시안" title="후공정·출하 추적">→</a></div>
+</nav>
+<div class="viewport"><main aria-label="라인별 사고 대장"></main></div>
+<dialog aria-label="사고 상세"></dialog>
+<script src="../assets/data.js"></script>
+<script src="../assets/dashboard.js"></script>
+<script>
+const fields=[['대상',i=>i.target],['잔여 위험',i=>i.risk,'58 160 203'],['폐기',i=>i.scrap,'240 127 54'],['HOLD',hold,'229 179 48'],['P1',priority,'156 124 221']];
+const heading=['사고 ID','사고명','제품','심각도',...fields.map(([s])=>s),'선두 lot','도착'];
+const maxima=fields.map(([,get])=>Math.max(...cases.map(get)));
+const entry=i=>incident(i,`<span class="cells">
+  <span class="number">${i.id}</span><strong>${i.title}</strong><span>${i.product}</span>
+  <span class="${i.sev==='긴급'?'critical':''}">${i.sev}</span>
+  ${fields.map(([,get,c],j)=>c?`<b class="hot" style="--rgb:${c};--opacity:${.55*get(i)/maxima[j]}">${get(i)}</b>`:`<b>${get(i)}</b>`).join('')}
+  <span class="lot">${i.lead.lotid}</span><strong class="${i.leadEta<=3?'critical':''}">${due(i)}</strong></span>`);
+main.innerHTML=`<header class="between"><div><h1>라인별 사고 대장</h1><p>3개 라인　/　사고 ${cases.length}건　/　라인 내 잔여 위험순</p></div><b>${date}</b></header>
+<div class="sheet"><div class="labels"><strong>생산 라인</strong><div class="cells">${heading.map(s=>'<strong>'+s+'</strong>').join('')}</div></div>
+${totals.byLine.slice().sort((a,b)=>a.name.localeCompare(b.name)).map(line=>`<section class="group">
+  <aside><h2>${line.name}</h2><p>사고 ${line.count}건</p><small>잔여 위험</small><b>${fmt(line.risk)}장</b></aside>
+  <div>${sorted(i=>i.risk).filter(i=>i.line===line.name).map(entry).join('')}</div></section>`).join('')}
+<div class="total"><strong>전 라인 합계</strong><div class="cells"><span></span><span>사고 ${cases.length}건</span><span></span><span></span>
+${fields.map(([,get])=>'<b>'+fmt(sum(cases,get))+'</b>').join('')}</div></div></div>
+<footer class="between"><span>같은 열에서 색이 진할수록 수치가 큽니다.</span><span>대상 · 잔여 위험 · 폐기 단위는 장, HOLD · P1 단위는 lot입니다.</span></footer>`;
+</script>
+</body>
+</html>
