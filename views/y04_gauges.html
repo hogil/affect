@@ -1,0 +1,58 @@
+<!doctype html>
+<html lang="ko">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Affect · 사고별 위험 비율</title>
+  <link rel="stylesheet" href="x_common.css">
+  <link rel="icon" href="../affect.svg">
+</head>
+<body>
+<nav aria-label="시안 이동">
+  <a href="../#y04_gauges"><span aria-hidden="true">←</span> 목록</a>
+  <strong><b>Y04</b>사고별 위험 비율</strong>
+  <div>
+    <a href="y03_fishbone.html" aria-label="이전 시안">‹</a>
+    <a href="y05_calendar.html" aria-label="다음 시안">›</a>
+  </div>
+</nav>
+<main aria-label="사고별 위험 비율"></main>
+<dialog aria-label="사고 상세"></dialog>
+<script src="data.js"></script>
+<script src="wave.js"></script>
+<script src="w_common.js"></script>
+<script src="x_common.js"></script>
+<script src="y_common.js"></script>
+<script>
+theme(['#171a1b','#242829','#f6f7ef','#c1c7c4','#f7b535','#74dfce','#444a4b'],'Bahnschrift',true);
+function gauge(i,x,y,r){
+  const f=i.risk/i.target, angle=t=>(1+t)*Math.PI;
+  const pt=(t,a)=>[r*a*Math.cos(angle(t)),r*a*Math.sin(angle(t))];
+  const arc=(from,to,col,width)=>path('M'+pt(from,1)+'A'+r+' '+r+' 0 0 1 '+pt(to,1),'none',col,width);
+  let s=arc(0,1,rule,r*.09)+arc(0,f,accent,r*.09);
+  for(let n=0;n<=40;n++){
+    const a=n/40,b=n%10===0;
+    s+=line(...pt(a,.9),...pt(a,b?.76:.84),b?ink:muted,b?2:1);
+    if(b){const [xx,yy]=pt(a,.64);s+=mid(xx,yy+3,n*2.5,11,muted,600)}
+  }
+  s+=path('M-5 5L'+pt(f,.88)+'L5 5Z',ink)+dot(0,0,8,paper,ink,2);
+  s+=mid(0,35,share(i.risk,i.target),26,accent,700);
+  return group(x,y,s);
+}
+let page=box(0,0,343,1080,'#101313')+txt(23,51,'잔여 위험 비율',29,ink,700)+txt(24,83,'잔여 위험 ÷ 대상 물량',15,muted,600);
+page+=txt(21,158,share(k.risk,k.target),60,accent,700)+txt(154,152,'전체 물량 기준',14,muted);
+page+=metrics(25,190,323,256,2,25)+rail(24,468,295,599);
+page+=txt(367,43,'사고별 잔여 비율순',21,ink,700)+key(697,42,883)+end(1890,43,DATA.todayFull,16,muted,600);
+list.slice().sort((a,b)=>b.risk/b.target-a.risk/a.target).forEach((i,n)=>{
+  const x=360+n%5*311,y=73+Math.floor(n/5)*500;
+  let s=txt(16,30,i.id+'  '+i.product,14,muted,600)+end(281,31,W.lead(i).d,20,W.lead(i).soon?red:ink,700);
+  s+=txt(16,63,i.title,18,ink,700)+gauge(i,149,213,118);
+  s+=mid(149,275,'잔여 '+i.risk+'장  /  대상 '+i.target+'장',14,ink,600)+group(12,284,diagram(i,274,92));
+  s+=group(16,383,lead(i,266,15)+breakdown(i,271,37));
+  s+=seq(2,j=>dot(14+270*j,470,3.5,bg,rule,1.5));
+  page+=tile(i,x,y,298,486,s,18);
+});
+render(page,i=>gauge(i,470,162,149));
+</script>
+</body>
+</html>

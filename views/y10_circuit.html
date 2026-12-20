@@ -1,0 +1,60 @@
+<!doctype html>
+<html lang="ko">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Affect · 사고 공정별 분기</title>
+  <link rel="stylesheet" href="x_common.css">
+  <link rel="icon" href="../affect.svg">
+</head>
+<body>
+<nav aria-label="시안 이동">
+  <a href="../#y10_circuit"><span aria-hidden="true">←</span> 목록</a>
+  <strong><b>Y10</b>사고 공정별 분기</strong>
+  <div>
+    <a href="y09_pendulum.html" aria-label="이전 시안">‹</a>
+    <a href="aa01_tide.html" aria-label="다음 시안">›</a>
+  </div>
+</nav>
+<main aria-label="사고 공정별 분기"></main>
+<dialog aria-label="사고 상세"></dialog>
+<script src="data.js"></script>
+<script src="wave.js"></script>
+<script src="w_common.js"></script>
+<script src="x_common.js"></script>
+<script src="y_common.js"></script>
+<script>
+theme(['#071820','#0e2630','#ecfff9','#97bcc3','#43e6ce','#ffd45e','#24505c'],'Consolas',true);
+palette(['#ff7371','#43e6ce','#66aeff','#ba9dff','#ff9dcc','#9fdb63']);
+function circuit(i,w,h) {
+  const cy=h/2, chipW=Math.min(144,w*.4), right=w-chipW, exit=right-21;
+  const slots=i.steps.length, dx=h/slots;
+  let s=box(0,cy-26,93,52,'#153b47',5)+mid(46,cy-5,'FAB In',14,muted,600)+mid(46,cy+17,i.states.fabin+'장',18,accent,700);
+  i.steps.forEach((step,j)=>{
+    const amount=total(i.lots.filter(l=>l.stage==='fabin'&&l.step===step));
+    const y=dx*(j+.5), port=cy+(j-(slots-1)/2)*12;
+    const stroke=1.6+amount/i.states.fabin*6;
+    const turn=132+Math.abs(j-(slots-1)/2)*12;
+    s+=path('M93 '+port+'H'+(turn-12)+'L'+turn+' '+y+'H'+right,'none',accent,stroke,.76);
+    s+=dot(93,port,3.7,ink)+dot(exit,y,4,paper,accent,2);
+    s+=box(right,y-16,chipW,32,rule,4)+txt(right+6,y+5,step,13,ink,600)+end(w-7,y+5,amount,14,accent,700);
+  });
+  return s;
+}
+let page=txt(30,50,'사고 공정별 분기',32,ink,700)+txt(30,85,'연결선이 굵을수록 해당 공정의 FAB In 물량이 많습니다.',15,muted);
+page+=metrics(754,23,1180,72,7,29)+line(26,107,1894,107,rule);
+page+=txt(28,141,'관련 공정 수가 많은 순',16,accent,600)+key(504,140,936)+end(1886,140,DATA.todayFull,16,muted);
+const order=list.slice().sort((a,b)=>b.steps.length-a.steps.length);
+order.forEach((i,n)=>{
+  const col=n%5,x=20+378*col,y=n<5?163:724;
+  let s=group(15,11,shortInfo(i,335)+group(0,67,circuit(i,336,109))+group(0,177,diagram(i,336,86))+breakdown(i,341,282));
+  s+=path('M0 25V0H30M334 0H364V25M364 313V338H334M30 338H0V313','none',accent,1.5);
+  page+=tile(i,x,y,364,338,s,0);
+  const dy=n<5?501:724,sign=n<5?1:-1;
+  page+=seq(5,m=>line(x+149+m*17,dy,x+149+m*17,dy+sign*20,rule,2)+dot(x+149+m*17,dy+sign*20,2.8,accent));
+});
+page+=box(20,528,1876,167,'#10333e',8)+summary(43,543,1842,135);
+render(page,i=>group(99,9,circuit(i,742,191)));
+</script>
+</body>
+</html>

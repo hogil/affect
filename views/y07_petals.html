@@ -1,0 +1,52 @@
+<!doctype html>
+<html lang="ko">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Affect · Lot별 물량 구성</title>
+  <link rel="stylesheet" href="x_common.css">
+  <link rel="icon" href="../affect.svg">
+</head>
+<body>
+<nav aria-label="시안 이동">
+  <a href="../#y07_petals"><span aria-hidden="true">←</span> 목록</a>
+  <strong><b>Y07</b>Lot별 물량 구성</strong>
+  <div>
+    <a href="y06_cascade.html" aria-label="이전 시안">‹</a>
+    <a href="y08_mosaic.html" aria-label="다음 시안">›</a>
+  </div>
+</nav>
+<main aria-label="Lot별 물량 구성"></main>
+<dialog aria-label="사고 상세"></dialog>
+<script src="data.js"></script>
+<script src="wave.js"></script>
+<script src="w_common.js"></script>
+<script src="x_common.js"></script>
+<script src="y_common.js"></script>
+<script>
+theme(['#0a2521','#0a2521','#fffbe9','#bcd2bf','#ffd678','#79d6c7','#325748'],'Georgia',true);
+palette(['#ff766d','#ffd678','#79b7ef','#b3a2ff','#fa9bcd','#98dc71']);
+function flower(i,x,y,r){
+  const n=i.lots.length,pitch=2*Math.PI/n;
+  const petals=i.lots.map((l,j)=>{
+    const col=W.COL[l.stage], len=r*(.24+.76*l.wf/25),b=len*Math.tan(pitch*.49);
+    const d='M0 -15 C'+(-b)+' -30 '+(-b)+' '+(-len)+' 0 '+(-len)+' C'+b+' '+(-len)+' '+b+' -30 0 -15Z';
+    const mark=l.status==='HOLD'?dot(0,-len*.76,3.4,paper):'';
+    return '<g transform="rotate('+(360*j/n)+')">'+path(d,col,paper,1)+line(0,-20,0,-len*.91,paper,.8,.38)+mark+'</g>';
+  }).join('');
+  return group(x,y,petals+dot(0,0,21,paper,ink,1)+mid(0,6,n,17,ink,700));
+}
+let page=txt(29,61,'Lot별 물량 구성',36,ink,700)+txt(30,100,'꽃잎 하나가 lot 하나입니다. 길이는 웨이퍼 수, 검은 점은 HOLD를 나타냅니다.',15,muted);
+page+=metrics(836,28,1110,72,7,29)+line(28,126,1892,126,rule);
+page+=key(546,162,900)+txt(29,161,'사고 lot 수가 많은 순',16,ink,600)+end(1892,161,DATA.todayFull,16,muted);
+const coords=[[248,0],[726,0],[1204,0],[9,1],[486,1],[963,1],[1440,1],[248,2],[726,2],[1204,2]];
+list.slice().sort((a,b)=>b.lots.length-a.lots.length).forEach((i,n)=>{
+  const [x,row]=coords[n];
+  let s=flower(i,99,103,97)+group(205,20,shortInfo(i,244)+group(0,66,diagram(i,244,80))+amounts(i,248,167,13));
+  page+=tile(i,x,185+row*232,468,212,s,0,bg);
+});
+page+=line(28,887,1892,887,rule)+strip(10,907,1900,148);
+render(page,i=>flower(i,470,105,101));
+</script>
+</body>
+</html>

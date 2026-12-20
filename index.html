@@ -1,0 +1,110 @@
+<!doctype html>
+<html lang="ko">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width,initial-scale=1">
+  <title>Affect · 품질 사고 대시보드 20종</title>
+  <link rel="icon" href="affect.svg">
+  <link rel="stylesheet" href="gallery.css">
+</head>
+<body>
+  <header>
+    <div class="container">
+      <div class="brand"><img width="33" height="33" src="affect.svg" alt="">Affect</div>
+      <span>샘플 데이터 <time datetime="2026-12-19">2026.12.19</time></span>
+    </div>
+  </header>
+  <main class="container">
+    <div class="heading">
+      <h1>품질 사고 대시보드</h1>
+      <fieldset aria-label="시리즈 선택">
+        <label><input name="series" type="radio" value="all" checked>전체 <small>20</small></label>
+        <label><input name="series" type="radio" value="aa">AA 시리즈 <small>10</small></label>
+        <label><input name="series" type="radio" value="y">Y 시리즈 <small>10</small></label>
+      </fieldset>
+    </div>
+    <div class="gallery">
+    <a class="study aa" href="views/aa01_tide.html" id="aa01_tide">
+      <img src="preview/aa01_tide.jpg" width="960" height="540" alt="">
+      <span><b>AA01</b>공정 물결<svg aria-hidden="true" viewBox="0 0 20 20"><path d="M4 16 16 4M5 4h11v11"/></svg></span>
+    </a>
+    <a class="study aa" href="views/aa02_ranking.html" id="aa02_ranking">
+      <img src="preview/aa02_ranking.jpg" width="960" height="540" alt="">
+      <span><b>AA02</b>지표별 물량 순위<svg aria-hidden="true" viewBox="0 0 20 20"><path d="M4 16 16 4M5 4h11v11"/></svg></span>
+    </a>
+    <a class="study aa" href="views/aa03_rain.html" id="aa03_rain">
+      <img src="preview/aa03_rain.jpg" width="960" height="540" alt="">
+      <span><b>AA03</b>공정별 밀도와 대기<svg aria-hidden="true" viewBox="0 0 20 20"><path d="M4 16 16 4M5 4h11v11"/></svg></span>
+    </a>
+    <a class="study aa" href="views/aa04_pleats.html" id="aa04_pleats">
+      <img src="preview/aa04_pleats.jpg" width="960" height="540" alt="">
+      <span><b>AA04</b>구간별 물량 단면<svg aria-hidden="true" viewBox="0 0 20 20"><path d="M4 16 16 4M5 4h11v11"/></svg></span>
+    </a>
+    <a class="study aa" href="views/aa05_barcode.html" id="aa05_barcode">
+      <img src="preview/aa05_barcode.jpg" width="960" height="540" alt="">
+      <span><b>AA05</b>사고 물량 식별표<svg aria-hidden="true" viewBox="0 0 20 20"><path d="M4 16 16 4M5 4h11v11"/></svg></span>
+    </a>
+    <a class="study aa" href="views/aa06_quartiles.html" id="aa06_quartiles">
+      <img src="preview/aa06_quartiles.jpg" width="960" height="540" alt="">
+      <span><b>AA06</b>진행도 중앙값과 분포<svg aria-hidden="true" viewBox="0 0 20 20"><path d="M4 16 16 4M5 4h11v11"/></svg></span>
+    </a>
+    <a class="study aa" href="views/aa07_sunrise.html" id="aa07_sunrise">
+      <img src="preview/aa07_sunrise.jpg" width="960" height="540" alt="" loading="lazy">
+      <span><b>AA07</b>FAB Out 통과 비율<svg aria-hidden="true" viewBox="0 0 20 20"><path d="M4 16 16 4M5 4h11v11"/></svg></span>
+    </a>
+    <a class="study aa" href="views/aa08_priority.html" id="aa08_priority">
+      <img src="preview/aa08_priority.jpg" width="960" height="540" alt="" loading="lazy">
+      <span><b>AA08</b>상태와 우선순위<svg aria-hidden="true" viewBox="0 0 20 20"><path d="M4 16 16 4M5 4h11v11"/></svg></span>
+    </a>
+    <a class="study aa" href="views/aa09_flow.html" id="aa09_flow">
+      <img src="preview/aa09_flow.jpg" width="960" height="540" alt="" loading="lazy">
+      <span><b>AA09</b>공정 속 물량의 흐름<svg aria-hidden="true" viewBox="0 0 20 20"><path d="M4 16 16 4M5 4h11v11"/></svg></span>
+    </a>
+    <a class="study aa" href="views/aa10_ternary.html" id="aa10_ternary">
+      <img src="preview/aa10_ternary.jpg" width="960" height="540" alt="" loading="lazy">
+      <span><b>AA10</b>사고 물량 구성비<svg aria-hidden="true" viewBox="0 0 20 20"><path d="M4 16 16 4M5 4h11v11"/></svg></span>
+    </a>
+    <a class="study y" href="views/y01_dies.html" id="y01_dies">
+      <img src="preview/y01_dies.jpg" width="960" height="540" alt="" loading="lazy">
+      <span><b>Y01</b>웨이퍼 물량 지도<svg aria-hidden="true" viewBox="0 0 20 20"><path d="M4 16 16 4M5 4h11v11"/></svg></span>
+    </a>
+    <a class="study y" href="views/y02_exposure.html" id="y02_exposure">
+      <img src="preview/y02_exposure.jpg" width="960" height="540" alt="" loading="lazy">
+      <span><b>Y02</b>도착일과 잔여 위험<svg aria-hidden="true" viewBox="0 0 20 20"><path d="M4 16 16 4M5 4h11v11"/></svg></span>
+    </a>
+    <a class="study y" href="views/y03_fishbone.html" id="y03_fishbone">
+      <img src="preview/y03_fishbone.jpg" width="960" height="540" alt="" loading="lazy">
+      <span><b>Y03</b>원인별 특성요인도<svg aria-hidden="true" viewBox="0 0 20 20"><path d="M4 16 16 4M5 4h11v11"/></svg></span>
+    </a>
+    <a class="study y" href="views/y04_gauges.html" id="y04_gauges">
+      <img src="preview/y04_gauges.jpg" width="960" height="540" alt="" loading="lazy">
+      <span><b>Y04</b>사고별 위험 비율<svg aria-hidden="true" viewBox="0 0 20 20"><path d="M4 16 16 4M5 4h11v11"/></svg></span>
+    </a>
+    <a class="study y" href="views/y05_calendar.html" id="y05_calendar">
+      <img src="preview/y05_calendar.jpg" width="960" height="540" alt="" loading="lazy">
+      <span><b>Y05</b>FAB Out 달력<svg aria-hidden="true" viewBox="0 0 20 20"><path d="M4 16 16 4M5 4h11v11"/></svg></span>
+    </a>
+    <a class="study y" href="views/y06_cascade.html" id="y06_cascade">
+      <img src="preview/y06_cascade.jpg" width="960" height="540" alt="" loading="lazy">
+      <span><b>Y06</b>공정별 도달 물량<svg aria-hidden="true" viewBox="0 0 20 20"><path d="M4 16 16 4M5 4h11v11"/></svg></span>
+    </a>
+    <a class="study y" href="views/y07_petals.html" id="y07_petals">
+      <img src="preview/y07_petals.jpg" width="960" height="540" alt="" loading="lazy">
+      <span><b>Y07</b>Lot별 물량 구성<svg aria-hidden="true" viewBox="0 0 20 20"><path d="M4 16 16 4M5 4h11v11"/></svg></span>
+    </a>
+    <a class="study y" href="views/y08_mosaic.html" id="y08_mosaic">
+      <img src="preview/y08_mosaic.jpg" width="960" height="540" alt="" loading="lazy">
+      <span><b>Y08</b>단계별 면적 비교<svg aria-hidden="true" viewBox="0 0 20 20"><path d="M4 16 16 4M5 4h11v11"/></svg></span>
+    </a>
+    <a class="study y" href="views/y09_pendulum.html" id="y09_pendulum">
+      <img src="preview/y09_pendulum.jpg" width="960" height="540" alt="" loading="lazy">
+      <span><b>Y09</b>HOLD와 대기 일수<svg aria-hidden="true" viewBox="0 0 20 20"><path d="M4 16 16 4M5 4h11v11"/></svg></span>
+    </a>
+    <a class="study y" href="views/y10_circuit.html" id="y10_circuit">
+      <img src="preview/y10_circuit.jpg" width="960" height="540" alt="" loading="lazy">
+      <span><b>Y10</b>사고 공정별 분기<svg aria-hidden="true" viewBox="0 0 20 20"><path d="M4 16 16 4M5 4h11v11"/></svg></span>
+    </a>
+    </div>
+  </main>
+</body>
+</html>

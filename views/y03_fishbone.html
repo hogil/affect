@@ -1,0 +1,64 @@
+<!doctype html>
+<html lang="ko">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Affect · 원인별 특성요인도</title>
+  <link rel="stylesheet" href="x_common.css">
+  <link rel="icon" href="../affect.svg">
+</head>
+<body>
+<nav aria-label="시안 이동">
+  <a href="../#y03_fishbone"><span aria-hidden="true">←</span> 목록</a>
+  <strong><b>Y03</b>원인별 특성요인도</strong>
+  <div>
+    <a href="y02_exposure.html" aria-label="이전 시안">‹</a>
+    <a href="y04_gauges.html" aria-label="다음 시안">›</a>
+  </div>
+</nav>
+<main aria-label="원인별 특성요인도"></main>
+<dialog aria-label="사고 상세"></dialog>
+<script src="data.js"></script>
+<script src="wave.js"></script>
+<script src="w_common.js"></script>
+<script src="x_common.js"></script>
+<script src="y_common.js"></script>
+<script>
+theme(['#eff1e9','#fffef8','#1e3736','#496462','#a26015','#128177','#bdccc3'],'Bahnschrift');
+let page=txt(31,55,'품질 사고 원인 분석',35,ink,700)+txt(32,89,'원인별 대상 물량과 관련 사고',16,muted,600);
+page+=metrics(645,25,1300,80,7,32)+line(30,117,1890,117,ink,2);
+page+=path('M27 511 H1852 V494 L1896 520 1852 546 V529 H27Z',ink);
+const branches=[[['설비 이상',3],['자재/소모품',2]],[['공정 조건',3],['오염/Particle',1],['측정/검사',1]]];
+branches.forEach((row,r)=>{
+  let col=0;
+  const cy=r?589:450,joinY=r?650:389,y=r?658:130;
+  row.forEach(([cause,count])=>{
+    const items=list.filter(i=>i.cause===cause);
+    const x=205+col*375+(count-1)*187.5, joint=x+58;
+    const total=k.causes.find(a=>a.name===cause).target;
+    page+=line(x,cy,joint,520,ink,5)+dot(joint,520,6,paper);
+    items.forEach((i,n)=>{
+      const left=29+(col+n)*375,cx=left+176;
+      page+=path('M'+cx+' '+joinY+'L'+cx+' '+(cy+(r?35:-35))+'L'+x+' '+cy,'none',muted,2.3);
+      const s=group(15,12,shortInfo(i,325)+group(0,69,diagram(i,325,109))+group(0,190,stackBar(i,324,10))+amounts(i,329,225,14));
+      page+=tile(i,left,y,356,253,s,9)+dot(cx,r?y:y+253,6,paper,ink,2);
+    });
+    page+=box(x-135,cy-23,270,46,'#f2cc61',23)+mid(x,cy+6,cause+'   '+num(total)+'장',18,ink,700);
+    col+=count;
+  });
+});
+page+=txt(33,955,DATA.todayFull+'   /   대상 물량 기준',14,muted,600)+key(895,954,993);
+page+=line(31,971,1889,971,rule);
+const f=k.target/(k.good+k.target);
+page+=txt(32,1004,'사고  '+num(k.target)+'장',15,ink,700)+end(505,1004,'양호  '+num(k.good)+'장',15,ink,700);
+page+=box(32,1026,470*f,17,accent,3)+box(35+470*f,1026,470*(1-f),17,good,3);
+page+=txt(562,1004,'제품별 대상 및 Scrap',15,ink,700);
+k.products.forEach((v,n)=>{
+  const x=562+205*n;
+  page+=txt(x,1031,v.name+'   '+num(v.target)+' / '+v.scrap,14,muted,600)+box(x,1042,161*v.target/k.products[0].target,7,accent)+box(x,1042,161*v.scrap/k.products[0].target,7,red);
+});
+page+=stat(3,1210,981,655,87);
+render(page);
+</script>
+</body>
+</html>

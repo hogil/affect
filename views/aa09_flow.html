@@ -1,0 +1,61 @@
+<!doctype html>
+<html lang="ko">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Affect · 공정 속 물량의 흐름</title>
+  <link rel="stylesheet" href="x_common.css">
+  <link rel="icon" href="../affect.svg">
+</head>
+<body>
+<nav aria-label="시안 이동">
+  <a href="../#aa09_flow"><span aria-hidden="true">←</span> 목록</a>
+  <strong><b>AA09</b>공정 속 물량의 흐름</strong>
+  <div>
+    <a href="aa08_priority.html" aria-label="이전 시안">‹</a>
+    <a href="aa10_ternary.html" aria-label="다음 시안">›</a>
+  </div>
+</nav>
+<main aria-label="공정 속 물량의 흐름"></main>
+<dialog aria-label="사고 상세"></dialog>
+<script src="data.js"></script>
+<script src="wave.js"></script>
+<script src="w_common.js"></script>
+<script src="x_common.js"></script>
+<script src="aa_common.js"></script>
+<script>
+theme(['#062326','#062326','#edfef8','#a5c9c6','#61ecc8','#ffe391','#306461'],'Bahnschrift',true);
+function plot({w,h,d,id,curve,Y}){
+  const area=Wave.areaPath(d.xs,d.inc,0,w,0,h,d.max);
+  const clip='<defs><clipPath id="'+id+'">'+path(area,paper)+'</clipPath></defs>';
+  let marks='';
+  // Chevrons track the slope of the density, not measured process velocity.
+  for(let j=0;j<15;j++){
+    const k=(15-j)/15;
+    const coords=d.inc.map((v,n)=>[w*n/120,h-k*(h-Y(v))]);
+    marks+=path('M'+coords.join('L'),'none',accent,1.2,.62);
+    for(let n=3+j%3;n<119;n+=8){
+      const [x,y]=coords[n], [x0,y0]=coords[n-2];
+      const a=Math.atan2(y-y0,x-x0)*180/Math.PI;
+      marks+=group(x,y,'<g transform="rotate('+a+')">'+path('M-6 -3L0 0L-6 3L-4 0Z',accent)+'</g>');
+    }
+  }
+  return clip+curve(d.inc,accent,accent,1,.25)+'<g clip-path="url(#'+id+')">'+marks+'</g>'+waveOverlay(d,curve);
+}
+let p=caption(29,51,'공정 속 물량의 흐름','화살표는 물량이 분포한 곡선을 따라갑니다. 높이는 해당 구간의 웨이퍼 밀도입니다.');
+p+=quickKpis(860,27,1070)+line(26,110,1894,110,rule)+key(561,146,853);
+p+=txt(29,146,'FAB In 비율순',15,ink,600)+end(1890,146,DATA.todayFull,15,muted);
+ranked(i=>i.states.fabin/i.target).forEach((i,n)=>{
+  const x=22+n%5*377,y=175+Math.floor(n/5)*351+(n%2)*20;
+  let s=txt(5,33,percent(i.states.fabin/i.target),30,accent,700)+end(347,31,i.id+'   '+i.product,15,muted,600);
+  s+=txt(5,64,i.title,17,ink,700)+end(347,64,W.lead(i).d,19,ink,700);
+  s+=group(0,78,diagram(i,350,141))+group(6,0,lead(i,341,245)+counts(i,349,275));
+  s+=txt(5,307,'대상 '+i.target+'장',14,muted,600)+group(97,298,stripBar(i,251,9));
+  p+=tile(i,x,y,354,318,s);
+  if(n%5)p+=line(x-12,y+8,x-12,y+310,rule);
+});
+p+=line(21,886,1898,886,rule)+strip(9,905,1902,151);
+board(p);
+</script>
+</body>
+</html>

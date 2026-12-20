@@ -1,0 +1,67 @@
+<!doctype html>
+<html lang="ko">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Affect · HOLD와 대기 일수</title>
+  <link rel="stylesheet" href="x_common.css">
+  <link rel="icon" href="../affect.svg">
+</head>
+<body>
+<nav aria-label="시안 이동">
+  <a href="../#y09_pendulum"><span aria-hidden="true">←</span> 목록</a>
+  <strong><b>Y09</b>HOLD와 대기 일수</strong>
+  <div>
+    <a href="y08_mosaic.html" aria-label="이전 시안">‹</a>
+    <a href="y10_circuit.html" aria-label="다음 시안">›</a>
+  </div>
+</nav>
+<main aria-label="HOLD와 대기 일수"></main>
+<dialog aria-label="사고 상세"></dialog>
+<script src="data.js"></script>
+<script src="wave.js"></script>
+<script src="w_common.js"></script>
+<script src="x_common.js"></script>
+<script src="y_common.js"></script>
+<script>
+theme(['#e5f1f1','#ffffff','#133846','#446774','#126f86','#973865','#c9dfe0'],'Segoe UI');
+const hold='#b42746', wait='#82571c';
+function strings(i,w,h){
+  const lots=i.lots.filter(l=>l.stage==='fabin').sort((a,b)=>a.etaDays-b.etaDays);
+  const dx=w/lots.length,r=Math.min(dx*.35,11);
+  let s=line(0,0,w,0,ink,2);
+  lots.forEach((l,j)=>{
+    const x=(j+.5)*dx,y=12+(h-29)*l.etaDays/20,c=l.status==='HOLD'?hold:l.status==='WAIT'?wait:accent;
+    s+=line(x,0,x,y,c,l.status==='HOLD'?3:1.4)+dot(x,0,2.5,ink);
+    if(l.prio==='P1')s+=dot(x,y,r+3,'none',ink,1);
+    s+=dot(x,y,r,c)+(r<8?mid(x,y+22,l.etaDays,11,ink,700):mid(x,y+3.5,l.etaDays,10,'white',700));
+  });
+  return s;
+}
+let page=box(0,0,1920,116,'#d1e6e5')+txt(30,48,'HOLD와 FAB Out까지 남은 일수',31,ink,700);
+page+=txt(32,87,'한 줄은 FAB In lot 하나입니다. 원의 숫자는 남은 일수, 바깥 고리는 P1입니다.',15,muted,600)+metrics(878,27,1050,68,7,28);
+page+=chip(28,130,'HOLD',hold,'white')+chip(107,130,'WAIT',wait,'white')+chip(186,130,'RUN',accent,'white')+key(461,150,886)+end(1888,150,DATA.todayFull,15,muted);
+const groups=[['HOLD 3건 이상',i=>W.counts(i).hold>=3],['HOLD 1건',i=>W.counts(i).hold===1],['HOLD 없음',i=>!W.counts(i).hold]];
+groups.forEach(([label,test],row)=>{
+  const items=list.filter(test),dy=175+row*242;
+  if(row!==1){
+    const x=row===0?25:1435;
+    page+=box(x,dy,453,229,'#c9e3e2',20)+stat(row===0?0:1,x+24,dy+23,404,174);
+  }
+  items.forEach((i,n)=>{
+    const x=25+(n+(row===0?1:0))*470;
+    let s=group(15,16,shortInfo(i,423));
+    s+=group(17,99,strings(i,202,114))+group(228,87,diagram(i,211,96))+group(235,196,amounts(i,205,7,11));
+    s+=line(20,0,433,0,[hold,wait,accent][row],5);
+    page+=tile(i,x,dy,453,229,s,14);
+  });
+});
+page+=stat(2,26,921,420,132)+stat(3,493,921,424,132);
+groups.forEach(([label,test],j)=>{
+  const items=list.filter(test),x=964+j*317;
+  page+=box(x,920,300,133,'#d3e8e8',13)+txt(x+20,951,label,16,ink,700)+txt(x+20,1007,items.length+'개 사고',28,ink,700)+txt(x+20,1034,'대상 '+num(items.reduce((a,i)=>a+i.target,0))+'장',14,muted,600);
+});
+render(page,i=>group(20,16,strings(i,900,191)));
+</script>
+</body>
+</html>

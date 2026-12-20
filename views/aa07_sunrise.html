@@ -1,0 +1,56 @@
+<!doctype html>
+<html lang="ko">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Affect · FAB Out 통과 비율</title>
+  <link rel="stylesheet" href="x_common.css">
+  <link rel="icon" href="../affect.svg">
+</head>
+<body>
+<nav aria-label="시안 이동">
+  <a href="../#aa07_sunrise"><span aria-hidden="true">←</span> 목록</a>
+  <strong><b>AA07</b>FAB Out 통과 비율</strong>
+  <div>
+    <a href="aa06_quartiles.html" aria-label="이전 시안">‹</a>
+    <a href="aa08_priority.html" aria-label="다음 시안">›</a>
+  </div>
+</nav>
+<main aria-label="FAB Out 통과 비율"></main>
+<dialog aria-label="사고 상세"></dialog>
+<script src="data.js"></script>
+<script src="wave.js"></script>
+<script src="w_common.js"></script>
+<script src="x_common.js"></script>
+<script src="aa_common.js"></script>
+<script>
+theme(['#140e28','#211638','#fff1db','#d6bdce','#ffae4a','#76f1ea','#503556'],'Georgia',true);
+function plot({d,i,id,curve,h,w}){
+  const frac=after(i)/i.target, r=Math.min(h*.375,w*.16), x=r+7, y=r+4;
+  const disk=gradient(id+'sun',['#ffd98c','#ff7648','#ce296c'],true);
+  const slope=gradient(id+'h',['#ffb540','#f84d60','#86227c'],true);
+  let s=disk+slope+dot(x,y,r,'url(#'+id+'sun)')+dot(x,y,r*.87,paper);
+  s+='<circle cx="'+x+'" cy="'+y+'" r="'+r*.77+'" stroke="#ffae4a" stroke-width="'+r*.14+'" stroke-dasharray="'+(frac*2*Math.PI*r*.77)+' 999" fill="none" transform="rotate(-90 '+x+' '+y+')"/>';
+  s+=mid(x,y+4,Math.round(frac*100)+'%',Math.min(21,r*.48),ink,700);
+  return s+curve(d.inc,'url(#'+id+'h)',accent,1.7)+curve(d.scrap,'#ff5670',red,1,.92)+curve(d.good,'none',good,2);
+}
+let p=txt(24,55,'FAB Out 통과 비율',34,ink,700)+txt(25,90,'원 안의 숫자는 전체 대상 중 FAB Out 및 이후 단계에 있는 물량의 비율입니다.',15,muted,600);
+p+=quickKpis(877,31,1065)+line(23,115,1896,115,rule)+key(585,151,832)+end(1894,151,DATA.todayFull,16,muted);
+p+=box(0,169,337,911,'#1b1230')+txt(23,207,'전체 통과 물량',17,muted,700);
+const passed=list.reduce((a,i)=>a+after(i),0);
+p+=txt(22,268,num(passed)+'장',43,accent,700)+end(314,266,percent(passed/k.target),27,ink,700)+rail(23,308,287,759);
+['DRAM-A','DRAM-B','NAND-C'].forEach((prod,j)=>{
+  const x=355+j*519,items=ranked(i=>after(i)/i.target).filter(i=>i.product===prod),dy=838/items.length;
+  p+=txt(x+4,206,prod,23,ink,700)+end(x+493,203,items.length+'건',15,muted,700);
+  items.forEach((i,n)=>{
+    const c=W.counts(i);
+    let s=txt(15,27,i.id+'    '+i.title,17,ink,700)+end(484,28,W.lead(i).d,18,accent,700);
+    s+=txt(15,52,'통과  '+after(i)+' / '+i.target+'장',14,muted,600)+end(484,52,i.lead.lotid+'    HOLD '+c.hold+'    P1 '+c.p1,13,muted,600);
+    s+=group(13,57,diagram(i,471,dy-102))+group(17,dy-25,counts(i,490));
+    p+=tile(i,x,223+n*dy,502,dy-10,s,9);
+  });
+});
+board(p);
+</script>
+</body>
+</html>

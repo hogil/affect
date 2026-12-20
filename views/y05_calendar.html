@@ -1,0 +1,61 @@
+<!doctype html>
+<html lang="ko">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Affect · FAB Out 달력</title>
+  <link rel="stylesheet" href="x_common.css">
+  <link rel="icon" href="../affect.svg">
+</head>
+<body>
+<nav aria-label="시안 이동">
+  <a href="../#y05_calendar"><span aria-hidden="true">←</span> 목록</a>
+  <strong><b>Y05</b>FAB Out 달력</strong>
+  <div>
+    <a href="y04_gauges.html" aria-label="이전 시안">‹</a>
+    <a href="y06_cascade.html" aria-label="다음 시안">›</a>
+  </div>
+</nav>
+<main aria-label="FAB Out 달력"></main>
+<dialog aria-label="사고 상세"></dialog>
+<script src="data.js"></script>
+<script src="wave.js"></script>
+<script src="w_common.js"></script>
+<script src="x_common.js"></script>
+<script src="y_common.js"></script>
+<script>
+theme(['#fff','#f5f7fd','#1a2d4b','#51627b','#4057cc','#07805d','#d8dfef'],'Segoe UI');
+const base=new Date(DATA.todayFull+'T00:00:00');
+const day=n=>new Date(base.getFullYear(),base.getMonth(),base.getDate()+n);
+const calendar=list.map(i=>k.due.map(({day})=>total(i.lots.filter(l=>l.stage==='fabin'&&l.etaDays===day))));
+const max=Math.max(...calendar.flat());
+let page=txt(23,51,'FAB Out 달력',33,ink,700)+txt(304,49,DATA.todayFull+'부터 21일간',16,muted,600);
+page+=metrics(804,12,1140,70,7,27)+line(22,82,1898,82,rule);
+page+=txt(24,121,'선두 도착일순',19,ink,700)+txt(24,149,'날짜별 숫자는 예정 웨이퍼 수입니다.',14,muted,600);
+page+=txt(283,123,'공정 진행도',15,ink,700)+txt(283,148,'사고 및 양호 물량 밀도',13,muted,600);
+page+=txt(1590,121,'단계별 물량',17,ink,700)+txt(1590,148,'Scrap / In / Out / EDS / PKG / 출하',14,muted,600);
+const origin=494, dx=51;
+for(let n=0;n<21;n++){
+  const date=day(n),x=origin+dx*n,week=date.getDay(), color=week===0?red:week===6?accent:ink;
+  page+=box(x,94,dx-3,69,week===0?'#ffedeb':week===6?'#e5ebff':paper,4);
+  page+=mid(x+24,114,(date.getMonth()+1)+'/'+date.getDate(),13,color,600)+mid(x+24,133,'일월화수목금토'[week],12,color,600)+mid(x+24,155,k.due[n].wafers,15,ink,700);
+}
+list.slice().sort((a,b)=>a.leadEta-b.leadEta).forEach((i,n)=>{
+  const c=W.counts(i);
+  let s=txt(9,19,i.id+'   '+i.product+'     '+W.lead(i).d,14,muted,600)+txt(9,41,i.title,16,ink,700);
+  s+=txt(9,60,'선두 '+i.lead.lotid+'     대상 '+i.target+'장',13,muted,600)+group(262,0,diagram(i,207,68));
+  s+=calendar[list.indexOf(i)].map((v,j)=>{
+    const x=origin-15+dx*j;
+    return box(x,3,dx-3,61,v?accent:rule,5,v ? .38+.62*v/max:.37)+
+      (v?mid(x+24,39,v,18,v/max<.32?ink:'#fff',700):'')+
+      (j===i.leadEta?path('M'+(x+3)+' 6h13l-13 13Z','#ffbf50'):'');
+  }).join('');
+  s+=group(1575,9,amounts(i,300,12,14)+group(0,21,stackBar(i,294,7))+txt(0,49,'HOLD '+c.hold+'    P1 '+c.p1,13,muted,600));
+  page+=tile(i,15,170+69*n,1890,67,s,0,n%2?paper:bg);
+});
+page+=txt(23,888,'노란 모서리는 선두 lot의 도착일입니다.',14,muted,600)+key(913,888,981)+line(20,908,1900,908,rule);
+page+=summary(24,924,1881,136);
+render(page);
+</script>
+</body>
+</html>

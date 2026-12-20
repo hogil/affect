@@ -1,0 +1,62 @@
+<!doctype html>
+<html lang="ko">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Affect · 사고 물량 구성비</title>
+  <link rel="stylesheet" href="x_common.css">
+  <link rel="icon" href="../affect.svg">
+</head>
+<body>
+<nav aria-label="시안 이동">
+  <a href="../#aa10_ternary"><span aria-hidden="true">←</span> 목록</a>
+  <strong><b>AA10</b>사고 물량 구성비</strong>
+  <div>
+    <a href="aa09_flow.html" aria-label="이전 시안">‹</a>
+    <a href="y01_dies.html" aria-label="다음 시안">›</a>
+  </div>
+</nav>
+<main aria-label="사고 물량 구성비"></main>
+<dialog aria-label="사고 상세"></dialog>
+<script src="data.js"></script>
+<script src="wave.js"></script>
+<script src="w_common.js"></script>
+<script src="x_common.js"></script>
+<script src="aa_common.js"></script>
+<script>
+theme(['#fbf7ef','#ffffff','#263847','#536477','#216989','#14815f','#dbd9d2'],'Segoe UI');
+function plot({d,curve}){return curve(d.inc,accent,accent,1,.76)+waveOverlay(d,curve)}
+let p=caption(24,46,'사고 물량 구성비','위로 갈수록 Scrap, 왼쪽으로 갈수록 FAB In 비율이 높습니다. Scrap 비율 0~40% 구간입니다.');
+p+=quickKpis(900,23,1025)+line(23,102,1897,102,ink,1.5);
+const point=(scrap,post)=>[564+792*(post+.5*scrap),812-1440*scrap];
+const triangle=[point(0,0),point(.4,0),point(.4,.6),point(0,1)];
+p+=path('M'+triangle.join('L')+'Z',paper,rule,1.8);
+for(let j=1;j<=9;j++){
+  const a=j/10,b=Math.min(.4,1-a);
+  p+=line(...point(0,a),...point(b,a),'#86bdaa',1,.65);
+  p+=line(...point(0,1-a),...point(b,1-a-b),'#99b7d5',1,.65);
+  p+=mid(point(0,a)[0],836,j*10+'%',12,muted,600);
+}
+for(let j=0;j<=4;j++){
+  const a=j/10;
+  p+=line(...point(a,0),...point(a,1-a),red,1,.54,'4 4')+end(point(a,0)[0]-19,point(a,0)[1]+4,j*10+'%',13,red,600);
+}
+p+=mid(960,153,'Scrap 비율 ↑',19,red,700)+mid(960,185,'점 옆의 번호는 사고 ID의 끝 두 자리입니다.',14,muted,600);
+p+=txt(542,865,'FAB In 100%',16,accent,700)+end(1377,865,'FAB Out 이후 100%',16,good,700)+mid(960,861,'FAB Out 이후 비율 →',14,muted,600);
+p+=txt(26,140,'Q-1201 ~ Q-1205',17,ink,700)+end(1893,140,'Q-1206 ~ Q-1210',17,ink,700)+txt(26,892,DATA.todayFull,15,muted)+key(562,902,859);
+const offsets=[[-40,36],[60,15],[45,-16],[-28,55],[50,-28],[2,-53],[39,-35],[45,-41],[49,-41],[37,-52]];
+list.forEach((i,n)=>{
+  const [x,y]=point(i.scrap/i.target,after(i)/i.target),[dx,dy]=offsets[n];
+  const c=i.states.fabin>=after(i)?accent:good;
+  p+=linked(i,line(x,y,x+dx,y+dy,c,1.5)+dot(x,y,9,c,paper,2)+dot(x+dx,y+dy,18,c)+mid(x+dx,y+dy+5,i.id.slice(-2),15,paper,700));
+  const left=n<5?24:1410,top=155+n%5*144;
+  let s=box(0,0,5,135,c,2)+txt(17,26,i.id+'  '+i.product,13,muted,600)+txt(17,53,i.title,16,ink,700);
+  s+=txt(17,83,W.lead(i).d+'    '+i.lead.lotid,14,ink,600)+txt(17,114,'대상 '+i.target+'   HOLD '+W.counts(i).hold+'   P1 '+W.counts(i).p1,13,muted,600);
+  s+=group(218,7,diagram(i,251,91)+counts(i,253,111));
+  p+=tile(i,left,top,485,135,s,8);
+});
+p+=line(24,919,1896,919,rule)+strip(9,931,1902,131);
+linkedBoard(p);
+</script>
+</body>
+</html>
