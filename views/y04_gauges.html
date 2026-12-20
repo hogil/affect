@@ -19,12 +19,12 @@
 <main aria-label="사고별 위험 비율"></main>
 <dialog aria-label="사고 상세"></dialog>
 <script src="data.js"></script>
-<script src="wave.js"></script>
 <script src="w_common.js"></script>
-<script src="x_common.js"></script>
-<script src="y_common.js"></script>
+<script src="x_common.js?v=2"></script>
+<script src="y_common.js?v=2"></script>
 <script>
 theme(['#171a1b','#242829','#f6f7ef','#c1c7c4','#f7b535','#74dfce','#444a4b'],'Bahnschrift',true);
+const plot=lotStems;
 function gauge(i,x,y,r){
   const f=i.risk/i.target, angle=t=>(1+t)*Math.PI;
   const pt=(t,a)=>[r*a*Math.cos(angle(t)),r*a*Math.sin(angle(t))];

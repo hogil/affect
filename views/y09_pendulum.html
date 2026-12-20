@@ -19,13 +19,13 @@
 <main aria-label="HOLD와 대기 일수"></main>
 <dialog aria-label="사고 상세"></dialog>
 <script src="data.js"></script>
-<script src="wave.js"></script>
 <script src="w_common.js"></script>
-<script src="x_common.js"></script>
-<script src="y_common.js"></script>
+<script src="x_common.js?v=2"></script>
+<script src="y_common.js?v=2"></script>
 <script>
 theme(['#e5f1f1','#ffffff','#133846','#446774','#126f86','#973865','#c9dfe0'],'Segoe UI');
 const hold='#b42746', wait='#82571c';
+const plot=lotRows;
 function strings(i,w,h){
   const lots=i.lots.filter(l=>l.stage==='fabin').sort((a,b)=>a.etaDays-b.etaDays);
   const dx=w/lots.length,r=Math.min(dx*.35,11);

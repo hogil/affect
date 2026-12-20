@@ -19,14 +19,14 @@
 <main aria-label="공정별 도달 물량"></main>
 <dialog aria-label="사고 상세"></dialog>
 <script src="data.js"></script>
-<script src="wave.js"></script>
 <script src="w_common.js"></script>
-<script src="x_common.js"></script>
-<script src="y_common.js"></script>
+<script src="x_common.js?v=2"></script>
+<script src="y_common.js?v=2"></script>
 <script>
 theme(['#fbf5ec','#fffdf8','#472722','#78534c','#c56419','#00796a','#e0cec0'],'Cambria');
 palette(['#cb4246','#d27a1d','#227fb1','#886ab1','#b4487b','#39815a']);
 // The top of each fold is the quantity that has reached the stage or moved beyond it.
+const plot=lotRows;
 function waterfall(i,w,h){
   let y=0, remaining=i.target, s='', dx=w/6;
   stageValues(i).forEach((v,j)=>{

@@ -21,11 +21,12 @@
 <script src="data.js"></script>
 <script src="wave.js"></script>
 <script src="w_common.js"></script>
-<script src="x_common.js"></script>
-<script src="aa_common.js"></script>
+<script src="x_common.js?v=2"></script>
+<script src="aa_common.js?v=2"></script>
 <script>
 theme(['#140e28','#211638','#fff1db','#d6bdce','#ffae4a','#76f1ea','#503556'],'Georgia',true);
-function plot({d,i,id,curve,h,w}){
+function plot({i,id,h,w}){
+  const {d,curve}=density(i,w,h);
   const frac=after(i)/i.target, r=Math.min(h*.375,w*.16), x=r+7, y=r+4;
   const disk=gradient(id+'sun',['#ffd98c','#ff7648','#ce296c'],true);
   const slope=gradient(id+'h',['#ffb540','#f84d60','#86227c'],true);

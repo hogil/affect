@@ -21,11 +21,12 @@
 <script src="data.js"></script>
 <script src="wave.js"></script>
 <script src="w_common.js"></script>
-<script src="x_common.js"></script>
-<script src="aa_common.js"></script>
+<script src="x_common.js?v=2"></script>
+<script src="aa_common.js?v=2"></script>
 <script>
 theme(['#062326','#062326','#edfef8','#a5c9c6','#61ecc8','#ffe391','#306461'],'Bahnschrift',true);
-function plot({w,h,d,id,curve,Y}){
+function plot({i,w,h,id}){
+  const {d,curve}=density(i,w,h),Y=v=>h*(1-v/d.max);
   const area=Wave.areaPath(d.xs,d.inc,0,w,0,h,d.max);
   const clip='<defs><clipPath id="'+id+'">'+path(area,paper)+'</clipPath></defs>';
   let marks='';

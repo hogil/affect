@@ -19,13 +19,13 @@
 <main aria-label="Lot별 물량 구성"></main>
 <dialog aria-label="사고 상세"></dialog>
 <script src="data.js"></script>
-<script src="wave.js"></script>
 <script src="w_common.js"></script>
-<script src="x_common.js"></script>
-<script src="y_common.js"></script>
+<script src="x_common.js?v=2"></script>
+<script src="y_common.js?v=2"></script>
 <script>
 theme(['#0a2521','#0a2521','#fffbe9','#bcd2bf','#ffd678','#79d6c7','#325748'],'Georgia',true);
 palette(['#ff766d','#ffd678','#79b7ef','#b3a2ff','#fa9bcd','#98dc71']);
+const plot=lotStems;
 function flower(i,x,y,r){
   const n=i.lots.length,pitch=2*Math.PI/n;
   const petals=i.lots.map((l,j)=>{

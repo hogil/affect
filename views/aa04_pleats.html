@@ -3,41 +3,30 @@
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
-  <title>Affect · 구간별 물량 단면</title>
+  <title>Affect · 구간별 묶음 막대</title>
   <link rel="stylesheet" href="x_common.css">
   <link rel="icon" href="../affect.svg">
 </head>
 <body>
 <nav aria-label="시안 이동">
   <a href="../#aa04_pleats"><span aria-hidden="true">←</span> 목록</a>
-  <strong><b>AA04</b>구간별 물량 단면</strong>
+  <strong><b>AA04</b>구간별 묶음 막대</strong>
   <div>
     <a href="aa03_rain.html" aria-label="이전 시안">‹</a>
     <a href="aa05_barcode.html" aria-label="다음 시안">›</a>
   </div>
 </nav>
-<main aria-label="구간별 물량 단면"></main>
+<main aria-label="구간별 묶음 막대"></main>
 <dialog aria-label="사고 상세"></dialog>
 <script src="data.js"></script>
-<script src="wave.js"></script>
 <script src="w_common.js"></script>
-<script src="x_common.js"></script>
-<script src="aa_common.js"></script>
+<script src="x_common.js?v=2"></script>
+<script src="aa_common.js?v=2"></script>
 <script>
 theme(['#f6ede4','#fffaf4','#442519','#765444','#cd5016','#006e70','#dfcbbb'],'Cambria');
-function plot({d,w,h,id,curve}){
-  const sample=j=>d.inc[j*5]/d.max;
-  let s=gradient(id+'a',['#ed7434','#ffbe67'])+gradient(id+'b',['#8b360a','#d65b1c']);
-  for(let j=0;j<24;j++){
-    const x=w*j/24,x1=w*(j+1)/24,a=sample(j),b=sample(j+1);
-    const left=h*(1-a*(j%2?.84:1)),right=h*(1-b*(j%2?1:.84));
-    const lBase=h-(j%2?0:h*.12*a),rBase=h-(j%2?h*.12*b:0);
-    s+=path(`M${x} ${left}L${x1} ${right}V${rBase}L${x} ${lBase}Z`,'url(#'+id+(j%2?'b':'a')+')');
-  }
-  return s+waveOverlay(d,curve);
-}
+const plot=groupedBars;
 const order=ranked(i=>i.risk);
-let p=box(0,0,1920,114,'#4c2719')+txt(28,51,'구간별 물량 단면',34,paper,700)+txt(29,87,'진행도를 24구간으로 나눠 물량 밀도를 접힌 면의 높이로 표시합니다.',15,'#f8d9b7',600);
+let p=box(0,0,1920,114,'#4c2719')+txt(28,51,'구간별 묶음 막대',34,paper,700)+txt(29,87,'8구간마다 왼쪽은 FAB In과 Scrap의 합, 오른쪽은 양호 물량입니다.',15,'#f8d9b7',600);
 p+=key(548,150,872)+txt(24,150,'잔여 위험순',16,ink,700)+end(1891,150,DATA.todayFull,16,muted,600);
 p+=measures.map(([label,v],n)=>group(785+n*161,0,txt(0,39,label,14,'#f4c5a0',600)+txt(0,84,num(v),31,n===3?'#ffa78a':paper,700))).join('');
 p+=box(21,172,460,291,'#ecd8c2',5)+stat(0,43,188,417,139)+stat(1,43,346,417,99);

@@ -19,19 +19,17 @@
 <main aria-label="상태와 우선순위"></main>
 <dialog aria-label="사고 상세"></dialog>
 <script src="data.js"></script>
-<script src="wave.js"></script>
 <script src="w_common.js"></script>
-<script src="x_common.js"></script>
-<script src="aa_common.js"></script>
+<script src="x_common.js?v=2"></script>
+<script src="aa_common.js?v=2"></script>
 <script>
 theme(['#ecebf7','#ffffff','#292044','#655d7e','#6550cd','#078370','#d5d3e7'],'Segoe UI');
-function plot({d,curve,live,X,h}){
-  let s=curve(d.inc,accent,accent,1,.82)+waveOverlay(d,curve);
-  for(const l of live.filter(l=>l.prio==='P1')){
-    const x=X(l.prog);
-    s+=line(x,5,x,h,ink,1,.72,'3 2')+dot(x,5,4,ink,paper,1);
-  }
-  return s;
+function plot({i,w,h,X,live}){
+  const groups=[i.goodLots.filter(l=>l.prog<i.fabOut),...['P1','P2','P3'].map(p=>live.filter(l=>l.prio===p))];
+  return groups.map((ls,r)=>{
+    const y=(r+.5)*h/4,c=r?accent:good;
+    return line(0,y,w,y,rule)+ls.map(l=>dot(X(l.prog),y,r===1?6:4,c,paper,1)).join('');
+  }).join('');
 }
 function matrix(ls,dx,dy,size){
   let s='';
@@ -48,7 +46,7 @@ function matrix(ls,dx,dy,size){
 }
 let p=box(769,0,382,1080,paper)+mid(960,51,'상태와 우선순위',28,ink,700)+mid(960,83,DATA.todayFull+'    /    FAB In lot 수',15,muted);
 p+=group(793,134,matrix(list.flatMap(i=>i.lots),96,40,17))+metrics(797,271,359,204,2,23)+rail(794,488,332,580);
-p+=txt(21,40,'P1 lot이 많은 순',21,ink,700)+txt(1169,40,'파형 위 검은 점은 P1 lot의 진행도입니다.',17,ink,600);
+p+=txt(21,40,'P1 lot이 많은 순',21,ink,700)+txt(1169,40,'점 하나는 lot 한 개입니다. 위부터 양호, P1, P2, P3 순입니다.',17,ink,600);
 for(const x of [20,1170])p+=key(x,76,737);
 ranked(i=>W.counts(i).p1).forEach((i,n)=>{
   const x=n<5?16:1167,y=98+n%5*195;

@@ -85,13 +85,52 @@ function strip(x,y,w,h) {
 function rail(x,y,w,h) {
   return seq(4,j=>stat(j,x,y+j*h/4,w,h/4-16));
 }
+// Equal fractions of the product's FAB range, excluding post-FAB lots.
+function progressBins(i,n=8) {
+  const bins=Array.from({length:n},()=>({fabin:0,scrap:0,good:0}));
+  for(const l of [...i.lots,...i.goodLots]){
+    if(l.prog<i.fabOut) bins[Math.floor(n*l.prog/i.fabOut)][l.stage||'good']+=l.wf;
+  }
+  return bins;
+}
+const maxBin=Math.max(...list.flatMap(i=>progressBins(i).flatMap(b=>[b.fabin+b.scrap,b.good])));
+function groupedBars({i,w,h}){
+  const step=w/8, bar=step*.38, unit=h/maxBin;
+  const scale=w>200?txt(0,-7,'점선 50장',11,muted,600)+line(0,h-50*unit,w,h-50*unit,muted,1,.5,'3 4'):'';
+  return scale+progressBins(i).map((b,j)=>{
+    const x=(j+.08)*step;
+    return box(x,h-b.fabin*unit,bar,b.fabin*unit,accent)+
+      box(x,h-(b.fabin+b.scrap)*unit,bar,b.scrap*unit,red)+
+      box(x+step*.45,h-b.good*unit,bar,b.good*unit,good);
+  }).join('');
+}
+function heatRows({i,w,h}){
+  const step=w/8,dy=h/3;
+  return progressBins(i).map((b,j)=>[b.good,b.fabin,b.scrap].map((v,r)=>
+    box(j*step,r*dy,step-2,dy-1.5,[good,accent,red][r],1,v ? .22+.78*v/maxBin : .07)
+  ).join('')).join('');
+}
+function lotRows({i,w,h,X,lots}){
+  const size=Math.min(5,h/9);
+  return [i.goodLots.filter(l=>l.prog<i.fabOut),lots.filter(l=>l.stage==='fabin'),lots.filter(l=>l.stage==='scrap')].map((ls,r)=>{
+    const y=h*(r+.5)/3, c=[good,accent,red][r];
+    return line(0,y,w,y,rule)+ls.map(l=>dot(X(l.prog),y,size*Math.sqrt(l.wf/25),c,paper,.8)).join('');
+  }).join('');
+}
+function lotStems({i,X,h,lots}){
+  const info=[...i.goodLots.filter(l=>l.prog<i.fabOut),...lots];
+  return info.map(l=>{
+    const x=X(l.prog),y=(l.stage?h*.48:0)+h*.39*(1-l.wf/25)+4;
+    const color=l.stage?W.COL[l.stage]:good;
+    return line(x,y,x,l.stage?h:h*.46,color,1.4)+dot(x,y,3.2,color,paper,.7);
+  }).join('');
+}
 function diagram(i,w,h) {
-  const d=Wave.compute(i,{n:121}), width=w-16, height=h-43, fo=i.fabOut;
-  const X=p=>width*p/fo, Y=v=>height*(1-v/d.max);
-  const curve=(arr,fill,stroke,sw=2,alpha=1)=>path((fill==='none'?Wave.linePath:Wave.areaPath)(d.xs,arr,0,width,0,height,d.max),fill,stroke,sw,alpha);
+  const width=w-16, height=h-43, fo=i.fabOut;
+  const X=p=>width*p/fo;
   const lots=i.lots.filter(l=>l.prog<fo), live=lots.filter(l=>l.stage==='fabin');
   const id='p'+i.id+(document.querySelector('dialog').open?'detail':'');
-  const drawing=plot({i,d,w:width,h:height,X,Y,curve,lots,live,id});
+  const drawing=plot({i,w:width,h:height,X,lots,live,id});
   let s=group(0,18,drawing);
   s+=line(width,16,width,height+21,ink,1.8)+end(width,11,'FAB Out '+fo.toFixed(1),11.5,muted,600);
   s+=line(0,height+18,width,height+18,ink,1,.38);
@@ -108,14 +147,16 @@ function tile(i,x,y,w,h,inside,r=0,fill=paper) {
   return group(x,y,box(0,0,w,h,fill,r)+inside+box(1,1,w-2,h-2,'transparent',r),
     `role="button" tabindex="0" data-incident="${list.indexOf(i)}" aria-label="${i.id} ${i.title} 상세"`);
 }
-function board(body) {
+function board(body,detail) {
   const root=document.querySelector('main');
   root.innerHTML='<svg viewBox="0 0 1920 1080" xmlns="http://www.w3.org/2000/svg">'+box(0,0,1920,1080,bg)+body+'</svg>';
   const modal=document.querySelector('dialog');
   function open(i){
     modal.showModal();
     modal.innerHTML=`<button aria-label="닫기">×</button><h2>${i.id}　${i.title}　${W.lead(i).d}</h2>
-      <div class="report">${W.body(i)}</div><svg viewBox="0 0 940 260">${diagram(i,940,260)}</svg>
+      <div class="report">${W.body(i)}</div>
+      ${detail?'<svg class="extra" viewBox="0 0 940 210">'+detail(i)+'</svg>':''}
+      <svg viewBox="0 0 940 260">${diagram(i,940,260)}</svg>
       <div class="stages">${DATA.stages.map(({key,label},j)=>'<b style="border-color:'+stages[j]+'">'+label+'　'+i.states[key]+'</b>').join('')}</div>
       <h3>사고 lot　${i.lots.length}건</h3>${W.table(i)}`;
     modal.querySelector('button').onclick=()=>modal.close();

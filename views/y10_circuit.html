@@ -19,13 +19,13 @@
 <main aria-label="사고 공정별 분기"></main>
 <dialog aria-label="사고 상세"></dialog>
 <script src="data.js"></script>
-<script src="wave.js"></script>
 <script src="w_common.js"></script>
-<script src="x_common.js"></script>
-<script src="y_common.js"></script>
+<script src="x_common.js?v=2"></script>
+<script src="y_common.js?v=2"></script>
 <script>
 theme(['#071820','#0e2630','#ecfff9','#97bcc3','#43e6ce','#ffd45e','#24505c'],'Consolas',true);
 palette(['#ff7371','#43e6ce','#66aeff','#ba9dff','#ff9dcc','#9fdb63']);
+const plot=heatRows;
 function circuit(i,w,h) {
   const cy=h/2, chipW=Math.min(144,w*.4), right=w-chipW, exit=right-21;
   const slots=i.steps.length, dx=h/slots;

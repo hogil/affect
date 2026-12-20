@@ -1,7 +1,3 @@
-function plot({d,curve}){
-  return curve(d.inc,accent,accent,1.2,.83)+curve(d.scrap,red,red,1,.94)+
-    curve(d.good,good,'none',0,.1)+curve(d.good,'none',good,2);
-}
 const stageValues=i=>DATA.stages.map(s=>i.states[s.key]);
 const total=ls=>ls.reduce((a,l)=>a+l.wf,0);
 const share=(v,n)=>Math.round(v*100/n)+'%';
@@ -40,16 +36,4 @@ function shortInfo(i,w) {
 function chip(x,y,label,fill,color,w=72){
   return group(x,y,box(0,0,w,26,fill,13)+mid(w/2,18,label,13,color,700));
 }
-function render(page,detail){
-  board(page);
-  if(!detail)return;
-  const root=document.querySelector('main');
-  function expand(e){
-    const t=e.target.closest('[data-incident]'), modal=document.querySelector('dialog');
-    if(!t||!modal.open||modal.querySelector('.extra'))return;
-    modal.querySelector('svg').insertAdjacentHTML('beforebegin',
-      '<svg class="extra" viewBox="0 0 940 210">'+detail(list[t.dataset.incident])+'</svg>');
-  }
-  root.addEventListener('click',expand);
-  root.addEventListener('keydown',expand);
-}
+const render=board;

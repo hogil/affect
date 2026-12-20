@@ -19,12 +19,12 @@
 <main aria-label="FAB Out 달력"></main>
 <dialog aria-label="사고 상세"></dialog>
 <script src="data.js"></script>
-<script src="wave.js"></script>
 <script src="w_common.js"></script>
-<script src="x_common.js"></script>
-<script src="y_common.js"></script>
+<script src="x_common.js?v=2"></script>
+<script src="y_common.js?v=2"></script>
 <script>
 theme(['#fff','#f5f7fd','#1a2d4b','#51627b','#4057cc','#07805d','#d8dfef'],'Segoe UI');
+const plot=heatRows;
 const base=new Date(DATA.todayFull+'T00:00:00');
 const day=n=>new Date(base.getFullYear(),base.getMonth(),base.getDate()+n);
 const calendar=list.map(i=>k.due.map(({day})=>total(i.lots.filter(l=>l.stage==='fabin'&&l.etaDays===day))));
@@ -32,7 +32,7 @@ const max=Math.max(...calendar.flat());
 let page=txt(23,51,'FAB Out 달력',33,ink,700)+txt(304,49,DATA.todayFull+'부터 21일간',16,muted,600);
 page+=metrics(804,12,1140,70,7,27)+line(22,82,1898,82,rule);
 page+=txt(24,121,'선두 도착일순',19,ink,700)+txt(24,149,'날짜별 숫자는 예정 웨이퍼 수입니다.',14,muted,600);
-page+=txt(283,123,'공정 진행도',15,ink,700)+txt(283,148,'사고 및 양호 물량 밀도',13,muted,600);
+page+=txt(283,123,'공정 진행도',15,ink,700)+txt(283,148,'위부터 양호·FAB In·Scrap',13,muted,600);
 page+=txt(1590,121,'단계별 물량',17,ink,700)+txt(1590,148,'Scrap / In / Out / EDS / PKG / 출하',14,muted,600);
 const origin=494, dx=51;
 for(let n=0;n<21;n++){

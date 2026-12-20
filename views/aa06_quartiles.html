@@ -19,10 +19,9 @@
 <main aria-label="진행도 중앙값과 분포"></main>
 <dialog aria-label="사고 상세"></dialog>
 <script src="data.js"></script>
-<script src="wave.js"></script>
 <script src="w_common.js"></script>
-<script src="x_common.js"></script>
-<script src="aa_common.js"></script>
+<script src="x_common.js?v=2"></script>
+<script src="aa_common.js?v=2"></script>
 <script>
 theme(['#fbfcfa','#f0f6f5','#123d3a','#3c6360','#197463','#7d48b6','#cededb'],'Segoe UI');
 // Weight quartiles by wafers, not the number of lots.
@@ -33,17 +32,16 @@ function quartiles(i) {
     return ls.find(l=>(sum+=l.wf)>=q*i.states.fabin).prog;
   });
 }
-function plot({d,i,X,h,curve}){
-  const [lo,q1,median,q3,hi]=quartiles(i).map(X), y=h*.62,a=Math.min(11,h*.21);
-  let s=curve(d.inc,accent,accent,1.4,.52)+waveOverlay(d,curve);
+function plot({i,X,h}){
+  const [lo,q1,median,q3,hi]=quartiles(i).map(X), y=h*.64,a=Math.min(16,h*.22);
+  let s=i.goodLots.filter(l=>l.prog<i.fabOut).map(l=>dot(X(l.prog),h*.15,3,good)).join('');
   s+=line(lo,y,hi,y,ink,1.6)+line(lo,y-a,lo,y+a,ink,2)+line(hi,y-a,hi,y+a,ink,2);
-  s+=box(q1,y-a,q3-q1,2*a,ink,2)+line(median,y-a-4,median,y+a+4,'#ffc95e',4);
-  return s;
+  return s+box(q1,y-a,q3-q1,2*a,ink,2)+line(median,y-a-3,median,y+a+3,'#ffc95e',4);
 }
-let p=caption(28,51,'진행도 중앙값과 분포','FAB In 웨이퍼 기준입니다. 짙은 상자는 가운데 50%, 노란 선은 중앙값, 양끝은 최소와 최대 진행도입니다.');
+let p=caption(28,51,'진행도 중앙값과 분포','상자는 FAB In 물량의 가운데 50%, 노란 선은 중앙값, 위쪽 점은 양호 lot입니다.');
 p+=quickKpis(925,28,1005)+line(27,111,1894,111,ink,1.5);
 p+=txt(31,143,'사고  /  대상',14,ink,700)+txt(302,143,'공정 진행도',14,ink,700)+txt(1036,143,'중앙값',14,ink,700)+txt(1157,143,'단계별 물량',14,ink,700)+txt(1514,143,'선두 lot',14,ink,700);
-p+=key(397,144,650);
+p+=key(389,144,626);
 ranked(i=>quartiles(i)[2]/i.fabOut).forEach((i,n)=>{
   const c=W.counts(i),q=quartiles(i);
   let s=txt(14,26,i.id+'    '+i.product+'    '+i.target+'장',14,muted,600)+txt(14,54,i.title,17,ink,700);

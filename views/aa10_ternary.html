@@ -19,13 +19,12 @@
 <main aria-label="사고 물량 구성비"></main>
 <dialog aria-label="사고 상세"></dialog>
 <script src="data.js"></script>
-<script src="wave.js"></script>
 <script src="w_common.js"></script>
-<script src="x_common.js"></script>
-<script src="aa_common.js"></script>
+<script src="x_common.js?v=2"></script>
+<script src="aa_common.js?v=2"></script>
 <script>
 theme(['#fbf7ef','#ffffff','#263847','#536477','#216989','#14815f','#dbd9d2'],'Segoe UI');
-function plot({d,curve}){return curve(d.inc,accent,accent,1,.76)+waveOverlay(d,curve)}
+const plot=lotRows;
 let p=caption(24,46,'사고 물량 구성비','위로 갈수록 Scrap, 왼쪽으로 갈수록 FAB In 비율이 높습니다. Scrap 비율 0~40% 구간입니다.');
 p+=quickKpis(900,23,1025)+line(23,102,1897,102,ink,1.5);
 const point=(scrap,post)=>[564+792*(post+.5*scrap),812-1440*scrap];
@@ -41,7 +40,7 @@ for(let j=0;j<=4;j++){
   const a=j/10;
   p+=line(...point(a,0),...point(a,1-a),red,1,.54,'4 4')+end(point(a,0)[0]-19,point(a,0)[1]+4,j*10+'%',13,red,600);
 }
-p+=mid(960,153,'Scrap 비율 ↑',19,red,700)+mid(960,185,'점 옆의 번호는 사고 ID의 끝 두 자리입니다.',14,muted,600);
+p+=mid(960,153,'Scrap 비율 ↑',19,red,700)+mid(960,185,'번호는 사고 ID 끝 두 자리입니다. 양쪽 점은 위부터 양호·FAB In·Scrap lot입니다.',14,muted,600);
 p+=txt(542,865,'FAB In 100%',16,accent,700)+end(1377,865,'FAB Out 이후 100%',16,good,700)+mid(960,861,'FAB Out 이후 비율 →',14,muted,600);
 p+=txt(26,140,'Q-1201 ~ Q-1205',17,ink,700)+end(1893,140,'Q-1206 ~ Q-1210',17,ink,700)+txt(26,892,DATA.todayFull,15,muted)+key(562,902,859);
 const offsets=[[-40,36],[60,15],[45,-16],[-28,55],[50,-28],[2,-53],[39,-35],[45,-41],[49,-41],[37,-52]];

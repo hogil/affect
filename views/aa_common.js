@@ -16,6 +16,11 @@ function stripBar(i,w,h){
     return v?box(x-len,0,Math.max(1,len-1),h,stages[j],1.4):'';
   }).join('');
 }
+function density(i,w,h){
+  const d=Wave.compute(i,{n:121});
+  const curve=(arr,fill,stroke,sw=2,alpha=1)=>path((fill==='none'?Wave.linePath:Wave.areaPath)(d.xs,arr,0,w,0,h,d.max),fill,stroke,sw,alpha);
+  return {d,curve};
+}
 function waveOverlay(d,curve){
   return curve(d.scrap,red,red,1,.91)+curve(d.good,good,'none',0,.08)+curve(d.good,'none',good,2.1);
 }

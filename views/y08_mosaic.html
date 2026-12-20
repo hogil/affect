@@ -19,16 +19,16 @@
 <main aria-label="단계별 면적 비교"></main>
 <dialog aria-label="사고 상세"></dialog>
 <script src="data.js"></script>
-<script src="wave.js"></script>
 <script src="w_common.js"></script>
-<script src="x_common.js"></script>
-<script src="y_common.js"></script>
+<script src="x_common.js?v=2"></script>
+<script src="y_common.js?v=2"></script>
 <script>
 theme(['#fffcf5','#fffcf5','#1b2730','#566068','#e99c25','#008477','#d9dcd6'],'Arial');
 palette(['#e35452','#f5ae3e','#4d86c8','#8e79cc','#d26fa5','#48a37f']);
 let page=txt(29,58,'단계별 면적 비교',36,ink,700)+txt(31,95,'가로 폭은 대상 물량, 세로 길이는 각 단계의 비중입니다. 면적은 웨이퍼 수에 비례합니다.',15,muted,600);
 page+=metrics(834,29,1098,69,7,30)+line(30,122,1890,122,ink,2)+key(488,162,934);
 page+=txt(29,162,'물량이 많은 순',16,ink,600)+end(1887,162,DATA.todayFull,14,ink,600);
+const plot=groupedBars;
 function column(i,w,h){
   let y=0,s='';
   for(const j of [5,4,3,2,1,0]){

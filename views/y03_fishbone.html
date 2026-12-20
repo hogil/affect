@@ -19,13 +19,13 @@
 <main aria-label="원인별 특성요인도"></main>
 <dialog aria-label="사고 상세"></dialog>
 <script src="data.js"></script>
-<script src="wave.js"></script>
 <script src="w_common.js"></script>
-<script src="x_common.js"></script>
-<script src="y_common.js"></script>
+<script src="x_common.js?v=2"></script>
+<script src="y_common.js?v=2"></script>
 <script>
 theme(['#eff1e9','#fffef8','#1e3736','#496462','#a26015','#128177','#bdccc3'],'Bahnschrift');
-let page=txt(31,55,'품질 사고 원인 분석',35,ink,700)+txt(32,89,'원인별 대상 물량과 관련 사고',16,muted,600);
+const plot=groupedBars;
+let page=txt(31,55,'품질 사고 원인 분석',35,ink,700)+txt(32,89,'왼쪽 막대는 FAB In과 Scrap, 오른쪽은 양호 물량입니다.',16,muted,600);
 page+=metrics(645,25,1300,80,7,32)+line(30,117,1890,117,ink,2);
 page+=path('M27 511 H1852 V494 L1896 520 1852 546 V529 H27Z',ink);
 const branches=[[['설비 이상',3],['자재/소모품',2]],[['공정 조건',3],['오염/Particle',1],['측정/검사',1]]];

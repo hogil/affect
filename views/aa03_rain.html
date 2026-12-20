@@ -3,47 +3,41 @@
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
-  <title>Affect · 공정별 밀도와 대기</title>
+  <title>Affect · 공정별 대기 현황</title>
   <link rel="stylesheet" href="x_common.css">
   <link rel="icon" href="../affect.svg">
 </head>
 <body>
 <nav aria-label="시안 이동">
   <a href="../#aa03_rain"><span aria-hidden="true">←</span> 목록</a>
-  <strong><b>AA03</b>공정별 밀도와 대기</strong>
+  <strong><b>AA03</b>공정별 대기 현황</strong>
   <div>
     <a href="aa02_ranking.html" aria-label="이전 시안">‹</a>
     <a href="aa04_pleats.html" aria-label="다음 시안">›</a>
   </div>
 </nav>
-<main aria-label="공정별 밀도와 대기"></main>
+<main aria-label="공정별 대기 현황"></main>
 <dialog aria-label="사고 상세"></dialog>
 <script src="data.js"></script>
-<script src="wave.js"></script>
 <script src="w_common.js"></script>
-<script src="x_common.js"></script>
-<script src="aa_common.js"></script>
+<script src="x_common.js?v=2"></script>
+<script src="aa_common.js?v=2"></script>
 <script>
 theme(['#e7eff6','#f7fbff','#173555','#49617c','#1e6da9','#7650b8','#c5d6e5'],'Bahnschrift');
-function plot({d,w,h,curve,id,live,X,Y}){
-  const area=Wave.areaPath(d.xs,d.inc,0,w,0,h,d.max);
-  let s=gradient(id,['#1556ad','#92d5ff'],true)+curve(d.inc,'url(#'+id+')',accent,1.2);
-  s+='<defs><clipPath id="'+id+'clip">'+path(area,ink)+'</clipPath></defs>';
-  const rain=seq(Math.ceil(w/6)+8,j=>line(6*j,-1,6*j-22,h,'white',2,.7,(4+j%5*1.6)+' 6'));
-  s+='<g clip-path="url(#'+id+'clip)">'+rain+'</g>'+waveOverlay(d,curve);
-  const placed=[];
-  for(const l of live.filter(l=>l.status==='WAIT')){
-    const x=X(l.prog);
-    let y=Math.max(9,Y(d.inc[Math.round(120*x/w)]));
-    const near=placed.find(p=>Math.abs(p.x-x)<13&&Math.abs(p.y-y)<17);
-    if(near)y=near.y+(near.y<h/2?19:-19);
-    placed.push({x,y});
-    s+=group(x,y,path('M0 -8Q10 4 0 6Q-10 4 0 -8Z','#ffd24e',ink,1.3));
-  }
-  return s;
+function plot({i,w,h}){
+  const bins=progressBins(i),dx=w/8, unit=(h-6)/maxBin;
+  return bins.map((b,j)=>{
+    const x=(j+.14)*dx,wide=.72*dx;
+    const waiting=waitLots(i).filter(l=>Math.floor(l.prog/i.fabOut*8)===j);
+    const waitHeight=sumW(waiting)*unit;
+    const y=h-(b.fabin+b.scrap)*unit;
+    return box(x,h-b.fabin*unit,wide,b.fabin*unit,accent,2)+
+      box(x,y,wide,b.scrap*unit,red,1)+box(x,h-waitHeight,wide,waitHeight,'#ffc333',1)+
+      (b.good?line(x-2,h-b.good*unit,x+wide+2,h-b.good*unit,good,3):'');
+  }).join('');
 }
 const waitLots=i=>i.lots.filter(l=>l.status==='WAIT');
-let p=box(0,0,391,1080,paper)+caption(24,57,'공정별 대기 현황','노란 물방울 하나가 WAIT lot 한 개입니다.');
+let p=box(0,0,391,1080,paper)+caption(24,57,'공정별 대기 현황','노랑은 대기 물량, 보라 선은 양호 물량입니다.');
 p+=txt(24,164,list.flatMap(waitLots).length+' lot',50,ink,700)+end(359,161,sumW(list.flatMap(waitLots))+'장 대기',20,accent,700);
 p+=metrics(25,197,360,260,2,26)+rail(25,466,336,596);
 p+=txt(420,44,'대기 물량순',20,ink,700)+key(736,44,917)+end(1883,44,DATA.todayFull,16,muted);

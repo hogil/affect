@@ -19,12 +19,12 @@
 <main aria-label="도착일과 잔여 위험"></main>
 <dialog aria-label="사고 상세"></dialog>
 <script src="data.js"></script>
-<script src="wave.js"></script>
 <script src="w_common.js"></script>
-<script src="x_common.js"></script>
-<script src="y_common.js"></script>
+<script src="x_common.js?v=2"></script>
+<script src="y_common.js?v=2"></script>
 <script>
 theme(['#f4f0e7','#fffcf5','#312539','#705d64','#a94020','#197471','#d9cfc4'],'Georgia');
+const plot=lotRows;
 const code=i=>i.id.slice(-2);
 const ordered=list.slice().sort((a,b)=>b.risk-a.risk);
 let page=txt(27,53,'도착일과 잔여 위험',35,ink,700)+txt(26,89,'선두 lot이 3일 이내에 FAB Out에 도착하는 사고를 살구색 구역에 표시했습니다.',15,muted);
