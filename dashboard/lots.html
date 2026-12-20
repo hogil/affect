@@ -5,7 +5,7 @@
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <title>Lot 가동 현황 · Affect</title>
 <link rel="icon" href="../assets/mark.svg">
-<link rel="stylesheet" href="../assets/dashboard.css">
+<link rel="stylesheet" href="../assets/dashboard.css?v=2">
 <style>
 :root{--bg:#191c20;--fg:#f4f5f7;--muted:#b1bbc9;--line:#41454a;--focus:#c8fc60;--face:Bahnschrift}
 main{padding:32px 34px}
@@ -20,7 +20,10 @@ main button strong{font-size:17px;text-align:center;word-break:keep-all;display:
 main button span{font-size:15px;color:var(--muted)}
 main button b{font-size:25px;margin:8px 0}
 .slots{display:flex;flex-direction:column-reverse;gap:4px;margin:18px 0 13px;width:100%}
-.slots i{height:27px;display:flex;align-items:center;justify-content:space-between;padding:0 11px;border-radius:4px;background:var(--c,#363c44);font:700 14px Consolas;color:#14191b}
+.slots i{height:27px;display:flex;align-items:center;justify-content:space-between;padding:0 8px;border-radius:4px;background:var(--c,#363c44);font:700 14px Consolas;color:#14191b}
+.slots i span{font:inherit;color:inherit}
+main button .strip{margin:12px 0;height:10px}
+main button .quantity{color:white;font-size:17px}
 .slots i mark{background:#1b1d21;color:#fff;padding:1px 5px;border-radius:3px;font-size:12px}
 .hold{color:#ff8878}
 footer{height:60px;color:var(--muted);font-size:16px}
@@ -28,14 +31,14 @@ footer{height:60px;color:var(--muted);font-size:16px}
 </head>
 <body>
 <nav aria-label="대시보드 탐색">
-  <a href="../#lots" class="back"><img src="../assets/mark.svg" alt="">전체 보기</a>
+  <a href="../?v=2#lots" class="back"><img src="../assets/mark.svg" alt="">전체 보기</a>
   <b>05　Lot 가동 현황</b>
-  <div><a href="products.html" aria-label="이전 시안" title="제품별 영향 범위">←</a><a href="loss.html" aria-label="다음 시안" title="폐기와 잔여 위험">→</a></div>
+  <div><a href="products.html?v=2" aria-label="이전 시안" title="제품별 lot 구성">←</a><a href="loss.html?v=2" aria-label="다음 시안" title="사고와 양호 물량">→</a></div>
 </nav>
 <div class="viewport"><main aria-label="Lot 가동 현황"></main></div>
 <dialog aria-label="사고 상세"></dialog>
 <script src="../assets/data.js"></script>
-<script src="../assets/dashboard.js"></script>
+<script src="../assets/dashboard.js?v=2"></script>
 <script>
 const paints={HOLD:'#ff8978',WAIT:'#f7ca5a',RUN:'#82e0b7'};
 const keys=Object.keys(paints),all=cases.flatMap(fab);
@@ -44,11 +47,12 @@ const racks=sorted(i=>hold(i)*100+priority(i)).map(i=>{
   const lots=fab(i).sort((a,b)=>keys.indexOf(b.status)-keys.indexOf(a.status)||a.prog-b.prog);
   const blocks=Array.from({length:max},(_,n)=>{
     const l=lots[n];
-    return l?`<i style="--c:${paints[l.status]}" title="${l.lotid} · ${l.wf}장">${l.status} ${l.prio==='P1'?'<mark>P1</mark>':''}</i>`:'<i></i>';
+    return l?`<i style="--c:${paints[l.status]}" title="${l.lotid} · ${l.wf}장">${l.status} ${l.prio==='P1'?'<mark>P1</mark>':''}<span>D-${l.etaDays}</span></i>`:'<i></i>';
   }).join('');
   return incident(i,`<span>${i.id}　${i.line}</span><strong>${i.title}</strong><span>${i.product}</span><b>${lots.length} lot</b>
     <div class="slots">${blocks}</div>
-    <b class="${hold(i)?'hold':''}">HOLD ${hold(i)}</b><span>P1 ${priority(i)}　·　${due(i)}</span><span>FAB In ${i.states.fabin}장</span>`);
+    <b class="${hold(i)?'hold':''}">HOLD ${hold(i)}</b><span>P1 ${priority(i)}　·　선두 ${due(i)}</span>
+    ${strip(i)}<span class="quantity">사고 ${i.target} / ${total(i)}장</span><span>FAB In ${i.states.fabin}장</span>`);
 }).join('');
 main.innerHTML=`<header class="between"><div><h1>Lot 가동 현황</h1><small>FAB In lot만 집계했습니다.　·　${date}</small></div>
 ${metrics([['전체 lot',all.length],['P1',totals.p1Lots],['P1 중 HOLD',all.filter(l=>l.status==='HOLD'&&l.prio==='P1').length],['선두 도착 3일 이내',soon+'건']])}</header>
@@ -56,7 +60,7 @@ ${metrics([['전체 lot',all.length],['P1',totals.p1Lots],['P1 중 HOLD',all.fil
   const ls=all.filter(l=>l.status===key);
   return `<div style="width:${pct(ls.length,all.length)};--c:${paints[key]}"><strong>${key}</strong><b>${ls.length} lot</b></div>`;
 }).join('')}</div>
-<div class="rack">${racks}</div><footer class="between"><span>색 블록 1개 = lot 1개　　 P1 = 우선 처리 대상</span><span>HOLD 개수순</span></footer>`;
+<div class="rack">${racks}</div><footer class="between"><span>블록 1개 = lot 1개　/　D-day는 FAB Out까지 남은 일수입니다.</span>${stageKey()}<span>HOLD 개수순</span></footer>`;
 </script>
 </body>
 </html>

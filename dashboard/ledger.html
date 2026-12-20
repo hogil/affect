@@ -3,67 +3,65 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
-<title>라인별 사고 대장 · Affect</title>
+<title>가동 상태별 도래 분포 · Affect</title>
 <link rel="icon" href="../assets/mark.svg">
-<link rel="stylesheet" href="../assets/dashboard.css">
+<link rel="stylesheet" href="../assets/dashboard.css?v=2">
 <style>
-:root{--bg:#fdfdfc;--fg:#1e242b;--muted:#565e67;--line:#d6dbe0;--focus:#0569c0}
-main{padding:30px 42px}
-header.between{height:100px;align-items:baseline}
-h1{font-size:43px;letter-spacing:-2px}
-header p{margin-top:6px;color:var(--muted);font-size:17px}
-header b{font:24px Consolas}
-.sheet{border-top:3px solid}
-.labels,.group,.total{display:grid;grid-template-columns:207px 1fr}
-.labels,.total{align-items:center;height:58px}
-.labels>strong,.total>strong{padding-left:22px}
-.group{border-top:2px solid #1e242b}
-.group aside{padding:24px 22px;background:#f1f3f5}
-.group aside h2{font:700 40px/1.4 Consolas}
-.group aside p{margin:7px 0 20px;color:var(--muted)}
-.group aside b{display:block;font-size:22px}
-.cells{display:grid;grid-template-columns:115px 1fr 112px 110px 100px 115px 100px 85px 75px 135px 90px;align-items:stretch}
-.cells>*{display:flex;align-items:center;justify-content:center}
-.cells>*:nth-child(2){justify-content:start;padding-left:13px}
-.cells>*:nth-child(4){border-right:1px solid var(--line)}
-main button{height:75px;width:100%;border-top:1px solid var(--line);font-size:19px}
-main button:first-child{border-top:0}
-main button b{font-size:24px;font-weight:600}
-main button .number,main button .lot{font:18px Consolas;color:var(--muted)}
-.cells .hot{background:rgb(var(--rgb) / var(--opacity));border-left:1px solid #fff}
-.cells .critical{color:#b72b26;font-weight:700}
-.total{background:#1e242b;color:#fff;height:66px;font-size:21px}
-footer{height:60px;font-size:16px;color:var(--muted)}
-
+:root{--bg:#231c34;--fg:#fffaff;--muted:#c3b7d3;--line:#443952;--focus:#ffcc93;--alert:#ffb181;--face:Bahnschrift}
+main{padding:23px 40px}
+header{height:94px}
+header small{display:block;margin-top:6px}
+.water,main button{display:grid;align-items:center;grid-template-columns:284px 193px 1fr 118px 110px;text-align:center}
+.water{height:57px;color:var(--muted);border-top:1px solid #78688d}
+.water>span:first-child{text-align:left}
+.days{display:flex;justify-content:space-between;padding:0 4px;font-size:16px}
+.days span{width:48px}
+main button{height:84px;width:100%;border-top:1px solid var(--line)}
+main button .identity{text-align:left}
+main button>b{font-size:24px}
+main button .counts{font-size:19px;display:grid;gap:3px}
+main button .counts b{font-size:21px}
+footer{height:56px;border-top:1px solid #78688d;color:var(--muted);font-size:16px}
 </style>
 </head>
 <body>
 <nav aria-label="대시보드 탐색">
-  <a href="../#ledger" class="back"><img src="../assets/mark.svg" alt="">전체 보기</a>
-  <b>08　라인별 사고 대장</b>
-  <div><a href="progress.html" aria-label="이전 시안" title="공정 진행 위치">←</a><a href="shipping.html" aria-label="다음 시안" title="후공정·출하 추적">→</a></div>
+  <a href="../?v=2#ledger" class="back"><img src="../assets/mark.svg" alt="">전체 보기</a>
+  <b>08　가동 상태별 도래 분포</b>
+  <div><a href="progress.html?v=2" aria-label="이전 시안" title="Lot 진행 위치">←</a><a href="shipping.html?v=2" aria-label="다음 시안" title="후공정 물량 추적">→</a></div>
 </nav>
-<div class="viewport"><main aria-label="라인별 사고 대장"></main></div>
+<div class="viewport"><main aria-label="가동 상태별 도래 분포"></main></div>
 <dialog aria-label="사고 상세"></dialog>
 <script src="../assets/data.js"></script>
-<script src="../assets/dashboard.js"></script>
+<script src="../assets/dashboard.js?v=2"></script>
 <script>
-const fields=[['대상',i=>i.target],['잔여 위험',i=>i.risk,'58 160 203'],['폐기',i=>i.scrap,'240 127 54'],['HOLD',hold,'229 179 48'],['P1',priority,'156 124 221']];
-const heading=['사고 ID','사고명','제품','심각도',...fields.map(([s])=>s),'선두 lot','도착'];
-const maxima=fields.map(([,get])=>Math.max(...cases.map(get)));
-const entry=i=>incident(i,`<span class="cells">
-  <span class="number">${i.id}</span><strong>${i.title}</strong><span>${i.product}</span>
-  <span class="${i.sev==='긴급'?'critical':''}">${i.sev}</span>
-  ${fields.map(([,get,c],j)=>c?`<b class="hot" style="--rgb:${c};--opacity:${.55*get(i)/maxima[j]}">${get(i)}</b>`:`<b>${get(i)}</b>`).join('')}
-  <span class="lot">${i.lead.lotid}</span><strong class="${i.leadEta<=3?'critical':''}">${due(i)}</strong></span>`);
-main.innerHTML=`<header class="between"><div><h1>라인별 사고 대장</h1><p>3개 라인　/　사고 ${cases.length}건　/　라인 내 잔여 위험순</p></div><b>${date}</b></header>
-<div class="sheet"><div class="labels"><strong>생산 라인</strong><div class="cells">${heading.map(s=>'<strong>'+s+'</strong>').join('')}</div></div>
-${totals.byLine.slice().sort((a,b)=>a.name.localeCompare(b.name)).map(line=>`<section class="group">
-  <aside><h2>${line.name}</h2><p>사고 ${line.count}건</p><small>잔여 위험</small><b>${fmt(line.risk)}장</b></aside>
-  <div>${sorted(i=>i.risk).filter(i=>i.line===line.name).map(entry).join('')}</div></section>`).join('')}
-<div class="total"><strong>전 라인 합계</strong><div class="cells"><span></span><span>사고 ${cases.length}건</span><span></span><span></span>
-${fields.map(([,get])=>'<b>'+fmt(sum(cases,get))+'</b>').join('')}</div></div></div>
-<footer class="between"><span>같은 열에서 색이 진할수록 수치가 큽니다.</span><span>대상 · 잔여 위험 · 폐기 단위는 장, HOLD · P1 단위는 lot입니다.</span></footer>`;
+const statusKeys=['HOLD','WAIT','RUN'],inks=['#ff8066','#ffc56a','#5ed4c6'];
+const points=Array.from({length:201},(_,n)=>n/12.5);
+const density=lots=>points.map(x=>sum(lots,l=>l.wf*Math.exp(-.5*((l.etaDays-x)/.48)**2)));
+const peak=Math.max(...cases.flatMap(i=>density(fab(i))));
+function river(i){
+  const x=d=>28+d*66;
+  const layers=statusKeys.map(key=>density(fab(i).filter(l=>l.status===key)));
+  const volume=points.map((_,n)=>sum(layers,v=>v[n]));
+  let edge=volume.map(v=>40-36*v/peak);
+  const dots=values=>values.map((v,n)=>x(points[n]).toFixed(1)+' '+v.toFixed(1));
+  const stream=layers.map((values,j)=>{
+    const other=values.map((v,n)=>edge[n]+72*v/peak);
+    const d='M'+dots(edge).concat(dots(other).reverse()).join('L')+'Z';
+    edge=other;
+    return `<path d="${d}" fill="${inks[j]}"/>`;
+  }).join('');
+  const grid=Array.from({length:9},(_,j)=>`<path d="M${x(2*j)} 0V80" stroke="#443952" stroke-dasharray="3 5"/>`).join('');
+  return chart(1112,80,'FAB Out 예정일 분포와 가동 상태',`${grid}<path d="M28 40H1084" stroke="#746782"/>${stream}`);
+}
+main.innerHTML=`<header class="between"><div><h1>가동 상태별 도래 분포</h1><small>FAB Out까지 남은 일수　·　${date} 기준</small></div>
+  ${legend(statusKeys.map((key,j)=>[key,inks[j]]))}
+  ${metrics(statusKeys.map(key=>[key,sum(cases,i=>sum(fab(i).filter(l=>l.status===key),l=>l.wf))+'장']))}</header>
+  <div class="water"><span>사고명</span><span>사고 / 총 물량</span><div class="days">${Array.from({length:9},(_,n)=>'<span>'+(n?'+'+n*2+'일':'오늘')+'</span>').join('')}</div><span>HOLD</span><span>첫 도착</span></div>
+  ${sorted(i=>-firstDay(i)).map(i=>incident(i,`${identity(i)}
+    <span class="counts"><b>${i.target} / ${total(i)}장</b><small>FAB In ${i.states.fabin}장</small></span>
+    ${river(i)}<b>${hold(i)} lot</b><b class="${firstDay(i)<=3?'urgent':''}">D-${firstDay(i)}</b>`)).join('')}
+  <footer class="between"><span>물결이 두꺼울수록 해당 날짜 전후에 FAB Out 예정 물량이 많습니다.</span><span>첫 도착일이 빠른 순</span></footer>`;
 </script>
 </body>
 </html>

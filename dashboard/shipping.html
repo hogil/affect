@@ -3,57 +3,69 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
-<title>후공정·출하 추적 · Affect</title>
+<title>후공정 물량 추적 · Affect</title>
 <link rel="icon" href="../assets/mark.svg">
-<link rel="stylesheet" href="../assets/dashboard.css">
+<link rel="stylesheet" href="../assets/dashboard.css?v=2">
 <style>
-:root{--bg:#e9eff6;--fg:#152a40;--muted:#4a6078;--focus:#1653c0}
-main{padding:34px 38px}
+:root{--bg:#eaf0f5;--fg:#192d45;--muted:#566b83;--focus:#1d73df}
+main{padding:29px 38px}
 header{height:95px}
-header h1{margin-bottom:9px}
-.board{display:grid;gap:22px;grid-template-columns:repeat(3,1fr);margin-top:15px}
-.lane{border-radius:18px;overflow:hidden;background:var(--wash);display:flex;flex-direction:column}
-.lane h2{background:var(--ink);color:#fff;padding:23px 25px;font-size:25px}
-.lane h2 span{font-size:17px;letter-spacing:0}
-.queue{display:grid;gap:10px;padding:12px;height:774px;grid-auto-rows:1fr}
-main button{display:flex;flex-direction:column;justify-content:space-between;background:#fff;padding:15px 22px;border-radius:12px;box-shadow:0 1px 3px #233c5e1c}
-main button>.between{width:100%}
-main button .identity{gap:4px}
-main button .identity strong{font-size:21px}
-main button em{font-size:22px;font-style:normal;font-weight:700}
-.steps{display:grid;grid-template-columns:repeat(5,1fr);gap:5px;width:100%}
-.steps span{border-radius:5px;text-align:center;color:#596d80;background:#f2f5f8;padding:6px 0;font-size:14px;font-weight:600}
-.steps span.on{color:var(--ink);background:var(--wash)}
-.steps b{font-size:21px;display:block}
-.summary{font-size:15px;color:var(--muted)}
-footer{height:56px;font-size:16px;color:var(--muted)}
+header h1{margin-bottom:8px}
+.board{display:grid;gap:22px;grid-template-columns:repeat(3,1fr);margin-top:14px}
+.lane{border-radius:15px;overflow:hidden;background:var(--wash)}
+.lane h2{background:var(--ink);color:#fff;padding:18px 23px;font-size:24px}
+.lane h2 span{font-size:17px}
+.queue{display:grid;gap:10px;padding:10px;height:786px;grid-auto-rows:1fr}
+main button{display:flex;align-items:center;justify-content:space-between;background:#fff;padding:12px 17px;border-radius:8px}
+main button svg{width:56%}
+.ticket{display:grid;gap:9px}
+.ticket strong{font-size:19px}
+.ticket>span{font-size:16px}
+.ticket .qty b{font-size:24px}
+.ticket .eta{font-weight:700}
+footer{height:60px;font-size:16px;color:var(--muted)}
 </style>
 </head>
 <body>
 <nav aria-label="대시보드 탐색">
-  <a href="../#shipping" class="back"><img src="../assets/mark.svg" alt="">전체 보기</a>
-  <b>09　후공정·출하 추적</b>
-  <div><a href="ledger.html" aria-label="이전 시안" title="라인별 사고 대장">←</a><a href="severity.html" aria-label="다음 시안" title="심각도별 대응 현황">→</a></div>
+  <a href="../?v=2#shipping" class="back"><img src="../assets/mark.svg" alt="">전체 보기</a>
+  <b>09　후공정 물량 추적</b>
+  <div><a href="ledger.html?v=2" aria-label="이전 시안" title="가동 상태별 도래 분포">←</a><a href="severity.html?v=2" aria-label="다음 시안" title="잔여 위험과 폐기">→</a></div>
 </nav>
-<div class="viewport"><main aria-label="후공정·출하 추적"></main></div>
+<div class="viewport"><main aria-label="후공정 물량 추적"></main></div>
 <dialog aria-label="사고 상세"></dialog>
 <script src="../assets/data.js"></script>
-<script src="../assets/dashboard.js"></script>
+<script src="../assets/dashboard.js?v=2"></script>
 <script>
-const lanes=[['FAB In 진행 중','#3a55a4','#dce5fb'],['FAB Out 이후 · 미출하','#077366','#ccebe5'],['출하 물량 발생','#984414','#f7dfca']];
+const lanes=[['FAB In 진행 중','#314b92','#d8e0f5'],['FAB Out 이후 · 미출하','#056858','#c4e5df'],['출하 물량 발생','#944222','#f5dbca']];
 const lane=i=>i.states.ship?2:post(i)>0?1:0;
-const ticket=i=>incident(i,`
-  <span class="between">${identity(i)}<em class="${i.leadEta<=3?'urgent':''}">${due(i)}</em></span>
-  <span class="steps">${stages.slice(1).map(({label,key})=>`<span class="${i.states[key]?'on':''}">${label}<b>${i.states[key]||'–'}</b></span>`).join('')}</span>
-  <span class="summary between"><span>${i.sev}　·　HOLD ${hold(i)} lot</span><span>대상 ${i.target}　 /　폐기 ${i.scrap}　 /　잔여 위험 ${i.risk}</span></span>`);
-main.innerHTML=`<header class="between"><div><h1>후공정·출하 추적</h1><small>${date}　·　사고별 도달 단계</small></div>
-${metrics([['FAB Out 이후',fmt(sum(cases,post))+'장'],['PKG',sum(cases,i=>i.states.pkg)+'장'],['출하',sum(cases,i=>i.states.ship)+'장']])}</header>
-<div class="board">${lanes.map(([label,ink,wash],j)=>{
-  const items=sorted(i=>-i.leadEta).filter(i=>lane(i)===j);
-  return `<section class="lane" style="--ink:${ink};--wash:${wash}"><h2 class="between">${label}<span>${items.length}건　·　대상 ${fmt(sum(items,i=>i.target))}장</span></h2>
-    <div class="queue">${items.map(ticket).join('')}</div></section>`;
-}).join('')}</div>
-<footer class="between"><span>사고별로 가장 멀리 이동한 물량을 기준으로 분류했습니다.　단계별 수량 단위는 장입니다.</span><span>D-day는 선두 lot의 FAB Out 예정일입니다.</span></footer>`;
+function branches(i){
+  const nodes=stages.map(({label,key},j)=>({name:label,n:i.states[key],color:colors[j]})).filter(s=>s.n);
+  const size=nodes.length<=2?140:nodes.length<=4?184:222;
+  const scale=112/i.target,gap=(size-112)/(nodes.length+1);
+  let offset=0;
+  return chart(332,size,'사고 물량의 공정별 배분',nodes.map(({name,n,color},j)=>{
+    const y1=(size-112)/2+offset,y2=(j+1)*gap+offset,t=n*scale;
+    offset+=t;
+    const mid=y2+t/2;
+    return `<g fill="${color}"><path d="M8 ${y1}C111 ${y1} 94 ${y2} 197 ${y2}v${t}C94 ${y2+t} 111 ${y1+t} 8 ${y1+t}Z" opacity=".55"/>
+      <rect x="0" y="${y1}" width="9" height="${t}"/><rect x="197" y="${y2}" width="9" height="${t}"/></g>
+      <g fill="#152b44" font-size="16"><text x="217" y="${mid+5}">${name}</text>
+      <text x="329" y="${mid+5}" font-weight="700" text-anchor="end">${n}</text></g>`;
+  }).join(''));
+}
+const ticket=i=>incident(i,`<span class="ticket">${identity(i)}
+  <span class="qty">사고 <b>${i.target}</b> / 총 ${total(i)}장</span>
+  <span class="eta ${i.leadEta<=3?'urgent':''}">선두 ${due(i)}　·　HOLD ${hold(i)}</span></span>
+  ${branches(i)}`);
+main.innerHTML=`<header class="between"><div><h1>후공정 물량 추적</h1><small>${date}　·　사고별 최종 도달 단계</small></div>
+  ${metrics([['FAB Out 이후',fmt(sum(cases,post))+'장'],['PKG',sum(cases,i=>i.states.pkg)+'장'],['출하',sum(cases,i=>i.states.ship)+'장']])}</header>
+  <div class="board">${lanes.map(([label,ink,wash],j)=>{
+    const items=sorted(i=>-i.leadEta).filter(i=>lane(i)===j);
+    return `<section class="lane" style="--ink:${ink};--wash:${wash}"><h2 class="between">${label}<span>${items.length}건　·　사고 ${fmt(sum(items,i=>i.target))}장</span></h2>
+      <div class="queue">${items.map(ticket).join('')}</div></section>`;
+  }).join('')}</div>
+  <footer class="between">${stageKey()}<span>띠의 두께는 한 사고 안에서 각 단계가 차지하는 비중입니다.　단위는 장입니다.</span></footer>`;
 </script>
 </body>
 </html>

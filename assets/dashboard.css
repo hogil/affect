@@ -29,6 +29,11 @@ button{font:inherit;border:0;color:inherit;cursor:pointer;background:none;paddin
 .identity{display:flex;flex-direction:column;gap:5px;white-space:nowrap}
 .identity strong{font-size:19px;letter-spacing:-.4px}
 .urgent{color:var(--alert)}
+.strip{display:flex;overflow:hidden;height:12px;gap:2px;width:100%;border-radius:3px}
+main svg{width:100%;overflow:visible;font-variant-numeric:tabular-nums}
+.share{display:flex;align-items:center;background:#d5f0ed;color:#16514c;margin-top:12px;border-radius:5px;overflow:hidden}
+.share b{padding:7px 12px;white-space:nowrap}
+.share b:first-child{background:#344fb3;color:#fff}
 svg{display:block}
 dialog{width:min(1060px,94vw);max-height:90dvh;border:0;border-radius:16px;padding:28px 32px;background:#fff;color:#132239;box-shadow:0 12px 90px #0c1f3c48;font:15px/1.55 "Segoe UI","Malgun Gothic",sans-serif}
 dialog::backdrop{background:#080f1dbd}
@@ -58,4 +63,5 @@ dialog .legend{flex-wrap:wrap;gap:7px 20px;margin-top:10px;font-size:14px}
   dialog h2{font-size:19px}
   dialog .metrics{grid-template-columns:repeat(3,1fr)}
   dialog .report{display:block}
+  .share b{font-size:12px;padding:6px}
 }

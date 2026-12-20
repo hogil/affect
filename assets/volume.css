@@ -1,0 +1,41 @@
+:root{--bg:#0b1d30;--fg:#f5f8fc;--muted:#adc3d6;--line:#294056;--focus:#69e7da;--alert:#ffd278;--face:"Segoe UI"}
+main{padding:24px 30px 18px}
+main header{height:92px;padding:0 8px 12px}
+main h1{font-size:37px;margin-bottom:6px}
+main .metrics{gap:38px}
+main .metrics b{font-size:29px}
+main .key{height:52px;padding:0 8px;font-size:16px;border-top:1px solid var(--line);color:#dce8ef}
+main .key .legend i{border-radius:50%}
+.sea{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:14px}
+.sea button{background:#112b43;border:1px solid #294259;border-radius:12px;padding:17px 18px 14px;display:flex;flex-direction:column;height:411px;justify-content:space-between;transition:background .15s}
+.sea button:hover{background:#183854}
+.sea .between{width:100%}
+.sea .identity strong{font-size:19px}
+.sea .identity small{font-size:15px}
+.sea .countdown{font-size:22px;letter-spacing:-.8px}
+.sea .qty{display:flex;align-items:baseline;gap:8px;color:var(--muted);font-size:16px;margin-top:8px}
+.sea .qty b{color:#fff;font-size:33px;line-height:1}
+.sea .qty em{margin-left:auto;font-size:20px;color:#ffc86a;font-weight:600;font-style:normal}
+.sea svg{margin:4px 0}
+.sea .stages{font-size:15px;color:#c0cfdd}
+.sea .stages b{font-size:17px;color:#fff}
+.sea .strip{height:13px}
+.sea .lower{font-size:15px;color:var(--muted);border-top:1px solid #2e455b;padding-top:8px}
+.sea .lower b{font-weight:600;color:#dceaf6}
+main footer{height:55px;padding:0 8px;color:var(--muted);font-size:16px}
+@media(max-width:820px){
+  body.home .viewport{height:auto;overflow:visible}
+  .home main{position:static;transform:none;width:auto;height:auto;padding:12px}
+  .home main header,.home main .key,.home main footer{display:block;height:auto;padding:12px 4px}
+  .home main h1{font-size:26px}
+  .home main .metrics{display:none}
+  .home main .legend{flex-wrap:wrap;font-size:13px;gap:6px 12px}
+  .home main .key,.home main footer{font-size:13px;line-height:1.8}
+  .home .sea{grid-template-columns:repeat(auto-fit,minmax(min(320px,100%),1fr))}
+  .home .sea button{height:auto;gap:10px;min-width:0;padding:14px}
+  .home .identity strong{font-size:16px}
+  .home .sea .qty{font-size:14px;gap:5px}
+  .home .sea .qty b{font-size:26px}
+  .home .sea .qty em{font-size:17px}
+  .home .sea .stages,.home .sea .lower{font-size:13px}
+}

@@ -3,67 +3,21 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
-<title>단계별 물량 순위 · Affect</title>
+<title>공정별 물량 분포 · Affect</title>
 <link rel="icon" href="../assets/mark.svg">
-<link rel="stylesheet" href="../assets/dashboard.css">
-<style>
-:root{--bg:#fff;--fg:#15264b;--face:Arial}
-main{display:grid;grid-template-columns:398px 1fr}
-aside{background:#132f68;color:white;padding:49px 35px;--muted:#c0d1ea}
-aside h1{font-size:37px;margin:22px 0 52px}
-aside h2{font-size:18px;color:#d5e1f9}
-aside strong{display:block;font-size:84px;letter-spacing:-4px;margin:13px 0 2px}
-aside .ratio{height:10px;background:#4d6799;border-radius:6px;margin:18px 0 12px}
-aside .ratio i{display:block;background:#83e9ff;height:100%;border-radius:6px}
-aside dl{margin:40px 0 34px}
-aside dl div{display:flex;align-items:center;justify-content:space-between;padding:22px 0;border-top:1px solid #ffffff38}
-aside dt{font-size:17px;color:#d3e3ff}aside dd{margin:0;font-weight:700;font-size:29px}
-aside .products{display:flex;align-items:flex-end;gap:30px;height:196px}
-.products div{text-align:center;flex:1;font-size:16px}.products i{display:block;background:#75b6ff;border-radius:4px 4px 0 0;margin:6px 0 9px}
-main section{padding:47px 42px 0}
-main section h2{font-size:27px}
-.row{display:grid;grid-template-columns:300px 1fr 98px 110px 90px;align-items:center;text-align:right;padding:0 14px;width:100%}
-.head{height:75px;color:var(--muted);font-size:16px;border-bottom:2px solid var(--fg);margin-top:16px}
-.row>span:first-child{text-align:left}
-button.row{height:82px;border-bottom:1px solid var(--line)}
-.bar{display:flex;height:34px;border-radius:4px;overflow:hidden}
-.bar i{font:700 15px/34px Arial;text-align:center;color:white;box-shadow:inset -1px 0 #ffffff60}
-.row>b{font-size:23px}.axis{display:flex;justify-content:space-between}
-.axis em{font-style:normal;font-size:14px}
-footer{margin-top:23px;font-size:16px;color:var(--muted)}
-</style>
+<link rel="stylesheet" href="../assets/dashboard.css?v=2">
+<link rel="stylesheet" href="../assets/volume.css">
 </head>
 <body>
 <nav aria-label="대시보드 탐색">
-  <a href="../#volume" class="back"><img src="../assets/mark.svg" alt="">전체 보기</a>
-  <b>01　단계별 물량 순위</b>
-  <div><a href="severity.html" aria-label="이전 시안" title="심각도별 대응 현황">←</a><a href="matrix.html" aria-label="다음 시안" title="공정별 집중도">→</a></div>
+  <a href="../?v=2#volume" class="back"><img src="../assets/mark.svg" alt="">전체 보기</a>
+  <b>01　공정별 물량 분포</b>
+  <div><a href="severity.html?v=2" aria-label="이전 시안" title="잔여 위험과 폐기">←</a><a href="matrix.html?v=2" aria-label="다음 시안" title="사고 물량 비중">→</a></div>
 </nav>
-<div class="viewport"><main aria-label="단계별 물량 순위"></main></div>
+<div class="viewport"><main aria-label="공정별 물량 분포"></main></div>
 <dialog aria-label="사고 상세"></dialog>
 <script src="../assets/data.js"></script>
-<script src="../assets/dashboard.js"></script>
-<script>
-const steps=stages.map(({label},j)=>[label,colors[j]]);
-const rows=sorted(i=>i.target).map(i=>incident(i,`
-  ${identity(i)}
-  <span class="bar">${stages.map(({key},j)=>{
-    const n=i.states[key];
-    return '<i style="width:'+n/4+'%;background:'+colors[j]+'">'+(n>=32?n:'')+'</i>';
-  }).join('')}</span>
-  <b>${i.target}</b><b>${i.risk}</b><b class="${i.leadEta<=3?'urgent':''}">${due(i)}</b>
-`)).join('');
-main.innerHTML=`
-<aside><small>${date}　/　사고 ${cases.length}건</small><h1>단계별 물량 순위</h1>
-<h2>잔여 위험 물량</h2><strong>${fmt(totals.risk)}</strong>
-<div class="ratio"><i style="width:${pct(totals.risk,totals.target)}"></i></div>
-<small>전체 ${fmt(totals.target)}장 중 ${pct(totals.risk,totals.target)}</small>
-<dl>${[['Scrap',totals.scrap+'장'],['HOLD',totals.holdLots+' lot'],['P1',totals.p1Lots+' lot'],['선두 도착 3일 이내',soon+'건']].map(([t,v])=>'<div><dt>'+t+'</dt><dd>'+v+'</dd></div>').join('')}</dl>
-<h2>제품별 대상 물량</h2><div class="products">${totals.byProduct.map(p=>`<div>${fmt(p.target)}<i style="height:${120*p.target/totals.byProduct[0].target}px"></i>${p.name}</div>`).join('')}</div></aside>
-<section><div class="between"><h2>사고별 대상 물량</h2>${legend(steps)}</div>
-<div class="row head"><span>사고명</span><div class="axis">${[0,100,200,300,400].map(n=>'<em>'+n+'</em>').join('')}</div><span>대상</span><span>잔여 위험</span><span>선두</span></div>
-${rows}<footer class="between"><span>잔여 위험 = FAB In + FAB Out + EDS</span><span>단위　웨이퍼 장수</span></footer></section>`;
-main.querySelectorAll('button').forEach(b=>b.className='row');
-</script>
+<script src="../assets/dashboard.js?v=2"></script>
+<script src="../assets/volume.js"></script>
 </body>
 </html>

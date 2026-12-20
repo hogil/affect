@@ -3,55 +3,64 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
-<title>제품별 영향 범위 · Affect</title>
+<title>제품별 lot 구성 · Affect</title>
 <link rel="icon" href="../assets/mark.svg">
-<link rel="stylesheet" href="../assets/dashboard.css">
+<link rel="stylesheet" href="../assets/dashboard.css?v=2">
 <style>
-:root{--bg:#f8f5ec;--fg:#242f31;--muted:#46575a;--face:Georgia;--focus:#d54726}
-main{padding:34px 40px}
-header{height:88px;border-bottom:2px solid #283b3d;padding-bottom:20px}
-header h1{font-size:36px}
-.treemap{display:flex;height:848px;margin:12px -4px 20px}
-main section{display:flex;flex-direction:column;min-width:0}
-main section h2{display:flex;align-items:center;justify-content:space-between;height:76px;padding:0 12px;font-size:30px}
-main section h2 span{font-size:19px}
-.tiles{flex:1;display:flex;flex-direction:column}
-.pair{display:grid;min-height:0}
-main button{display:flex;flex-direction:column;justify-content:space-between;min-height:0;min-width:0;padding:24px 27px;border:4px solid var(--bg);background:var(--color);color:var(--fg)}
-main button small{font:600 16px "Segoe UI",sans-serif;color:inherit}
-main button strong{font:700 21px/1.3 "Malgun Gothic",sans-serif;word-break:keep-all}
-main button em{font-size:55px;line-height:1.1;letter-spacing:-1.5px;font-style:normal}
-main button .between{width:100%}
-main button .detail{font:600 15px "Malgun Gothic",sans-serif;display:flex;gap:14px;flex-wrap:wrap}
-footer{font:16px "Malgun Gothic",sans-serif}
+:root{--bg:#fcfaf4;--fg:#202d37;--muted:#536368;--line:#c5c9c2;--face:Georgia;--focus:#cd552c}
+main{padding:28px 36px}
+header{height:92px;border-bottom:3px solid}
+header small{display:block;margin-top:8px}
+.grouped{display:grid;grid-template-columns:repeat(3,1fr);gap:28px}
+.grouped h2{font-size:29px;height:74px}
+.grouped h2 span{font:600 18px "Segoe UI";color:var(--muted)}
+.grouped section{display:flex;flex-direction:column;height:887px}
+.grouped button{border-top:1px solid #859591;flex:1;display:flex;flex-direction:column;justify-content:space-between;padding:13px 0;min-height:0}
+.grouped .between{width:100%}
+.grouped strong{font-size:20px}
+.grouped small,.grouped .meta{font:16px "Segoe UI","Malgun Gothic",sans-serif}
+.grouped .meta b{font-size:19px}
+.mosaic{width:100%;height:calc(100% - 74px);position:relative}
+.mosaic i{position:absolute;display:grid;place-items:center;box-shadow:inset 0 0 0 1px var(--bg);color:#fff;font:600 16px "Segoe UI",sans-serif}
+footer{border-top:2px solid;height:60px;font-size:16px}
 </style>
 </head>
 <body>
 <nav aria-label="대시보드 탐색">
-  <a href="../#products" class="back"><img src="../assets/mark.svg" alt="">전체 보기</a>
-  <b>04　제품별 영향 범위</b>
-  <div><a href="deadline.html" aria-label="이전 시안" title="FAB Out 일정">←</a><a href="lots.html" aria-label="다음 시안" title="Lot 가동 현황">→</a></div>
+  <a href="../?v=2#products" class="back"><img src="../assets/mark.svg" alt="">전체 보기</a>
+  <b>04　제품별 lot 구성</b>
+  <div><a href="deadline.html?v=2" aria-label="이전 시안" title="FAB Out 도래 일정">←</a><a href="lots.html?v=2" aria-label="다음 시안" title="Lot 가동 현황">→</a></div>
 </nav>
-<div class="viewport"><main aria-label="제품별 영향 범위"></main></div>
+<div class="viewport"><main aria-label="제품별 lot 구성"></main></div>
 <dialog aria-label="사고 상세"></dialog>
 <script src="../assets/data.js"></script>
-<script src="../assets/dashboard.js"></script>
+<script src="../assets/dashboard.js?v=2"></script>
 <script>
-const paints=[['#8ac7b3','#b0dccc','#69b7a5','#b6dbc2'],['#e7a57f','#f0c499','#ebae93'],['#a7b6e7','#c3cdef','#95b0d9']];
-const tile=(i,shade)=>incident(i,`
-  <span class="between"><small>${i.id}　${i.line}</small><b>${due(i)}</b></span>
-  <strong>${i.title}</strong>
-  <em>${i.target}<small> 장</small></em>
-  <span class="detail"><span>잔여 ${i.risk}</span><span>Scrap ${i.scrap}</span><span>HOLD ${hold(i)}</span></span>`,
-  '--color:'+shade);
-const columns=totals.byProduct.map((p,j)=>{
-  const items=sorted(i=>i.target).filter(i=>i.product===p.name);
-  const rows=j===0?[items.slice(0,2),items.slice(2)]:[items.slice(0,1),items.slice(1)];
-  return `<section style="flex:${p.target}"><h2>${p.name}<span>${fmt(p.target)}장　·　${pct(p.target,totals.target)}</span></h2>
-    <div class="tiles">${rows.map(row=>`<div class="pair" style="flex:${sum(row,i=>i.target)};grid-template-columns:${row.map(i=>i.target+'fr').join(' ')}">${row.map(i=>tile(i,paints[j][items.indexOf(i)])).join('')}</div>`).join('')}</div></section>`;
-}).join('');
-main.innerHTML=`<header class="between"><h1>제품별 영향 범위</h1>${metrics([['대상 물량',fmt(totals.target)+'장'],['Scrap',totals.scrap+'장'],['잔여 위험',fmt(totals.risk)+'장'],['사고',cases.length+'건']])}</header>
-<div class="treemap">${columns}</div><footer class="between"><span>열의 폭은 제품별 물량, 사각형의 면적은 사고별 대상 물량을 나타냅니다.</span><span>선두 도착일 기준 D-day　 /　${date}</span></footer>`;
+const paint=['#bd413d','#275aa0','#007879','#66418f','#a94376','#417442'];
+// Bisect adjacent lots by wafer count, splitting across the longer side.
+function divide(lots,x,y,w,h){
+  const volume=sum(lots,l=>l.wf);
+  if(lots.length===1){
+    const l=lots[0],color=paint[stages.findIndex(s=>s.key===l.stage)];
+    return `<i title="${l.lotid} · ${l.wf}장" style="background:${color};left:${x}%;top:${y}%;width:${w}%;height:${h}%">${w>5&&h>25?l.wf:''}</i>`;
+  }
+  let k=1,n=lots[0].wf;
+  while(k<lots.length-1 && n+lots[k].wf/2<volume/2) n+=lots[k++].wf;
+  const a=lots.slice(0,k),b=lots.slice(k),f=n/volume;
+  if(w*4.5>=h)return divide(a,x,y,w*f,h)+divide(b,x+w*f,y,w*(1-f),h);
+  return divide(a,x,y,w,h*f)+divide(b,x,y+h*f,w,h*(1-f));
+}
+function tile(i){
+  const lots=stages.flatMap(s=>i.lots.filter(l=>l.stage===s.key));
+  return incident(i,`<span class="between"><strong>${i.title}</strong><small>${i.id}　${i.line}</small><b class="${i.leadEta<=3?'urgent':''}">${due(i)}</b></span>
+    <span class="mosaic">${divide(lots,0,0,100,100)}</span>
+    <span class="between meta"><span>사고 <b>${i.target}</b> / 총 ${total(i)}장</span><span>${lots.length} lot　·　HOLD ${hold(i)}</span><span>FAB In <b>${i.states.fabin}</b>장</span></span>`);
+}
+main.innerHTML=`<header class="between"><div><h1>제품별 lot 구성</h1><small>사고 ${cases.length}건　·　${date}</small></div>${legend(stages.map((s,j)=>[s.label,paint[j]]))}
+  ${metrics([['사고 물량',fmt(totals.target)+'장'],['사고 lot',sum(cases,i=>i.lots.length)+'개']])}</header>
+  <div class="grouped">${totals.byProduct.map(p=>`<section><h2 class="between">${p.name}<span>${p.count}건　${fmt(p.target)}장</span></h2>
+    ${sorted(i=>i.target).filter(i=>i.product===p.name).map(tile).join('')}</section>`).join('')}</div>
+  <footer class="between"><span>사고별로 사각형 한 개가 lot 하나입니다. 면적은 해당 사고 안에서의 물량 비중입니다.</span><span>사각형 안 숫자　웨이퍼 수량 (장)</span></footer>`;
 </script>
 </body>
 </html>
