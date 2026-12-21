@@ -5,7 +5,7 @@
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <title>가동 상태별 도래 분포 · Affect</title>
 <link rel="icon" href="../assets/mark.svg">
-<link rel="stylesheet" href="../assets/dashboard.css?v=2">
+<link rel="stylesheet" href="../assets/dashboard.css?v=3">
 <style>
 :root{--bg:#231c34;--fg:#fffaff;--muted:#c3b7d3;--line:#443952;--focus:#ffcc93;--alert:#ffb181;--face:Bahnschrift}
 main{padding:23px 40px}
@@ -26,14 +26,14 @@ footer{height:56px;border-top:1px solid #78688d;color:var(--muted);font-size:16p
 </head>
 <body>
 <nav aria-label="대시보드 탐색">
-  <a href="../?v=2#ledger" class="back"><img src="../assets/mark.svg" alt="">전체 보기</a>
+  <a href="../?v=3#ledger" class="back"><img src="../assets/mark.svg" alt="">전체 보기</a>
   <b>08　가동 상태별 도래 분포</b>
-  <div><a href="progress.html?v=2" aria-label="이전 시안" title="Lot 진행 위치">←</a><a href="shipping.html?v=2" aria-label="다음 시안" title="후공정 물량 추적">→</a></div>
+  <div><a href="progress.html?v=3" aria-label="이전 시안" title="Lot 진행 위치">←</a><a href="shipping.html?v=3" aria-label="다음 시안" title="후공정 물량 추적">→</a></div>
 </nav>
 <div class="viewport"><main aria-label="가동 상태별 도래 분포"></main></div>
 <dialog aria-label="사고 상세"></dialog>
 <script src="../assets/data.js"></script>
-<script src="../assets/dashboard.js?v=2"></script>
+<script src="../assets/dashboard.js?v=3"></script>
 <script>
 const statusKeys=['HOLD','WAIT','RUN'],inks=['#ff8066','#ffc56a','#5ed4c6'];
 const points=Array.from({length:201},(_,n)=>n/12.5);

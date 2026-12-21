@@ -35,33 +35,60 @@ main svg{width:100%;overflow:visible;font-variant-numeric:tabular-nums}
 .share b{padding:7px 12px;white-space:nowrap}
 .share b:first-child{background:#344fb3;color:#fff}
 svg{display:block}
-dialog{width:min(1060px,94vw);max-height:90dvh;border:0;border-radius:16px;padding:28px 32px;background:#fff;color:#132239;box-shadow:0 12px 90px #0c1f3c48;font:15px/1.55 "Segoe UI","Malgun Gothic",sans-serif}
-dialog::backdrop{background:#080f1dbd}
-dialog h2{margin:4px 0 12px;font-size:25px}
-dialog h3{margin:20px 0 8px;font-size:17px}
-dialog small{color:#50627d}
-dialog .metrics{display:grid;grid-template-columns:repeat(6,1fr);gap:8px}
-dialog .metrics span{background:#f2f5fa;padding:12px;border-radius:6px}
-dialog .metrics b{font-size:22px}
-dialog .close{font-size:26px;text-align:center;width:40px;height:40px;background:#f1f4f9;border-radius:50%}
+body:has(dialog[open]){overflow:hidden}
+dialog{width:min(1110px,95vw);max-height:92dvh;border:0;border-radius:16px;padding:0;background:#fff;color:#132239;box-shadow:0 12px 90px #0c1f3c48;font:15px/1.55 "Segoe UI","Malgun Gothic",sans-serif;--surface:#f1f5fa;--rule:#d9e0eb;--ink:#18324b;--dim:#50627d;--sheet:white;--focus:#1b67bf}
+dialog::backdrop{background:#080f1dc7}
+.barhead{position:sticky;top:0;background:var(--sheet);z-index:3;padding:17px 26px;border-bottom:1px solid var(--rule);gap:16px}
+.barhead .flex{gap:10px;white-space:nowrap}
+.barhead button{height:38px;width:38px;background:var(--surface);border-radius:8px;font-size:22px;text-align:center}
+.barhead .close{font-size:27px;margin-left:14px}
+dialog button:enabled:hover{box-shadow:inset 0 0 0 1px var(--focus)}
+dialog .content{padding:22px 26px 28px}
+dialog h2{margin:2px 0;font-size:24px}
+dialog h3{margin:16px 0 7px;font-size:17px}
+dialog small,dialog .lot-note{color:var(--dim)}
+dialog .metrics{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px}
+dialog .metrics span{background:var(--surface);padding:11px 14px;border-radius:6px}
+dialog .metrics b{font-size:23px}
 dialog ol{margin:0;padding-left:22px}
-dialog .report{display:grid;grid-template-columns:1.4fr 1fr;gap:30px}
+dialog .report{display:grid;grid-template-columns:1.4fr 1fr;gap:30px;padding-bottom:19px;border-bottom:1px solid var(--rule)}
 dialog .scroll{overflow-x:auto}
 dialog table{border-collapse:collapse;width:100%;white-space:nowrap}
-dialog th,dialog td{padding:8px 10px;text-align:left;border-bottom:1px solid #d9e0eb}
-dialog th{background:#f2f5fa}
-dialog .track{display:flex;gap:2px;margin-top:16px}
+dialog th,dialog td{padding:8px 10px;text-align:left;border-bottom:1px solid var(--rule)}
+dialog th{background:var(--surface)}
+dialog td.held,dialog td.soon{color:#bc3923;font-weight:700}
+dialog tbody tr:hover{background:var(--surface)}
+dialog .track{display:flex;gap:2px;margin-top:11px}
 dialog .track i{height:15px}
-dialog .legend{flex-wrap:wrap;gap:7px 20px;margin-top:10px;font-size:14px}
+dialog .legend{flex-wrap:wrap;gap:7px 18px;margin-top:10px;font-size:14px}
+dialog .list-head{margin:16px 0 8px;gap:10px;flex-wrap:wrap}
+dialog .list-head h3{margin:0}
+dialog .lot-note{font-size:14px;margin:7px 0 12px}
+.lot-filter{display:flex;gap:5px;flex-wrap:wrap}
+.lot-filter button{font-size:14px;background:var(--surface);border-radius:6px;padding:7px 13px}
+.lot-filter button[aria-pressed=true]{background:var(--focus);color:var(--sheet);font-weight:700}
+.lot-filter button:disabled{opacity:.55;cursor:default}
+@media(min-width:851px){
+  .chart-detail[hidden]+.reading .metrics{grid-template-columns:repeat(6,minmax(0,1fr))}
+}
 @media(max-width:700px){
   nav{font-size:12px;padding:0 3px}
   nav .back{gap:5px;padding:0 4px}
   nav img{width:18px}
   nav div a{width:36px}
   nav b{max-width:48vw;white-space:nowrap;text-overflow:ellipsis;overflow:hidden}
-  dialog{padding:16px}
-  dialog h2{font-size:19px}
-  dialog .metrics{grid-template-columns:repeat(3,1fr)}
+  .barhead,dialog .content{padding:12px}
+  .barhead{gap:8px}
+  .barhead .flex{gap:5px}
+  .barhead .flex span{display:none}
+  .barhead button{width:31px;height:35px}
+  .barhead .close{margin-left:0}
+  dialog small{font-size:12px}
+  dialog h2{font-size:16px;line-height:1.3;word-break:keep-all}
+  dialog .metrics{gap:5px}
+  dialog .metrics span{padding:9px}
+  dialog .metrics b{font-size:18px}
   dialog .report{display:block}
   .share b{font-size:12px;padding:6px}
+  .lot-filter button{font-size:13px;padding:7px 8px}
 }

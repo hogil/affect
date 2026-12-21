@@ -5,7 +5,7 @@
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <title>잔여 위험과 폐기 · Affect</title>
 <link rel="icon" href="../assets/mark.svg">
-<link rel="stylesheet" href="../assets/dashboard.css?v=2">
+<link rel="stylesheet" href="../assets/dashboard.css?v=3">
 <style>
 :root{--bg:#161a26;--fg:#f9fbff;--muted:#b1bdce;--line:#414758;--focus:#83ebd1;--alert:#ffb089;--face:Bahnschrift}
 main{padding:24px 40px}
@@ -28,14 +28,14 @@ footer{height:65px;color:var(--muted);font-size:16px}
 </head>
 <body>
 <nav aria-label="대시보드 탐색">
-  <a href="../?v=2#severity" class="back"><img src="../assets/mark.svg" alt="">전체 보기</a>
+  <a href="../?v=3#severity" class="back"><img src="../assets/mark.svg" alt="">전체 보기</a>
   <b>10　잔여 위험과 폐기</b>
-  <div><a href="shipping.html?v=2" aria-label="이전 시안" title="후공정 물량 추적">←</a><a href="volume.html?v=2" aria-label="다음 시안" title="공정별 물량 분포">→</a></div>
+  <div><a href="shipping.html?v=3" aria-label="이전 시안" title="후공정 물량 추적">←</a><a href="volume.html?v=3" aria-label="다음 시안" title="사고별 물량 분석">→</a></div>
 </nav>
 <div class="viewport"><main aria-label="잔여 위험과 폐기"></main></div>
 <dialog aria-label="사고 상세"></dialog>
 <script src="../assets/data.js"></script>
-<script src="../assets/dashboard.js?v=2"></script>
+<script src="../assets/dashboard.js?v=3"></script>
 <script>
 const groups=['긴급','주의','관찰','종결임박'];
 const items=groups.flatMap(name=>sorted(i=>i.risk).filter(i=>i.sev===name));

@@ -5,7 +5,7 @@
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <title>FAB Out 도래 일정 · Affect</title>
 <link rel="icon" href="../assets/mark.svg">
-<link rel="stylesheet" href="../assets/dashboard.css?v=2">
+<link rel="stylesheet" href="../assets/dashboard.css?v=3">
 <style>
 :root{--bg:#f2f0fa;--fg:#29254b;--muted:#655e81;--line:#dcd6ee;--focus:#7152d7;--alert:#bb411e}
 main{padding:30px 35px}
@@ -25,14 +25,14 @@ footer{height:48px;color:var(--muted);font-size:16px}
 </head>
 <body>
 <nav aria-label="대시보드 탐색">
-  <a href="../?v=2#deadline" class="back"><img src="../assets/mark.svg" alt="">전체 보기</a>
+  <a href="../?v=3#deadline" class="back"><img src="../assets/mark.svg" alt="">전체 보기</a>
   <b>03　FAB Out 도래 일정</b>
-  <div><a href="matrix.html?v=2" aria-label="이전 시안" title="사고 물량 비중">←</a><a href="products.html?v=2" aria-label="다음 시안" title="제품별 lot 구성">→</a></div>
+  <div><a href="matrix.html?v=3" aria-label="이전 시안" title="사고 물량 비중">←</a><a href="products.html?v=3" aria-label="다음 시안" title="제품별 lot 구성">→</a></div>
 </nav>
 <div class="viewport"><main aria-label="FAB Out 도래 일정"></main></div>
 <dialog aria-label="사고 상세"></dialog>
 <script src="../assets/data.js"></script>
-<script src="../assets/dashboard.js?v=2"></script>
+<script src="../assets/dashboard.js?v=3"></script>
 <script>
 const days=Array.from({length:16},(_,n)=>n+1);
 const arriving=(i,d)=>sum(fab(i).filter(l=>l.etaDays===d),l=>l.wf);
