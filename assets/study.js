@@ -1,4 +1,8 @@
 const seq=(n,fn)=>Array.from({length:n},(_,j)=>fn(j));
+const dayLabel=offset=>{
+  const d=new Date(Date.parse(DATA.todayFull)+offset*86400000);
+  return (d.getUTCMonth()+1)+'/'+d.getUTCDate();
+};
 const paths=points=>points.map(p=>p.join(',')).join(' ');
 const label=(x,y,value,c='#b3c7db',size=14,align='middle')=>
   `<text x="${x}" y="${y}" text-anchor="${align}" font-size="${size}" fill="${c}">${value}</text>`;
@@ -35,6 +39,7 @@ function mount(options){
   bindFamilies(draw);
   order.addEventListener('change',draw);
   draw();
+  return draw;
 }
 function showPlot(target,i){
   target.hidden=false;

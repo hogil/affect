@@ -1,0 +1,43 @@
+<!doctype html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>가동 상태와 우선순위 · Affect</title>
+<link rel="icon" href="../assets/mark.svg">
+<link rel="stylesheet" href="../assets/dashboard.css?v=6">
+<link rel="stylesheet" href="../assets/volume.css?v=6">
+<link rel="stylesheet" href="../assets/study.css?v=6">
+</head>
+<body class="analysis-page study cluster">
+<nav aria-label="대시보드 탐색">
+  <a href="../?v=6#cluster" class="back"><img src="../assets/mark.svg" alt="">전체 보기</a>
+  <b>03　가동 상태와 우선순위</b>
+  <div><a href="reserve.html?v=6" aria-label="이전 시안" title="날짜별 FAB 잔량">←</a><a href="dates.html?v=6" aria-label="다음 시안" title="날짜별 도착 물량">→</a></div>
+</nav>
+<div class="viewport"><main data-mode="study" aria-label="가동 상태와 우선순위"></main></div>
+<dialog aria-label="사고 상세"></dialog>
+<script src="../assets/data.js"></script>
+<script src="../assets/dashboard.js?v=6"></script>
+<script src="../assets/study.js?v=6"></script>
+<script>
+function group(i){
+  const lots=fab(i).sort((a,b)=>b.wf-a.wf||a.etaDays-b.etaDays);
+  const centers=seq(3,row=>seq(row===1?5:6,col=>[163+(col-(row===1?2:2.5))*54,92+(row-1)*48])).flat();
+  const distance=([x,y])=>Math.hypot((x-163)*.7,y-92);
+  centers.sort((a,b)=>distance(a)-distance(b));
+  const marks=lots.map((l,j)=>{
+    const [x,y]=centers[j],r=23*Math.sqrt(l.wf/25),c=statusColor(l);
+    return `<g transform="translate(${x} ${y})"><title>${l.lotid} · ${l.status} · ${l.prio} · ${l.wf}장 · D-${l.etaDays}</title>
+      ${l.prio==='P1'?`<circle r="${r+3}" fill="none" stroke="#fff" stroke-width="2"/>`:''}
+      <circle r="${r}" fill="${c}"/>
+      <text y="5.5" font-size="${r<14?12:16}" font-weight="700" fill="#0e2930" text-anchor="middle">${l.wf}</text></g>`;
+  });
+  return chart(326,184,'FAB 내 lot별 가동 상태와 우선 처리 여부',marks.join(''));
+}
+mount({plot:group,keys:[...activeKey,['흰 테두리　P1','#fff']],
+  note:'원 한 개가 lot 하나입니다. 원의 넓이와 숫자는 웨이퍼 수입니다.',
+  reading:i=>`<span>FAB In ${fab(i).length} lot</span><b>HOLD ${sum(fab(i).filter(l=>l.status==='HOLD'),l=>l.wf)}장</b>`});
+</script>
+</body>
+</html>

@@ -1,0 +1,47 @@
+<!doctype html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>폐기 물량 추이 · Affect</title>
+<link rel="icon" href="../assets/mark.svg">
+<link rel="stylesheet" href="../assets/dashboard.css?v=6">
+<link rel="stylesheet" href="../assets/volume.css?v=6">
+<link rel="stylesheet" href="../assets/study.css?v=6">
+</head>
+<body class="analysis-page study scrap">
+<nav aria-label="대시보드 탐색">
+  <a href="../?v=6#scrap" class="back"><img src="../assets/mark.svg" alt="">전체 보기</a>
+  <b>06　폐기 물량 추이</b>
+  <div><a href="pace.html?v=6" aria-label="이전 시안" title="선두 lot 진행률">←</a><a href="horizon.html?v=6" aria-label="다음 시안" title="도착 물량 집중일">→</a></div>
+</nav>
+<div class="viewport"><main data-mode="study" aria-label="폐기 물량 추이"></main></div>
+<dialog aria-label="사고 상세"></dialog>
+<script src="../assets/data.js"></script>
+<script src="../assets/dashboard.js?v=6"></script>
+<script src="../assets/study.js?v=6"></script>
+<script>
+const rose='#fc8a79',aqua='#56e1d0';
+const increments=i=>i.scrapDaily.slice(1).map((v,n)=>v-i.scrapDaily[n]);
+const maxDay=Math.max(...cases.flatMap(increments));
+const maxAll=Math.max(...cases.map(i=>i.scrap));
+function change(i){
+  const points=i.scrapDaily.map((v,j)=>[21+j*38,84-63*v/maxAll]);
+  const bars=increments(i).map((n,j)=>{
+    const x=points[j+1][0],h=n*63/maxDay;
+    return `<rect x="${x-12}" y="${84-h}" width="24" height="${h}" fill="${rose}" opacity=".82" rx="2"/>
+      ${label(x,105,n?'+'+n:'–',n?'#ffc2b3':'#b8aec3',14)}`;
+  }).join('');
+  const grid=seq(4,n=>line(10,84-21*n,530,84-21*n,'#514053')).join('');
+  const dates=[0,3,6,9,13].map(j=>label(points[j][0],129,dayLabel(j-13))).join('');
+  const marks=points.map(([x,y],j)=>`<circle cx="${x}" cy="${y}" r="4" stroke="#132233" fill="${aqua}"><title>${dayLabel(j-13)} 누적 ${i.scrapDaily[j]}장</title></circle>`).join('');
+  return chart(538,134,'13일간 폐기 증가량과 14일 누적 폐기',`${grid}${bars}
+    <polyline points="${paths(points)}" fill="none" stroke="${aqua}" stroke-width="2.6" stroke-linejoin="round"/>${marks}
+    ${label(528,points.at(-1)[1]-9,i.scrap+'장',aqua,15,'end')}${dates}`);
+}
+mount({wide:true,plot:change,keys:[['일별 증가량',rose],['누적 폐기',aqua]],
+  note:`첫날 누적값부터 14일을 표시합니다. 막대의 최대 높이는 ${maxDay}장, 누적선의 최대 높이는 ${maxAll}장입니다.`,
+  reading:i=>`<span>폐기율 ${pct(i.scrap,i.target)}</span><b>최근 3일 +${sum(increments(i).slice(-3),v=>v)}장</b>`});
+</script>
+</body>
+</html>

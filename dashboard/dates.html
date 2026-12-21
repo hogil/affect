@@ -1,0 +1,44 @@
+<!doctype html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>날짜별 도착 물량 · Affect</title>
+<link rel="icon" href="../assets/mark.svg">
+<link rel="stylesheet" href="../assets/dashboard.css?v=6">
+<link rel="stylesheet" href="../assets/volume.css?v=6">
+<link rel="stylesheet" href="../assets/study.css?v=6">
+</head>
+<body class="analysis-page study dates">
+<nav aria-label="대시보드 탐색">
+  <a href="../?v=6#dates" class="back"><img src="../assets/mark.svg" alt="">전체 보기</a>
+  <b>04　날짜별 도착 물량</b>
+  <div><a href="cluster.html?v=6" aria-label="이전 시안" title="가동 상태와 우선순위">←</a><a href="pace.html?v=6" aria-label="다음 시안" title="선두 lot 진행률">→</a></div>
+</nav>
+<div class="viewport"><main data-mode="study" aria-label="날짜별 도착 물량"></main></div>
+<dialog aria-label="사고 상세"></dialog>
+<script src="../assets/data.js"></script>
+<script src="../assets/dashboard.js?v=6"></script>
+<script src="../assets/study.js?v=6"></script>
+<script>
+function calendar(i){
+  const blocks=seq(16,j=>{
+    const due=fab(i).filter(l=>l.etaDays===j+1);
+    const n=sum(due,l=>l.wf);
+    const x=j%4*81+3,y=Math.floor(j/4)*45+3;
+    const fill=n>=50?'#aba8ff':n>=25?'#7664dc':n?'#474584':'#303553';
+    const ink=n>=50?'#29213f':n?'#fff':'#9ea9ca';
+    return `<g transform="translate(${x} ${y})"><title>${dayLabel(j+1)} · ${n}장 · ${due.length} lot</title>
+      <rect width="77" height="41" rx="5" fill="${fill}"/>
+      ${label(6,15,dayLabel(j+1),ink,13,'start')}
+      ${label(69,33,n||'–',ink,18,'end')}
+      ${due.some(l=>l.status==='HOLD')?'<circle cx="66" cy="10" r="4" fill="#ff9264" stroke="#2b2340"/>':''}</g>`;
+  });
+  return chart(326,184,'오늘 다음 날부터 날짜별 도착 예정 수량',blocks.join(''));
+}
+mount({plot:calendar,keys:[['1~24장','#474584'],['25~49장','#7664dc'],['50장 이상','#aba8ff'],['HOLD 포함','#ff9264']],
+  note:'왼쪽 위부터 하루씩 읽습니다. 각 칸은 해당 날짜의 FAB Out 예정 물량입니다.',
+  reading:i=>`<span>첫 도착 ${dayLabel(firstDay(i))}</span><b>3일 내 ${sum(fab(i).filter(l=>l.etaDays<=3),l=>l.wf)}장</b>`});
+</script>
+</body>
+</html>

@@ -1,0 +1,60 @@
+<!doctype html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>날짜별 FAB 잔량 · Affect</title>
+<link rel="icon" href="../assets/mark.svg">
+<link rel="stylesheet" href="../assets/dashboard.css?v=6">
+<link rel="stylesheet" href="../assets/volume.css?v=6">
+<link rel="stylesheet" href="../assets/study.css?v=6">
+</head>
+<body class="analysis-page study reserve">
+<nav aria-label="대시보드 탐색">
+  <a href="../?v=6#reserve" class="back"><img src="../assets/mark.svg" alt="">전체 보기</a>
+  <b>02　날짜별 FAB 잔량</b>
+  <div><a href="volume.html?v=6" aria-label="이전 시안" title="사고별 물량 분석">←</a><a href="cluster.html?v=6" aria-label="다음 시안" title="가동 상태와 우선순위">→</a></div>
+</nav>
+<div class="viewport"><main data-mode="study" aria-label="날짜별 FAB 잔량"></main></div>
+<dialog aria-label="사고 상세"></dialog>
+<script src="../assets/data.js"></script>
+<script src="../assets/dashboard.js?v=6"></script>
+<script src="../assets/study.js?v=6"></script>
+<script>
+let cutoff=7;
+const remaining=i=>sum(fab(i).filter(l=>l.etaDays>cutoff),l=>l.wf);
+const when=()=>cutoff?`${cutoff}일 후`:'오늘';
+function tank(i){
+  const current=i.states.fabin,left=remaining(i),level=148-118*left/current;
+  const glass='#204960',ink='#6dedf5';
+  const wall=(y,c)=>`<path d="M17 ${y}V148a63 16 0 0 0 126 0V${y}Z" fill="${c}"/>`;
+  const top=(y,c)=>`<ellipse cx="80" cy="${y}" rx="63" ry="16" fill="${c}" stroke="#c4fcff" stroke-opacity=".5"/>`;
+  return chart(326,184,`${when()} FAB 내 잔량 ${left}장`,`
+    ${wall(30,glass)}${top(30,'#335b6f')}
+    ${left?wall(level,'#147c98')+top(level,'#58dfea'):''}
+    ${seq(8,j=>`<path d="M17 ${43+j*14}a63 16 0 0 0 126 0" fill="none" stroke="#bdfaff" opacity=".21"/>`).join('')}
+    <path d="M26 39V155M133 39V155" stroke="#cdf6ff" stroke-width="6" opacity=".12"/>
+    ${label(176,30,`${when()} 잔량`,'#bbd7e6',16,'start')}
+    ${label(174,73,left+'장',ink,40,'start')}
+    ${line(175,91,320,91,'#386076')}
+    ${label(176,120,'현재 FAB In','#bed5df',15,'start')}${label(320,120,current+'장','#fff',17,'end')}
+    ${label(176,151,'도착 예정','#bed5df',15,'start')}${label(320,151,(current-left)+'장','#ffd077',17,'end')}`);
+}
+const draw=mount({keys:[['FAB 내 잔량','#58dfea'],['도착 예정','#ffd077']],plot:tank,
+  note:'현재 FAB 내 물량을 100%로 두고 선택한 날까지 예정대로 FAB Out이 진행된다고 가정합니다.',
+  reading:i=>`<span>${dayLabel(cutoff)} 잔량 비중</span><b>${pct(remaining(i),i.states.fabin)}</b>`});
+const control=document.createElement('label');
+control.className='cutoff';
+control.innerHTML=`기준일 <input type="range" min="0" max="16" value="${cutoff}" aria-label="예상 잔량 기준일"><output></output>`;
+main.querySelector('.key small').replaceWith(control);
+function update(){
+  const text=dayLabel(cutoff)+'　'+when();
+  control.querySelector('output').value=text;
+  control.querySelector('input').setAttribute('aria-valuetext',text);
+}
+control.oninput=e=>{cutoff=Number(e.target.value);update();draw()};
+update();
+main.querySelector('footer > span').textContent='수위는 현재 FAB 내 물량 대비 예상 잔량입니다. 모든 lot이 예정일에 도착한다고 가정합니다.';
+</script>
+</body>
+</html>

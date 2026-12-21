@@ -1,0 +1,47 @@
+<!doctype html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>제품 내 위험 비중 · Affect</title>
+<link rel="icon" href="../assets/mark.svg">
+<link rel="stylesheet" href="../assets/dashboard.css?v=6">
+<link rel="stylesheet" href="../assets/volume.css?v=6">
+<link rel="stylesheet" href="../assets/study.css?v=6">
+</head>
+<body class="analysis-page study scope">
+<nav aria-label="대시보드 탐색">
+  <a href="../?v=6#scope" class="back"><img src="../assets/mark.svg" alt="">전체 보기</a>
+  <b>08　제품 내 위험 비중</b>
+  <div><a href="horizon.html?v=6" aria-label="이전 시안" title="도착 물량 집중일">←</a><a href="balance.html?v=6" aria-label="다음 시안" title="FAB 내 잔존 물량">→</a></div>
+</nav>
+<div class="viewport"><main data-mode="study" aria-label="제품 내 위험 비중"></main></div>
+<dialog aria-label="사고 상세"></dialog>
+<script src="../assets/data.js"></script>
+<script src="../assets/dashboard.js?v=6"></script>
+<script src="../assets/study.js?v=6"></script>
+<script>
+const fields=[
+  ['제품 총량','#98abc3',total],['사고 물량','#ffc775',i=>i.target],
+  ['잔여 위험','#fe9188',i=>i.risk],['FAB In','#5ee0c1',i=>i.states.fabin]
+];
+function scope(i){
+  const whole=total(i);
+  const rows=fields.map(([name,color,get],j)=>{
+    const n=get(i),y=7+34*j;
+    const width=265*n/whole;
+    return `<g><title>${name} ${n}장 · 제품 총량의 ${pct(n,whole)}</title>
+      ${label(4,y+16,name,'#d2e0ef',16,'start')}
+      <rect x="99" y="${y}" rx="4" width="265" height="21" fill="#274655"/>
+      <rect x="99" y="${y}" rx="4" width="${width}" height="21" fill="${color}"/>
+      ${label(445,y+16,n+'장','#fff',17,'end')}
+      ${label(534,y+16,pct(n,whole),color,17,'end')}</g>`;
+  }).join('');
+  return chart(538,134,'제품 총량 기준 사고, 잔여 위험, FAB 내 물량의 비중',rows);
+}
+mount({wide:true,plot:scope,keys:fields.map(([name,c])=>[name,c]),
+  note:'모든 막대의 분모는 해당 사고의 제품 총량입니다. 잔여 위험은 FAB In, FAB Out, EDS를 합한 수량입니다.',
+  reading:i=>`<span>양호 ${i.goodWafers}장</span><b>폐기 ${i.scrap}장</b>`});
+</script>
+</body>
+</html>

@@ -1,0 +1,53 @@
+<!doctype html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>선두 lot 진행률 · Affect</title>
+<link rel="icon" href="../assets/mark.svg">
+<link rel="stylesheet" href="../assets/dashboard.css?v=6">
+<link rel="stylesheet" href="../assets/volume.css?v=6">
+<link rel="stylesheet" href="../assets/study.css?v=6">
+</head>
+<body class="analysis-page study pace">
+<nav aria-label="대시보드 탐색">
+  <a href="../?v=6#pace" class="back"><img src="../assets/mark.svg" alt="">전체 보기</a>
+  <b>05　선두 lot 진행률</b>
+  <div><a href="dates.html?v=6" aria-label="이전 시안" title="날짜별 도착 물량">←</a><a href="scrap.html?v=6" aria-label="다음 시안" title="폐기 물량 추이">→</a></div>
+</nav>
+<div class="viewport"><main data-mode="study" aria-label="선두 lot 진행률"></main></div>
+<dialog aria-label="사고 상세"></dialog>
+<script src="../assets/data.js"></script>
+<script src="../assets/dashboard.js?v=6"></script>
+<script src="../assets/study.js?v=6"></script>
+<script>
+const leadColor='#ffcd6b',meanColor='#67d9ec';
+const meanProg=i=>sum(fab(i),l=>l.wf*l.prog)/i.states.fabin;
+function meter(i){
+  const mean=meanProg(i)/i.fabOut,lead=i.lead.prog/i.fabOut;
+  function pos(r,t){
+    const a=(142+256*t)*Math.PI/180;
+    return [112+r*Math.cos(a),101+r*Math.sin(a)];
+  }
+  function arc(r,f,color,width){
+    return `<path d="M${pos(r,0)}A${r} ${r} 0 ${f*256>180?1:0} 1 ${pos(r,f)}" fill="none" stroke="${color}" stroke-width="${width}" stroke-linecap="round"/>`;
+  }
+  const ticks=seq(21,n=>line(...pos(n%5===0?84:88,n/20),...pos(93,n/20),n%5===0?'#cad7ec':'#63839a',n%5===0?2:1)).join('');
+  const pointer=[pos(7,lead-.35),pos(59,lead),pos(7,lead+.35)];
+  return chart(326,184,'선두 진행률과 FAB 내 웨이퍼의 평균 진행률',`
+    ${ticks}${arc(71,1,'#39495e',12)}${arc(71,lead,leadColor,12)}${arc(55,1,'#39495e',6)}${arc(55,mean,meanColor,6)}
+    <polygon fill="#f2f7ff" points="${paths(pointer)}"/>
+    <circle cx="112" cy="101" r="8" fill="#fff"/><circle cx="112" cy="101" r="4" fill="#203143"/>
+    ${label(112,146,pct(lead,1),'#fff',23)}
+    ${label(32,171,'0%')}${label(112,170,'선두 진행률')}${label(193,171,'100%')}
+    ${label(223,37,'선두 진행도',leadColor,15,'start')}${label(223,65,i.lead.prog.toFixed(1),'#fff',24,'start')}
+    ${line(223,80,317,80)}
+    ${label(223,103,'평균 진행도',meanColor,15,'start')}${label(223,130,meanProg(i).toFixed(1),'#fff',24,'start')}
+    ${label(223,165,'FAB Out '+i.fabOut,'#b3c7db',14,'start')}`);
+}
+mount({plot:meter,keys:[['선두 lot',leadColor],['물량 가중 평균',meanColor]],
+  note:'DRAM은 진행도 40, Flash는 80을 100%로 봅니다. 평균은 FAB 내 lot의 장수로 가중했습니다.',
+  reading:i=>`<span>선두 ${i.lead.lotid}</span><b>선두 도착 ${due(i)}</b>`});
+</script>
+</body>
+</html>
