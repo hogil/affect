@@ -140,8 +140,7 @@ function showPlot(target,i,bin){
   slider.addEventListener('input',()=>select(Number(slider.value)));
 }
 
-main.innerHTML=`<header class="between"><div><h1>사고별 물량 분석</h1><small>품질 사고 ${cases.length}건　·　${date} 기준　·　샘플 데이터</small></div>
-  ${metrics([['제품 총 물량',fmt(sum(cases,total))+'장'],['사고 물량',fmt(totals.target)+'장'],['FAB In',fmt(sum(cases,i=>i.states.fabin))+'장'],['HOLD',totals.holdLots+' lot'],['3일 내 첫 도착',cases.filter(i=>firstDay(i)<=3).length+'건']])}</header>
+main.innerHTML=`${overview("사고별 물량 분석")}
   <div class="between key">
     <div class="switch" role="group" aria-label="그래픽 선택">${views.map(({label,icon},n)=>`<button data-mode="${n}" aria-pressed="${n===0}"><svg aria-hidden="true" viewBox="0 0 22 20"><path d="${icon}" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" fill="none"/></svg>${label}</button>`).join('')}</div>
     <div class="explain flex"></div>
@@ -152,19 +151,20 @@ main.innerHTML=`<header class="between"><div><h1>사고별 물량 분석</h1><sm
 
 const orderBy=main.querySelector('select');
 function renderPanels(){
-  main.dataset.mode=main.querySelector('[aria-pressed=true]').dataset.mode;
+  main.dataset.mode=main.querySelector('.switch [aria-pressed=true]').dataset.mode;
   const view=views[main.dataset.mode];
   main.querySelector('.explain').innerHTML=view.key+'<small>'+view.note+'</small>';
-  main.querySelector('.sea').innerHTML=sorted(orders[orderBy.selectedIndex][1]).map(i=>panel(i,view)).join('');
+  main.querySelector('.sea').innerHTML=selectedCases(orders[orderBy.selectedIndex][1]).map(i=>panel(i,view)).join('');
 }
 main.querySelector('.switch').addEventListener('click',e=>{
   const next=e.target.closest('button');
   if(!next)return;
-  main.querySelector('[aria-pressed=true]').setAttribute('aria-pressed',false);
+  main.querySelector('.switch [aria-pressed=true]').setAttribute('aria-pressed',false);
   next.setAttribute('aria-pressed',true);
   renderPanels();
 });
 orderBy.addEventListener('change',renderPanels);
+bindFamilies(renderPanels);
 main.addEventListener('pointermove',e=>{
   if(main.dataset.mode!=='0'||e.pointerType==='touch')return;
   const figure=e.target.closest('.visual');

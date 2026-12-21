@@ -4,21 +4,76 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <title>Affect · 품질 사고 대시보드</title>
-<meta name="description" content="사고별 웨이퍼 물량과 FAB Out까지 남은 시간을 확인하세요.">
+<meta name="description" content="사고별 웨이퍼 물량과 FAB Out까지 남은 시간을 확인하고 10개 대시보드 시안을 비교해 보세요.">
 <link rel="icon" href="assets/mark.svg">
-<link rel="stylesheet" href="assets/dashboard.css?v=3">
-<link rel="stylesheet" href="assets/volume.css?v=3">
-<link rel="stylesheet" href="assets/gallery.css?v=3">
+<link rel="stylesheet" href="assets/dashboard.css?v=5">
+<link rel="stylesheet" href="assets/volume.css?v=5">
+<link rel="stylesheet" href="assets/gallery.css?v=5">
 </head>
 <body class="home analysis-page" id="top">
 <nav aria-label="화면 이동">
   <a class="brand" href="#top"><img src="assets/mark.svg" alt="">Affect</a>
-  <a class="jump" href="dashboard/volume.html?v=4">01　사고별 물량 분석</a>
+  <a class="jump" href="#gallery">시안 모아보기　↓</a>
 </nav>
 <div class="viewport"><main aria-label="사고별 물량 분석"></main></div>
 <dialog aria-label="사고 상세"></dialog>
+<section id="gallery" aria-label="전체 시안">
+  <header class="between"><h2>대시보드 시안 10개</h2><a href="#top">첫 화면으로　↑</a></header>
+  <div class="gallery">
+    <a id="volume" href="dashboard/volume.html?v=5">
+      <img src="images/volume.jpg?v=5" alt="" width="960" height="540">
+      <h3><span>01</span>사고별 물량 분석<small>물결 · 막대 · 고리</small></h3>
+      <p>사고별로 공정 분포, 도착 예정 물량과 단계 구성을 전환해 비교합니다.</p>
+    </a>
+    <a id="prism" href="dashboard/prism.html?v=5">
+      <img src="images/prism.jpg?v=5" alt="" width="960" height="540">
+      <h3><span>02</span>구간별 웨이퍼 물량<small>입체 막대</small></h3>
+      <p>공정 진행도를 열 구간으로 나눠 사고와 양호 물량이 몰린 곳을 비교합니다.</p>
+    </a>
+    <a id="forecast" href="dashboard/forecast.html?v=5">
+      <img src="images/forecast.jpg?v=5" alt="" width="960" height="540">
+      <h3><span>03</span>FAB Out 누적 전망<small>누적 계단 그래프</small></h3>
+      <p>날짜별 누적 도착 물량과 FAB 내 물량의 절반이 도착하는 날을 확인합니다.</p>
+    </a>
+    <a id="dispatch" href="dashboard/dispatch.html?v=5">
+      <img src="images/dispatch.jpg?v=5" alt="" width="960" height="540">
+      <h3><span>04</span>Lot별 남은 시간<small>가로 일정 막대</small></h3>
+      <p>각 lot의 도착 예정일과 가동 상태, 우선순위를 함께 봅니다.</p>
+    </a>
+    <a id="tide" href="dashboard/tide.html?v=5">
+      <img src="images/tide.jpg?v=5" alt="" width="960" height="540">
+      <h3><span>05</span>사고·양호 밀도 비교<small>양면 물결</small></h3>
+      <p>공정별로 사고와 양호 물량의 분포를 기준선 위아래로 펼칩니다.</p>
+    </a>
+    <a id="profile" href="dashboard/profile.html?v=5">
+      <img src="images/profile.jpg?v=5" alt="" width="960" height="540">
+      <h3><span>06</span>사고별 위험 지표<small>방사형 비교</small></h3>
+      <p>사고 비중과 폐기율 등 여섯 지표를 전체 사고의 평균과 비교합니다.</p>
+    </a>
+    <a id="horizon" href="dashboard/horizon.html?v=5">
+      <img src="images/horizon.jpg?v=5" alt="" width="960" height="540">
+      <h3><span>07</span>도착 물량 집중일<small>부채꼴 그래프</small></h3>
+      <p>16일 중 도착 예정 물량이 가장 많은 날과 수량을 짚어 봅니다.</p>
+    </a>
+    <a id="routes" href="dashboard/routes.html?v=5">
+      <img src="images/routes.jpg?v=5" alt="" width="960" height="540">
+      <h3><span>08</span>진행도와 도착일<small>연결선 그래프</small></h3>
+      <p>현재 진행도가 비슷한 lot의 도착 예정일과 가동 상태를 비교합니다.</p>
+    </a>
+    <a id="balance" href="dashboard/balance.html?v=5">
+      <img src="images/balance.jpg?v=5" alt="" width="960" height="540">
+      <h3><span>09</span>FAB 내 잔존 물량<small>폭포 차트</small></h3>
+      <p>사고 물량에서 폐기와 공정별 이동 물량을 빼고 남은 수량을 확인합니다.</p>
+    </a>
+    <a id="rings" href="dashboard/rings.html?v=5">
+      <img src="images/rings.jpg?v=5" alt="" width="960" height="540">
+      <h3><span>10</span>잔여 위험과 폐기<small>이중 고리와 추이</small></h3>
+      <p>사고별 잔여 위험과 폐기 비중, 최근 14일의 누적 폐기를 비교합니다.</p>
+    </a>
+  </div>
+</section>
 <script src="assets/data.js"></script>
-<script src="assets/dashboard.js?v=3"></script>
-<script src="assets/volume.js?v=3"></script>
+<script src="assets/dashboard.js?v=5"></script>
+<script src="assets/volume.js?v=5"></script>
 </body>
 </html>

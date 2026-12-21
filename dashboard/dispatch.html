@@ -1,0 +1,43 @@
+<!doctype html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Lot별 남은 시간 · Affect</title>
+<link rel="icon" href="../assets/mark.svg">
+<link rel="stylesheet" href="../assets/dashboard.css?v=5">
+<link rel="stylesheet" href="../assets/volume.css?v=5">
+<link rel="stylesheet" href="../assets/study.css">
+</head>
+<body class="analysis-page study dispatch">
+<nav aria-label="대시보드 탐색">
+  <a href="../?v=5#dispatch" class="back"><img src="../assets/mark.svg" alt="">전체 보기</a>
+  <b>04　Lot별 남은 시간</b>
+  <div><a href="forecast.html?v=5" aria-label="이전 시안" title="FAB Out 누적 전망">←</a><a href="tide.html?v=5" aria-label="다음 시안" title="사고·양호 밀도 비교">→</a></div>
+</nav>
+<div class="viewport"><main data-mode="study" aria-label="Lot별 남은 시간"></main></div>
+<dialog aria-label="사고 상세"></dialog>
+<script src="../assets/data.js"></script>
+<script src="../assets/dashboard.js?v=5"></script>
+<script src="../assets/study.js"></script>
+<script>
+function schedule(i){
+  const lots=fab(i).sort((a,b)=>a.etaDays-b.etaDays||b.wf-a.wf);
+  const gap=110/lots.length,breadth=Math.min(gap-2,12);
+  const rows=lots.map((l,n)=>{
+    const y=21+gap*(n+.5),end=15+31*l.etaDays;
+    return `<g><title>${l.lotid} · D-${l.etaDays} · ${l.wf}장 · ${l.status}</title>
+      <rect x="15" y="${y-breadth/2}" width="${end-15}" height="${breadth}" fill="${statusColor(l)}" rx="2"/>
+      ${l.prio==='P1'?`<path d="M${end+10} ${y-4}l4 4 -4 4 -4 -4Z" fill="white"/>`:''}</g>`;
+  }).join('');
+  return chart(538,134,'각 lot의 FAB Out까지 남은 일수',`
+    <rect x="15" y="20" width="93" height="111" fill="#654332" opacity=".5"/>
+    ${seq(9,n=>line(15+n*62,20,15+n*62,131)+label(15+n*62,14,n?'+'+n*2:'오늘')).join('')}
+    ${rows}`);
+}
+mount({wide:true,keys:[...activeKey,['◆ P1','#fff']],plot:schedule,
+  note:'막대 하나는 lot 한 개입니다. 길이는 FAB Out까지 남은 일수입니다. 배경색은 3일 이내 구간입니다.',
+  reading:i=>`<span>FAB In ${fab(i).length} lot　·　P1 ${priority(i)}</span><b>HOLD ${hold(i)}</b>`});
+</script>
+</body>
+</html>

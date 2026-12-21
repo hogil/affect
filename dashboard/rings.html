@@ -1,0 +1,48 @@
+<!doctype html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>잔여 위험과 폐기 · Affect</title>
+<link rel="icon" href="../assets/mark.svg">
+<link rel="stylesheet" href="../assets/dashboard.css?v=5">
+<link rel="stylesheet" href="../assets/volume.css?v=5">
+<link rel="stylesheet" href="../assets/study.css">
+</head>
+<body class="analysis-page study rings">
+<nav aria-label="대시보드 탐색">
+  <a href="../?v=5#rings" class="back"><img src="../assets/mark.svg" alt="">전체 보기</a>
+  <b>10　잔여 위험과 폐기</b>
+  <div><a href="balance.html?v=5" aria-label="이전 시안" title="FAB 내 잔존 물량">←</a><a href="volume.html?v=5" aria-label="다음 시안" title="사고별 물량 분석">→</a></div>
+</nav>
+<div class="viewport"><main data-mode="study" aria-label="잔여 위험과 폐기"></main></div>
+<dialog aria-label="사고 상세"></dialog>
+<script src="../assets/data.js"></script>
+<script src="../assets/dashboard.js?v=5"></script>
+<script src="../assets/study.js"></script>
+<script>
+const mint='#63e8c6',coral='#ff917e';
+const maxScrap=Math.max(...cases.map(i=>i.scrap));
+function rings(i){
+  const ring=(r,n,color)=>`<circle r="${r}" stroke="#354258"/>
+    <circle r="${r}" stroke="${color}" pathLength="100" stroke-dasharray="${n*100/i.target} 100"/>`;
+  const trend=i.scrapDaily.map((v,j)=>[284+j*18,105-76*v/maxScrap]);
+  return chart(538,132,'사고 대비 잔여 위험, 폐기 비율과 누적 폐기 추이',`
+    <g transform="translate(68 66) rotate(-90)" fill="none" stroke-width="10">
+      ${ring(59,i.risk,mint)}${ring(44,i.scrap,coral)}</g>
+    ${label(68,62,'잔여 위험','#c3d2e5',13)}${label(68,84,pct(i.risk,i.target),'#fff',19)}
+    ${label(146,31,'위험',mint,15,'start')}${label(251,31,i.risk+'장',mint,17,'end')}
+    ${label(146,70,'폐기',coral,15,'start')}${label(251,70,i.scrap+'장',coral,17,'end')}
+    ${label(146,108,'폐기율','#c3d2e5',15,'start')}${label(251,108,pct(i.scrap,i.target),'#fff',17,'end')}
+    ${label(284,18,'14일 누적 폐기','#c3d2e5',15,'start')}
+    ${trend.map(([x,y],j)=>`<rect x="${x-5}" y="${y}" width="10" height="${106-y}" rx="1" fill="#ba655e" fill-opacity=".58"><title>${13-j}일 전 · ${i.scrapDaily[j]}장</title></rect>`).join('')}
+    <polyline points="${paths(trend)}" stroke="${coral}" stroke-width="2" fill="none"/>
+    ${trend.map(([x,y])=>`<circle cx="${x}" cy="${y}" r="3" fill="${coral}"/>`).join('')}
+    ${label(280,127,'13일 전','#becada',14,'start')}${label(526,127,'기준일','#becada',14,'end')}`);
+}
+mount({wide:true,plot:rings,keys:[['바깥 고리　잔여 위험',mint],['안쪽 고리　폐기',coral]],
+  note:'고리 한 바퀴는 각 사고 물량의 100%입니다.　누적 폐기 막대는 동일한 눈금을 씁니다.',
+  reading:i=>`<span>${i.sev}　·　HOLD ${hold(i)}</span><b>FAB In ${i.states.fabin}장</b>`});
+</script>
+</body>
+</html>

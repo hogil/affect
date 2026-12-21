@@ -1,0 +1,44 @@
+<!doctype html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>진행도와 도착일 · Affect</title>
+<link rel="icon" href="../assets/mark.svg">
+<link rel="stylesheet" href="../assets/dashboard.css?v=5">
+<link rel="stylesheet" href="../assets/volume.css?v=5">
+<link rel="stylesheet" href="../assets/study.css">
+</head>
+<body class="analysis-page study routes">
+<nav aria-label="대시보드 탐색">
+  <a href="../?v=5#routes" class="back"><img src="../assets/mark.svg" alt="">전체 보기</a>
+  <b>08　진행도와 도착일</b>
+  <div><a href="horizon.html?v=5" aria-label="이전 시안" title="도착 물량 집중일">←</a><a href="balance.html?v=5" aria-label="다음 시안" title="FAB 내 잔존 물량">→</a></div>
+</nav>
+<div class="viewport"><main data-mode="study" aria-label="진행도와 도착일"></main></div>
+<dialog aria-label="사고 상세"></dialog>
+<script src="../assets/data.js"></script>
+<script src="../assets/dashboard.js?v=5"></script>
+<script src="../assets/study.js"></script>
+<script>
+function connections(i){
+  const ruler=seq(5,j=>{
+    const x=32+j*118;
+    return line(x,28,x,106,'#294a54')+label(x,15,i.fabOut*j/4)+label(x,130,j?'+'+j*4+'일':'오늘');
+  }).join('');
+  const links=fab(i).sort((a,b)=>a.etaDays-b.etaDays).map(l=>{
+    const x=32+472*l.prog/i.fabOut,y=32+472*l.etaDays/16,c=statusColor(l);
+    return `<g><title>${l.lotid} · 진행도 ${l.prog} · ${l.etaDays}일 후 · ${l.wf}장</title>
+    <path d="M${x},28C${x},68 ${y},66 ${y},106" fill="none" stroke="${c}" stroke-width="${l.wf*.19}" opacity=".8"/>
+    <circle cx="${x}" cy="28" r="4" fill="${c}" stroke="#0a242d"/>
+    <circle cx="${y}" cy="106" r="4" fill="${c}" stroke="#0a242d"/></g>`;
+  }).join('');
+  return chart(538,134,'각 lot의 진행도에서 도착 예정일까지의 연결',`${ruler}
+    ${line(32,28,504,28,'#627e89')}${line(32,106,504,106,'#627e89')}${links}`);
+}
+mount({wide:true,plot:connections,keys:activeKey,
+  note:'위는 현재 진행도, 아래는 FAB Out까지 남은 날입니다. 선 하나는 lot 한 개, 굵기는 웨이퍼 수입니다.',
+  reading:i=>`<span>선두 진행도　${i.lead.prog}</span><b>선두 ${due(i)}</b>`});
+</script>
+</body>
+</html>

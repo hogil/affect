@@ -1,0 +1,48 @@
+<!doctype html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>FAB 내 잔존 물량 · Affect</title>
+<link rel="icon" href="../assets/mark.svg">
+<link rel="stylesheet" href="../assets/dashboard.css?v=5">
+<link rel="stylesheet" href="../assets/volume.css?v=5">
+<link rel="stylesheet" href="../assets/study.css">
+</head>
+<body class="analysis-page study balance">
+<nav aria-label="대시보드 탐색">
+  <a href="../?v=5#balance" class="back"><img src="../assets/mark.svg" alt="">전체 보기</a>
+  <b>09　FAB 내 잔존 물량</b>
+  <div><a href="routes.html?v=5" aria-label="이전 시안" title="진행도와 도착일">←</a><a href="rings.html?v=5" aria-label="다음 시안" title="잔여 위험과 폐기">→</a></div>
+</nav>
+<div class="viewport"><main data-mode="study" aria-label="FAB 내 잔존 물량"></main></div>
+<dialog aria-label="사고 상세"></dialog>
+<script src="../assets/data.js"></script>
+<script src="../assets/dashboard.js?v=5"></script>
+<script src="../assets/study.js"></script>
+<script>
+const seriesKeys=['scrap','fabout','eds','pkg','ship'];
+const inks=['#ff7768','#51ccd4','#b193fb','#fe8ccb','#81d593'];
+function waterfall(i){
+  const vals=[i.target,...seriesKeys.map(k=>i.states[k]),i.states.fabin];
+  const names=['사고','폐기','Out','EDS','PKG','출하','잔량'];
+  let base=i.target;
+  const steps=vals.map((v,n)=>{
+    const edge=n===0||n===6;
+    const x=5+n*46,y=149-(edge?v:base)/i.target*121,h=v/i.target*121;
+    const color=n===0?'#c5d2e1':n===6?'#70b7ff':inks[n-1];
+    if(!edge)base-=v;
+    const join=edge?y:y+h;
+    return `${n<6?line(x+33,join,x+46,join,'#a5b3c8',1.5):''}
+      <rect x="${x}" y="${y}" width="33" height="${h}" fill="${color}" rx="${Math.min(3,h/2)}"/>
+      ${label(x+16,y-7,v?(!edge?'−':'')+v:'–',v?'white':'#7e92a9',14)}
+      ${label(x+16,173,names[n],color,14)}`;
+  }).join('');
+  return chart(326,184,'사고 물량에서 폐기와 FAB Out 이후 물량을 차감한 잔량',line(2,150,324,150)+steps);
+}
+mount({plot:waterfall,keys:[['사고 물량','#c5d2e1'],['폐기',inks[0]],['FAB 내 잔량','#70b7ff']],
+  note:'첫 막대는 사고 물량입니다. 폐기와 FAB Out 이후 단계별 물량을 빼면 마지막 막대인 FAB 내 잔량이 됩니다.',
+  reading:i=>`<span>Out 이후 ${post(i)}장</span><b>잔량 ${pct(i.states.fabin,i.target)}</b>`});
+</script>
+</body>
+</html>

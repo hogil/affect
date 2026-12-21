@@ -1,0 +1,58 @@
+<!doctype html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>구간별 웨이퍼 물량 · Affect</title>
+<link rel="icon" href="../assets/mark.svg">
+<link rel="stylesheet" href="../assets/dashboard.css?v=5">
+<link rel="stylesheet" href="../assets/volume.css?v=5">
+<link rel="stylesheet" href="../assets/study.css">
+</head>
+<body class="analysis-page study prism">
+<nav aria-label="대시보드 탐색">
+  <a href="../?v=5#prism" class="back"><img src="../assets/mark.svg" alt="">전체 보기</a>
+  <b>02　구간별 웨이퍼 물량</b>
+  <div><a href="volume.html?v=5" aria-label="이전 시안" title="사고별 물량 분석">←</a><a href="forecast.html?v=5" aria-label="다음 시안" title="FAB Out 누적 전망">→</a></div>
+</nav>
+<div class="viewport"><main data-mode="study" aria-label="구간별 웨이퍼 물량"></main></div>
+<dialog aria-label="사고 상세"></dialog>
+<script src="../assets/data.js"></script>
+<script src="../assets/dashboard.js?v=5"></script>
+<script src="../assets/study.js"></script>
+<script>
+const gold='#ffba66',ice='#45dacc';
+function counts(i,lots){
+  return seq(10,n=>sum(lots.filter(l=>Math.floor(10*l.prog/i.fabOut)===n),l=>l.wf));
+}
+function columns(i){
+  const bad=counts(i,fab(i)),good=counts(i,i.goodLots);
+  const top=Math.max(...bad,...good);
+  function block(n,x,y,c){
+    if(!n)return '';
+    const h=110*n/top;
+    return `<g fill="${c}"><title>${n}장</title>
+      <path d="M${x} ${y}h20l6 -5v${-h}h-20l-6 5Z"/>
+      <path d="M${x+20} ${y}l6 -5v${-h}l-6 5Z" fill="#122e42" opacity=".52"/>
+      <path d="M${x} ${y-h}h20l6 -5h-20Z" fill="#fff" opacity=".37"/></g>`;
+  }
+  const bars=seq(10,j=>{
+    const x=7+j*31;
+    return line(x,154,x+11,139)+block(good[j],x+8,140,ice)+block(bad[j],x,154,gold);
+  });
+  const peak=bad.indexOf(Math.max(...bad));
+  return chart(326,184,'공정 진행도 10구간의 사고와 양호 물량',`
+    ${seq(4,n=>line(15,139-36*n,324,139-36*n,'#2a4159')).join('')}
+    ${line(7,154,319,154)}${bars.join('')}
+    ${label(17+peak*31,142-110*bad[peak]/top,bad[peak],'#fff',15)}
+    ${seq(6,n=>label(9+n*61.6,177,n*i.fabOut/5)).join('')}`);
+}
+mount({plot:columns,keys:[['앞열　사고',gold],['뒷열　양호',ice]],
+  note:'가로축은 공정 진행도입니다. 사고마다 가장 높은 막대를 기준으로 높이를 맞췄습니다.',
+  reading:i=>{
+    const vals=counts(i,fab(i)),peak=Math.max(...vals),n=vals.indexOf(peak);
+    return `<span>집중 구간　${n*i.fabOut/10}–${(n+1)*i.fabOut/10}</span><b>사고 ${peak}장</b>`;
+  }});
+</script>
+</body>
+</html>

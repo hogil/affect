@@ -24,6 +24,54 @@ const incident=(i,body,style='')=>`<button type="button" data-id="${i.id}" style
 const legend=items=>`<div class="legend">${items.map(([label,c])=>`<span><i style="background:${c}"></i>${label}</span>`).join('')}</div>`;
 const metrics=items=>`<div class="metrics">${items.map(([label,v])=>`<span><small>${label}</small><b>${v}</b></span>`).join('')}</div>`;
 
+function overview(title){
+  const choices=['전체','DRAM','Flash'].map((family,n)=>{
+    const group=n?cases.filter(i=>i.family===family):cases;
+    return `<button type="button" data-group="${n?family:''}" aria-pressed="${n===0}">
+      <span>${family} <small>${group.length}건</small></span>
+      <b>${fmt(sum(group,i=>i.target))}장</b>
+      <small>FAB In ${fmt(sum(group,i=>i.states.fabin))}장</small></button>`;
+  }).join('');
+  return `<header class="between"><div><h1>${title}</h1><small>${date} 기준　·　샘플 데이터</small></div>
+    <div class="families" role="group" aria-label="제품군별 사고 물량">${choices}</div>
+    <div class="summary" aria-live="polite"></div></header>`;
+}
+function selectedCases(order){
+  const group=main.dataset.family;
+  const rows=sorted(order).filter(i=>!group||i.family===group);
+  main.querySelector('.summary').innerHTML=metrics([
+    ['제품 총 물량',fmt(sum(rows,total))+'장'],['사고 물량',fmt(sum(rows,i=>i.target))+'장'],
+    ['잔여 위험',fmt(sum(rows,i=>i.risk))+'장'],['HOLD',sum(rows,hold)+' lot'],
+    ['3일 내 도착',rows.filter(i=>firstDay(i)<=3).length+'건']]);
+  return rows;
+}
+function bindFamilies(redraw){
+  const group=main.querySelector('.families');
+  function choose(b){
+    group.querySelector('[aria-pressed=true]').setAttribute('aria-pressed',false);
+    b.setAttribute('aria-pressed',true);
+    main.dataset.family=b.dataset.group;
+    function withFamily(url){
+      if(b.dataset.group)url.searchParams.set('family',b.dataset.group);
+      else url.searchParams.delete('family');
+      return url;
+    }
+    if(location.protocol!=='file:')history.replaceState(null,'',withFamily(new URL(location.href)));
+    document.querySelectorAll('nav .back,nav div a,.gallery a').forEach(link=>{
+      link.href=withFamily(new URL(link.href));
+    });
+  }
+  const family=new URL(location.href).searchParams.get('family');
+  if(family==='DRAM'||family==='Flash')choose(group.querySelector('[data-group="'+family+'"]'));
+  group.addEventListener('click',e=>{
+    const b=e.target.closest('button');
+    if(b){
+      choose(b);
+      redraw();
+    }
+  });
+}
+
 function resize(){
   const frame=main.parentNode;
   main.style.setProperty('--zoom', Math.min(frame.clientWidth/1920,frame.clientHeight/1080));

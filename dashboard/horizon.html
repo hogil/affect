@@ -1,0 +1,54 @@
+<!doctype html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>도착 물량 집중일 · Affect</title>
+<link rel="icon" href="../assets/mark.svg">
+<link rel="stylesheet" href="../assets/dashboard.css?v=5">
+<link rel="stylesheet" href="../assets/volume.css?v=5">
+<link rel="stylesheet" href="../assets/study.css">
+</head>
+<body class="analysis-page study horizon">
+<nav aria-label="대시보드 탐색">
+  <a href="../?v=5#horizon" class="back"><img src="../assets/mark.svg" alt="">전체 보기</a>
+  <b>07　도착 물량 집중일</b>
+  <div><a href="profile.html?v=5" aria-label="이전 시안" title="사고별 위험 지표">←</a><a href="routes.html?v=5" aria-label="다음 시안" title="진행도와 도착일">→</a></div>
+</nav>
+<div class="viewport"><main data-mode="study" aria-label="도착 물량 집중일"></main></div>
+<dialog aria-label="사고 상세"></dialog>
+<script src="../assets/data.js"></script>
+<script src="../assets/dashboard.js?v=5"></script>
+<script src="../assets/study.js"></script>
+<script>
+const series=i=>seq(16,n=>sum(fab(i).filter(l=>l.etaDays===n+1),l=>l.wf));
+const ceiling=Math.max(...cases.flatMap(series));
+function polar(x,r){
+  const a=Math.PI*x/16;
+  return [163-r*Math.cos(a),151-r*Math.sin(a)];
+}
+function sector(n,r){
+  const first=n+.06,last=n+.94;
+  return `M${polar(first,47)}L${polar(first,r)}A${r},${r} 0 0 1 ${polar(last,r)}L${polar(last,47)}A47,47 0 0 0 ${polar(first,47)}Z`;
+}
+function fan(i){
+  const vals=series(i),peak=Math.max(...vals);
+  const wedges=vals.map((v,n)=>{
+    const r=47+86*v/ceiling;
+    return `<g><title>${n+1}일 후 · ${v}장</title><path d="${sector(n,133)}" fill="#514054"/>
+      ${v?`<path d="${sector(n,r)}" fill="${v===peak?'#ffda7e':n<3?'#ff866c':'#c79cff'}"/>`:''}</g>`;
+  }).join('');
+  return chart(326,184,'16일간 일별 도착 예정 물량',`${wedges}
+    ${[0,3,7,11,15].map(n=>{const [x,y]=polar(n+.5,149);return label(x,y+6,n+1,'#e5d8ea',15)}).join('')}
+    ${label(163,127,'최대','#ecdbea',14)}${label(163,150,peak+'장','#ffdb7f',22)}
+    ${label(25,176,'1일 후','#dbc5db')}${label(294,176,'16일 후','#dbc5db')}`);
+}
+mount({plot:fan,keys:[['최대 물량일','#ffda7e'],['3일 이내','#ff866c'],['4일 이후','#c79cff']],
+  note:'왼쪽부터 하루씩, 막대 길이는 일별 도착 예정 물량입니다. 최대 물량일이 여럿이면 가장 이른 날을 표시합니다.',
+  reading:i=>{
+    const a=series(i),v=Math.max(...a);
+    return `<span>집중일　D-${a.indexOf(v)+1}</span><b>${v}장</b>`;
+  }});
+</script>
+</body>
+</html>
