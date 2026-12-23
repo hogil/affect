@@ -10,6 +10,7 @@ html{scroll-padding-top:48px}
 #gallery h2{font-size:32px}
 #gallery header a{color:#a9bfd2;font-size:15px}
 .gallery{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:34px}
+@media(min-width:821px){.gallery.featured{grid-template-columns:repeat(3,minmax(0,1fr));gap:2vw}}
 .gallery a{display:block;border-radius:9px;scroll-margin-top:15px}
 .gallery a:focus-visible{outline-offset:5px}
 .gallery img{display:block;width:100%;height:auto;border-radius:9px;outline:1px solid #ffffff28}

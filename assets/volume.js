@@ -185,7 +185,7 @@ main.innerHTML=`${overview("사고별 물량 분석")}
     stageKey()+'<span>막대는 사고 물량의 단계별 비중입니다.　사고를 선택하면 그래픽과 lot 내역을 확대해 볼 수 있습니다.</span>'}</footer>`;
 
 const orderBy=main.querySelector('select');
-const comparisonLinks=document.querySelectorAll('nav .themes a,nav .overview-link,nav .back,#volume,#volume-r06');
+const comparisonLinks=document.querySelectorAll('nav .themes a[href*="volume"],nav .overview-link,nav .back,#volume,#volume-r06');
 const params=new URLSearchParams(location.search);
 function selectView(button){
   main.querySelector('.switch [aria-pressed=true]').setAttribute('aria-pressed',false);

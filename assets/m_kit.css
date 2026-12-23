@@ -1,0 +1,62 @@
+/* 색은 시안별 토큰만 바꾼다 */
+.light{--bg:#f4f6fa;--panel:#fff;--fg:#11142d;--muted:#5b6072;--line:#e2e5ee;--axis:#a9aec0;--track:#dddde3;--link:#c3c8d6;
+  --accent:#11142d;--on:#fff;--well:#e8ebf2;--ring:#11142d;--lot:#3e63dd;--near:#cf3391;--zone:#fceaf5;--held:#cf3391;--wave0:#3e63dd;--wave1:#8d93a8;--focus:#3e63dd;--bar:#fff}
+.dark{--bg:#0b1d30;--panel:#112b43;--fg:#f5f8fc;--muted:#b1c6d8;--line:#294259;--axis:#5b7890;--track:#2b4760;--link:#7f9bb3;
+  --accent:#6fe3d3;--on:#07243a;--well:#071524;--ring:#6fe3d3;--lot:#6d9bff;--near:#ffcc71;--zone:#ffcc7114;--held:#ff9291;--wave0:#ffd072;--wave1:#59f4e2;--focus:#69e7da;--bar:#081827}
+nav{background:var(--bar);color:var(--fg);border-bottom:1px solid var(--line);padding:0 30px}
+nav .brand{font:700 20px "Segoe UI"}nav .brand,nav div{display:flex;align-items:center;gap:10px}
+nav div{grid-column:2;gap:4px}
+nav div a{width:auto;padding:0 16px;font:600 14px "Segoe UI","Malgun Gothic";color:var(--muted);height:34px}
+nav a:hover{background:var(--well);color:var(--fg)}
+nav a[aria-current]{background:var(--well);color:var(--fg)}
+main{padding:18px 30px 14px}
+main header{height:85px;padding:0 8px 6px}
+main h1{font-size:37px;margin-bottom:6px}
+main .summary .metrics{gap:28px}main .summary .metrics b{font-size:26px}
+.families{display:flex;gap:7px}
+.families button{display:grid;grid-template-columns:auto auto;gap:3px 14px;align-items:baseline;padding:7px 13px;background:var(--panel);border:1px solid var(--line);border-radius:8px}
+.families button:hover,.families button[aria-pressed=true]{border-color:var(--accent)}
+.families button[aria-pressed=true]{box-shadow:inset 0 0 0 1px var(--accent)}
+.families span{font-size:17px;font-weight:700}.families b{font-size:20px;text-align:right}
+.families button>small{grid-column:1/-1}.families small{font-size:14px;font-weight:400}
+main .key{height:68px;padding:0 3px;border-top:1px solid var(--line);font-size:16px}
+main .key .legend{gap:18px}main .key .legend i{border-radius:50%}
+.explain{gap:20px}
+.switch{display:flex;gap:3px;padding:4px;background:var(--well);border-radius:9px}
+.switch button{padding:9px 15px;border-radius:6px;font-size:16px;font-weight:600;color:var(--muted);white-space:nowrap}
+.switch button:hover{color:var(--fg)}
+.switch button[aria-pressed=true]{background:var(--accent);color:var(--on)}
+.holdkey{display:inline-flex;align-items:center;gap:8px}
+.holdkey i{width:12px;height:12px;border:2px solid var(--lot);border-radius:50%}
+.cases{display:grid;height:828px;gap:14px;grid-template-columns:repeat(5,minmax(0,1fr));grid-auto-rows:1fr}
+.cases button{background:var(--panel);border:1px solid var(--line);border-radius:12px;padding:16px 18px 13px;display:flex;flex-direction:column;justify-content:space-between;min-width:0;min-height:0}
+.cases button>span{width:100%}
+.cases .visual{position:relative;display:block}
+.eta{display:grid;text-align:right;font-size:13px;color:var(--muted);line-height:1.15}
+.eta b{font-size:25px;color:var(--fg);letter-spacing:-.6px}.eta.near b{color:var(--near)}
+.qty{display:flex;align-items:baseline;gap:7px;color:var(--muted);font-size:16px}.qty b{font-size:33px;line-height:1;color:var(--fg)}
+.lower{font-size:15px;color:var(--muted);border-top:1px solid var(--line);padding-top:8px}
+.lower b{color:var(--fg);font-weight:600}.lower .urgent{color:var(--near)}.lower .held{color:var(--held)}
+.interval{display:none;justify-content:space-between;font-size:15px;color:var(--muted)}
+.interval b:nth-child(2){color:var(--wave0)}
+.interval b:nth-child(3){color:color-mix(in srgb,var(--wave1),var(--fg) 25%)}
+[data-bin]:has(.visual:hover) .interval,.chart-detail .interval{display:flex}
+[data-bin]:has(.visual:hover) .swap{display:none}
+[data-bin] .visual:hover:after,.chart-detail:has(input) .visual:after{content:"";position:absolute;pointer-events:none;inset:3% auto 16% var(--slice);width:9.51%;background:color-mix(in srgb,var(--fg),transparent 88%)}
+main footer{height:52px;padding:0 8px;color:var(--muted);font-size:16px}
+/* 제품군만 볼 때는 2열로 넓게, 그래픽은 오른쪽 */
+.five main:is([data-family=DRAM],[data-family=Flash]) .cases{grid-template-columns:1fr 1fr}
+.five main:is([data-family=DRAM],[data-family=Flash]) .cases button{display:grid;grid-template-columns:330px 1fr;column-gap:36px;align-content:space-evenly;align-items:center;padding:12px 26px}
+.five main:is([data-family=DRAM],[data-family=Flash]) .cases .visual{grid-column:2;grid-row:1/7;width:430px;justify-self:center}
+/* 모달 */
+dialog{background:var(--panel);color:var(--fg);--surface:var(--bg);--sheet:var(--panel);--dim:var(--muted);--rule:var(--line)}
+.dark dialog{background:#0b1e30;--surface:#19374f;--sheet:#0b1e30;color-scheme:dark}
+dialog .summary-grid{display:grid;grid-template-columns:1.12fr 1fr;gap:26px;align-items:start}
+.chart-detail{background:var(--surface);border-radius:12px;padding:16px 20px;min-width:0;--panel:var(--surface)}
+.chart-detail .visual{position:relative;margin:8px 0}.chart-detail strong{font-size:16px}.chart-detail strong:not(:first-child){display:block;margin:14px 0 8px}
+.chart-detail .legend{margin:0}.chart-detail .flex{gap:18px;font-size:14px}
+.chart-detail input{width:95%;display:block;margin:8px auto;accent-color:var(--accent)}
+.chart-detail svg{width:100%}.chart-detail>svg,.chart-detail .visual{width:86%;margin-inline:auto}
+dialog .share{background:var(--track);color:var(--fg)}dialog .share b:first-child{background:var(--ring);color:var(--on)}
+dialog td.held{color:var(--held)}dialog td.soon{color:var(--near)}
+.lot-filter button[aria-pressed=true]{background:var(--accent);color:var(--on)}

@@ -142,3 +142,6 @@ nav .overview-link{justify-self:end;padding:0 12px}
 @media(max-width:700px){
   nav .themes a{width:49px;font-size:12px}
 }
+@media(max-width:380px){
+  nav .themes a{width:40px}
+}
