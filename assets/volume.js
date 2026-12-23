@@ -10,37 +10,37 @@ function densityPlot(i,prefix=''){
   const paths=[a,b].map((values,j)=>{
     const line=values.map((v,n)=>(n?'L':'M')+x(n*step).toFixed(1)+' '+y(v).toFixed(1)).join('');
     const name=prefix+i.id+'-'+j;
-    const ink=j?'#59f4e2':'#ffd072';
+    const ink=j?'var(--good,#59f4e2)':'var(--incident,#ffd072)';
     return `<defs><linearGradient id="${name}" x2="0" y2="1">
       <stop stop-color="${ink}" stop-opacity="${j ? .42 : 1}"/>
-      <stop offset="1" stop-color="${j?'#0de8d2':'#ff8251'}" stop-opacity="${j ? .04 : .34}"/>
+      <stop offset="1" stop-color="${j?'var(--good-base,#0de8d2)':'var(--incident-base,#ff8251)'}" stop-opacity="${j ? .04 : .34}"/>
       </linearGradient></defs>
       <path d="${line}V${base}H8Z" fill="url(#${name})"/>
       <path d="${line}" fill="none" stroke="${ink}" stroke-width="2.4"/>`;
   }).join('');
   const grid=[0,1,2,3,4].map(n=>{
     const p=n*i.fabOut/4;
-    return `<path d="M${x(p)} 8V154" stroke="${n===4?'#adc6da':'#34526b'}" stroke-dasharray="${n===4?'0':'3 5'}"/>
-      <text x="${x(p)}" y="177" text-anchor="middle" fill="#b2cada" font-size="14">${p}</text>`;
+    return `<path d="M${x(p)} 8V154" stroke="${n===4?'var(--edge,#adc6da)':'var(--grid,#34526b)'}" stroke-dasharray="${n===4?'0':'3 5'}"/>
+      <text x="${x(p)}" y="177" text-anchor="middle" fill="var(--tick,#b2cada)" font-size="14">${p}</text>`;
   }).join('');
   const placed=[];
   const dots=i.lots.filter(l=>l.prog<i.fabOut).sort((a,b)=>a.prog-b.prog).map(l=>{
     const px=x(l.prog);
     const py=[142,132,152,121].find(y=>placed.every(([a,b])=>Math.hypot(px-a,y-b)>9));
     placed.push([px,py]);
-    const mark=l.stage==='scrap'?'<path d="M-3 -3L3 3M-3 3L3 -3" stroke="#ff8791" stroke-width="2.4"/>':
-      '<circle r="3.8" fill="#ffd072" stroke="#112b43"/>';
+    const mark=l.stage==='scrap'?'<path d="M-3 -3L3 3M-3 3L3 -3" stroke="var(--scrap,#ff8791)" stroke-width="2.4"/>':
+      '<circle r="3.8" fill="var(--incident,#ffd072)" stroke="var(--panel,#112b43)"/>';
     return `<g transform="translate(${px},${py})"><title>${l.lotid} · ${l.wf}장 · 진행도 ${l.prog}</title>${mark}
-      ${l===i.lead?'<circle r="7" stroke="white" stroke-width="1.8" fill="none"/>':''}</g>`;
+      ${l===i.lead?'<circle r="7" stroke="var(--lead,white)" stroke-width="1.8" fill="none"/>':''}</g>`;
   }).join('');
   const lead=x(i.lead.prog);
   return chart(326,184,'FAB 내 사고와 양호 물량 분포, 선두 진행도 '+i.lead.prog,`
-    ${grid}<path d="M8 124H318" stroke="#597187"/>${paths}
-    <path d="M${lead} 10V135" stroke="#fff" stroke-width="1.25" stroke-dasharray="4 3"/>
+    ${grid}<path d="M8 124H318" stroke="var(--axis,#597187)"/>${paths}
+    <path d="M${lead} 10V135" stroke="var(--lead,#fff)" stroke-width="1.25" stroke-dasharray="4 3"/>
     ${dots}`);
 }
 
-const statuses=[['RUN','#57d9bd'],['WAIT','#ffca67'],['HOLD','#ff807a']];
+const statuses=[['RUN','var(--run,#57d9bd)'],['WAIT','var(--wait,#ffca67)'],['HOLD','var(--hold,#ff807a)']];
 const days=Array.from({length:16},(_,j)=>j+1);
 const onDay=(i,d)=>fab(i).filter(l=>l.etaDays===d);
 const dailyMax=Math.max(...cases.flatMap(i=>days.map(d=>sum(onDay(i,d),l=>l.wf))));
@@ -54,9 +54,9 @@ function daily(i){
       top-=h;
       return h?`<rect x="${x}" y="${top}" width="15" height="${h}" fill="${c}"><title>${d}일 후 · ${key} ${count}장</title></rect>`:'';
     }).join('');
-    return `<rect x="${x}" y="31" width="15" height="122" fill="#203f58" rx="2"/>${parts}
-      ${lots.length?`<text x="${x+7.5}" y="${top-6}" fill="#fff" font-weight="bold">${sum(lots,l=>l.wf)}</text>`:''}
-      <text x="${x+7.5}" y="175" fill="${d<=3?'#ffce76':'#b1c7da'}">${d}</text>`;
+    return `<rect x="${x}" y="31" width="15" height="122" fill="var(--empty,#203f58)" rx="2"/>${parts}
+      ${lots.length?`<text x="${x+7.5}" y="${top-6}" fill="var(--fg)" font-weight="bold">${sum(lots,l=>l.wf)}</text>`:''}
+      <text x="${x+7.5}" y="175" fill="${d<=3?'var(--soon,#ffce76)':'var(--tick,#b1c7da)'}">${d}</text>`;
   }).join('');
   return chart(326,184,'도착 예정일별 가동 상태 및 물량',`<g text-anchor="middle" font-size="14">${bars}</g>`);
 }
@@ -70,16 +70,16 @@ function composition(i){
     return `${v?`<circle cx="81" cy="92" r="61" fill="none" stroke="${colors[n]}" stroke-width="29" pathLength="100"
       stroke-dasharray="${length} 100" stroke-dashoffset="${-start}" transform="rotate(-90 81 92)"><title>${label} · ${v}장</title></circle>`:''}
       <circle cx="183" cy="${row-5}" r="5" fill="${colors[n]}"/>
-      <text x="198" y="${row}" fill="#c9d9e9">${label}</text>
-      <text x="320" y="${row}" fill="${v?'#fff':'#90a6b9'}" text-anchor="end" font-weight="600">${v}</text>`;
+      <text x="198" y="${row}" fill="var(--tick,#c9d9e9)">${label}</text>
+      <text x="320" y="${row}" fill="${v?'var(--fg)':'var(--subtle,#90a6b9)'}" text-anchor="end" font-weight="600">${v}</text>`;
   }).join('');
   return chart(326,184,'공정 단계별 물량 비중',`<g font-size="17">${parts}</g>
-    <g text-anchor="middle"><text x="81" y="86" font-size="14" fill="#c0cfdd">잔여 위험</text>
-    <text x="81" y="114" font-size="27" font-weight="700" fill="#fff">${i.risk}</text></g>`);
+    <g text-anchor="middle"><text x="81" y="86" font-size="14" fill="var(--tick,#c0cfdd)">잔여 위험</text>
+    <text x="81" y="114" font-size="27" font-weight="700" fill="var(--fg)">${i.risk}</text></g>`);
 }
 
 const views=[
-  {label:'공정 분포',plot:densityPlot,icon:'M1 16C6 16 6 4 10 4S14 16 21 9',key:legend([['FAB 내 사고','#ffd072'],['양호','#59f4e2'],['폐기 ×','#ff8791'],['선두 ◎','#fff']]),
+  {label:'공정 분포',plot:densityPlot,icon:'M1 16C6 16 6 4 10 4S14 16 21 9',key:legend([['FAB 내 사고','var(--incident,#ffd072)'],['양호','var(--good,#59f4e2)'],['폐기 ×','var(--scrap,#ff8791)'],['선두 ◎','var(--lead,#fff)']]),
     note:'진행도에 따른 물량 밀도　·　DRAM 0–40 / Flash 0–80'},
   {label:'도착 물량',plot:daily,icon:'M4 17V11M11 17V3M18 17V7',key:legend(statuses),
     note:'가로축은 FAB Out까지 남은 일수, 막대는 당일 예정 물량입니다.'},
@@ -87,6 +87,39 @@ const views=[
     note:'고리 한 바퀴는 사고 물량의 100%입니다.'}
 ];
 const orders=[['사고 번호순',()=>0],['첫 도착 빠른 순',i=>-firstDay(i)],['잔여 위험 많은 순',i=>i.risk],['HOLD 많은 순',hold]];
+// R06 separates discarded wafers from the five production stages.
+function stageTracker(i){
+  const steps=stages.slice(1);
+  const counts=steps.map(s=>i.states[s.key]);
+  const peak=Math.max(...counts);
+  const center=n=>25+n*54;
+  let links='',nodes='';
+  steps.forEach(({label},n)=>{
+    const x=center(n),value=counts[n];
+    const through=sum(counts.slice(n),v=>v);
+    if(n){
+      const stroke=through?`stroke="#a7d7b7" stroke-width="${2+through/i.target*10}"`:
+        'stroke="#d1d5db" stroke-width="1.5" stroke-dasharray="3 3"';
+      links+=`<path d="M${x-54} 23H${x}" ${stroke}/>`;
+    }
+    const r=value?Math.max(value>=100?16:12,20*Math.sqrt(value/300)):9;
+    const hot=value>0&&value===peak;
+    const fill=hot?'#15803d':value?'#dcfce7':'#fff';
+    nodes+=`<g transform="translate(${x} 23)"><title>${label} ${value}장</title>
+      ${hot?`<circle r="${r+2.5}" fill="#bbf7d0"/>`:''}
+      <circle r="${r}" fill="${fill}" stroke="${through?'#16a34a':'#d1d5db'}" stroke-width="1.5"/>
+      ${value?`<text y="5" fill="${hot?'#fff':'#166534'}" font-weight="700">${value}</text>`:
+        through?'<path d="M-4 0l3 3 5-6" stroke="#15803d" fill="none" stroke-width="1.8"/>':''}
+      <text y="37">${label}</text></g>`;
+  });
+  return `<span class="flow">${chart(326,64,'단계별 물량 (장)',`
+    <g text-anchor="middle" font-size="13" fill="#4b5563">${links}${nodes}
+      <path d="M268 3V61" stroke="#d1d5db" stroke-dasharray="3 3"/>
+      <rect x="282" y="8" width="32" height="30" rx="5" fill="${i.scrap?'#4b5563':'#fff'}" stroke="#d1d5db"/>
+      <text x="298" y="28" fill="${i.scrap?'white':'#4b5563'}" font-weight="700">${i.scrap}</text>
+      <text x="298" y="60">폐기</text></g>`)}</span>`;
+}
+
 function panel(i,view){
   const imminent=firstDay(i)<=3;
   const dueSoon=sum(fab(i).filter(l=>l.etaDays<=3),l=>l.wf);
@@ -94,8 +127,8 @@ function panel(i,view){
       <span class="eta ${imminent?'near':''}">첫 도착<b>D-${firstDay(i)}</b></span></span>
     <span class="between qty">사고 <b>${i.target}</b> / 제품 총 ${total(i)}장<em>${pct(i.target,total(i))}</em></span>
     <span class="visual">${view.plot(i)}</span>${view.plot===densityPlot?'<span class="interval"></span>':''}
-    <span class="between stages"><span>FAB In <b>${i.states.fabin}</b></span><span>Out 이후 <b>${post(i)}</b></span><span>폐기 <b>${i.scrap}</b></span></span>
-    ${strip(i)}
+    ${isR06?stageTracker(i):`<span class="between stages"><span>FAB In <b>${i.states.fabin}</b></span><span>Out 이후 <b>${post(i)}</b></span><span>폐기 <b>${i.scrap}</b></span></span>
+    ${strip(i)}`}
     <span class="between lower"><span>3일 내 <b class="${imminent?'urgent':''}">${dueSoon}장</b></span>
     <span>HOLD <b class="${hold(i)?'held':''}">${hold(i)}</b>　P1 <b>${priority(i)}</b></span></span>`);
 }
@@ -147,20 +180,37 @@ main.innerHTML=`${overview("사고별 물량 분석")}
     <select aria-label="사고 정렬">${orders.map(([label])=>`<option>${label}</option>`).join('')}</select>
   </div>
   <div class="sea"></div>
-  <footer class="between">${stageKey()}<span>막대는 사고 물량의 단계별 비중입니다.　사고를 선택하면 그래픽과 lot 내역을 확대해 볼 수 있습니다.</span></footer>`;
+  <footer class="between">${isR06?
+    legend([['물량이 가장 많은 단계','#15803d'],['물량이 남은 단계','#dcfce7'],['폐기','#4b5563']])+'<span>숫자는 웨이퍼 수(장)입니다.　✓ 통과　○ 미도달　·　선이 굵을수록 이동한 물량이 많습니다.</span>':
+    stageKey()+'<span>막대는 사고 물량의 단계별 비중입니다.　사고를 선택하면 그래픽과 lot 내역을 확대해 볼 수 있습니다.</span>'}</footer>`;
 
 const orderBy=main.querySelector('select');
+const comparisonLinks=document.querySelectorAll('nav .themes a,nav .overview-link,nav .back,#volume,#volume-r06');
+const params=new URLSearchParams(location.search);
+function selectView(button){
+  main.querySelector('.switch [aria-pressed=true]').setAttribute('aria-pressed',false);
+  button.setAttribute('aria-pressed',true);
+}
+const initialView=Number(params.get('view')),initialSort=Number(params.get('sort'));
+if(views[initialView])selectView(main.querySelectorAll('.switch button')[initialView]);
+if(orders[initialSort])orderBy.selectedIndex=initialSort;
+
 function renderPanels(){
   main.dataset.mode=main.querySelector('.switch [aria-pressed=true]').dataset.mode;
   const view=views[main.dataset.mode];
+  comparisonLinks.forEach(a=>{
+    const url=new URL(a.href);
+    url.searchParams.set('view',main.dataset.mode);
+    url.searchParams.set('sort',orderBy.selectedIndex);
+    a.href=url;
+  });
   main.querySelector('.explain').innerHTML=view.key+'<small>'+view.note+'</small>';
   main.querySelector('.sea').innerHTML=selectedCases(orders[orderBy.selectedIndex][1]).map(i=>panel(i,view)).join('');
 }
 main.querySelector('.switch').addEventListener('click',e=>{
   const next=e.target.closest('button');
   if(!next)return;
-  main.querySelector('.switch [aria-pressed=true]').setAttribute('aria-pressed',false);
-  next.setAttribute('aria-pressed',true);
+  selectView(next);
   renderPanels();
 });
 orderBy.addEventListener('change',renderPanels);

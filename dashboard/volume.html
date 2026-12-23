@@ -3,21 +3,24 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
-<title>사고별 물량 분석 · Affect</title>
+<title>사고별 물량 분석 · 기본 · Affect</title>
 <link rel="icon" href="../assets/mark.svg">
-<link rel="stylesheet" href="../assets/dashboard.css?v=5">
-<link rel="stylesheet" href="../assets/volume.css?v=5">
+<link rel="stylesheet" href="../assets/dashboard.css?v=7">
+<link rel="stylesheet" href="../assets/volume.css?v=7">
 </head>
 <body class="analysis-page">
 <nav aria-label="대시보드 탐색">
-  <a href="../?v=6#volume" class="back"><img src="../assets/mark.svg" alt="">전체 보기</a>
-  <b>01　사고별 물량 분석</b>
-  <div><a href="rings.html?v=6" aria-label="이전 시안" title="잔여 위험과 폐기">←</a><a href="reserve.html?v=6" aria-label="다음 시안" title="날짜별 FAB 잔량">→</a></div>
+  <a href="../?v=7#volume" class="back"><img src="../assets/mark.svg" alt="">시안 비교</a>
+  <div class="themes" role="group" aria-label="1번 테마 선택">
+    <a href="volume.html?v=7" aria-current="page">기본</a>
+    <a href="volume-r06.html?v=7">R06</a>
+  </div>
+  <a class="overview-link" href="../?v=7">메인</a>
 </nav>
 <div class="viewport"><main aria-label="사고별 물량 분석"></main></div>
 <dialog aria-label="사고 상세"></dialog>
 <script src="../assets/data.js"></script>
-<script src="../assets/dashboard.js?v=5"></script>
-<script src="../assets/volume.js?v=5"></script>
+<script src="../assets/dashboard.js?v=7"></script>
+<script src="../assets/volume.js?v=7"></script>
 </body>
 </html>

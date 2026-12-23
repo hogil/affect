@@ -1,7 +1,8 @@
 const main=document.querySelector('main');
 const modal=document.querySelector('dialog');
 const cases=DATA.incidents, totals=DATA.agg, stages=DATA.stages;
-const colors=['#de4c52','#2564d8','#00a1ad','#7956c4','#ca5795','#439457'];
+const isR06=document.documentElement.classList.contains('r06');
+const colors=isR06?['#4b5563','#5b84c4','#2f9e9b','#d49a2a','#8667b8','#3e9b62']:['#de4c52','#2564d8','#00a1ad','#7956c4','#ca5795','#439457'];
 const date=DATA.todayFull.replaceAll('-','.');
 const fmt=n=>n.toLocaleString('en-US');
 const pct=(a,b)=> (100*a/b).toFixed(1)+'%';
@@ -57,7 +58,7 @@ function bindFamilies(redraw){
       return url;
     }
     if(location.protocol!=='file:')history.replaceState(null,'',withFamily(new URL(location.href)));
-    document.querySelectorAll('nav .back,nav div a,.gallery a').forEach(link=>{
+    document.querySelectorAll('nav .back,nav .overview-link,nav div a,.gallery a').forEach(link=>{
       link.href=withFamily(new URL(link.href));
     });
   }

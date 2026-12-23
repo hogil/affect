@@ -31,3 +31,5 @@ html{scroll-padding-top:48px}
   .gallery small{font-size:12px;padding-left:8px}
 }
 @media(max-width:370px){.gallery small,.home .brand img{display:none}}
+#gallery .archive{margin-top:56px;padding-top:38px;border-top:1px solid var(--line)}
+#gallery .archive h2{font-size:22px;color:var(--muted)}
