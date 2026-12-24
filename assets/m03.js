@@ -133,7 +133,7 @@ function weeks(p,groups,W,H){
         return `<rect x="${x(c.w)-bw/2}" y="${a}" width="${bw}" height="${h}" fill="${fill}"/>${ink&&at?txt(x(c.w),at+fs*.36,K(v),{c:ink,s:fs,w:650}):''}`};
       return `<g><title>${span}\n재공 ${fmt(c.all)}장\n사고 ${fmt(c.bad)}장${held?` (HOLD ${held}장)`:''}\n재공 - 사고 ${fmt(c.rest)}장\n목표 ${fmt(c.goal)}장 → ${gap<0?'부족':'초과'} ${fmt(Math.abs(gap))}장 (${r}%)${c.lots.length?'\n\n'+lotLines(c.lots):''}</title>
         <rect x="${x(c.w)-cw/2}" y="0" width="${cw}" height="${base}" fill="transparent"/>
-        ${solo?'':bar(c.rest,'var(--stock)','var(--stock-ink)')}${c.parts.map(({g,v})=>bar(v,g.c,solo?'':split?'#111':'var(--wave0-ink)')).join('')}
+        ${solo?'':bar(c.rest,'var(--stock)','#fff')}${c.parts.map(({g,v})=>bar(v,g.c,solo?'':split?'#111':'#fff')).join('')}
         ${solo?c.bad?txt(x(c.w),y(c.bad)-5,K(c.bad),{c:'var(--fg)',s:fs,w:650}):'':txt(x(c.w),Math.min(y(c.all),line)-6,r+'%',{c:tone(r),s:fs,w:700})}
         <path d="M${x(c.w)} ${base}v5" stroke="var(--axis)"/>${txt(x(c.w),H-5,span,{s:W<460?10.5:fs})}</g>`;
     }).join('')}
@@ -242,24 +242,6 @@ function card(p){
       <i style="background:${split?ink(i):'var(--wave0)'}"></i><span class="t">${i.title}</span>${y?`<span class="y"><b class="${y.low?'low':''}">${y.y}</b> ${drop(y)}</span>`:''}<span class="w">${K(i.states.fabin)}</span><span class="d" title="${leadLine(firstLot(i.lots))}"><small>${md(arrival(i))}</small> ${badge(arrival(i))}</span></button>`}).join('')}</div><div class="interval"></div></div>
   </section>`;
 }
-// 주별 Fab-Out량 색: 사고와 재공 - 사고를 10가지씩 따로 고른다. Step별 현황에는 쓰지 않는다
-const TONES={
-  wave0:{name:'사고',at:0,list:[['분홍','#ff5fa2'],['연분홍','#ffb8d2'],['노랑','#ffd43b'],['연두','#b5e25f'],['하늘','#7ccbf7'],['주황','#ff8a3d'],['보라','#8b5cf6'],['청록','#19b8a6'],['빨강','#e03131'],['남색','#1f2f56']]},
-  stock:{name:'재공 - 사고',at:0,list:[['검정','#16181d'],['진회색','#4a5060'],['남색','#22366b'],['진보라','#43306f'],['진초록','#1b5043'],['연하늘','#bfe0f7'],['연노랑','#fbe49a'],['연분홍','#f9d0de'],['연보라','#d9d2f5'],['베이지','#eadfcb']]}
-};
-const inkOn=c=>{const [r,g,b]=[1,3,5].map(k=>parseInt(c.slice(k,k+2),16));return r*.299+g*.587+b*.114>140?'#111':'#fff'};
-const paint=()=>Object.entries(TONES).forEach(([key,t])=>{
-  const c=t.list[t.at][1],css=document.body.style;
-  if(view.wave){css.removeProperty('--'+key);css.removeProperty(`--${key}-ink`)}
-  else{css.setProperty('--'+key,c);css.setProperty(`--${key}-ink`,inkOn(c))}
-});
-main.addEventListener('click',e=>{
-  const b=e.target.closest('[data-tone]');
-  if(!b)return;
-  TONES[b.dataset.tone].at=Number(b.dataset.n);
-  main.querySelectorAll(`[data-tone="${b.dataset.tone}"]`).forEach(x=>x.setAttribute('aria-pressed',x===b));
-  paint();
-});
 render=()=>{
   const order=Number(main.querySelector('.orders [aria-pressed=true]').dataset.order),get=ORDERS[order][1],family=main.dataset.family;
   const by=list=>order===3?list:list.slice().sort((a,b)=>get(b)-get(a)||b.target-a.target);
@@ -273,10 +255,9 @@ render=()=>{
   }).join('')}</div>`;
   main.querySelector('.explain').innerHTML=view.wave
     ?legend([['재공','var(--wave1)'],...(split?[]:[['사고','var(--wave0)']]),['폐기',C.scrap]])
-    :`<div class="pick">${Object.entries(TONES).map(([key,t])=>`<span>${t.name}${t.list.map(([name,c],n)=>`<button type="button" data-tone="${key}" data-n="${n}" aria-pressed="${t.at===n}" aria-label="${t.name} ${n+1}번 ${name}" title="${name}" style="background:${c};color:${inkOn(c)}!important">${n+1}</button>`).join('')}</span>`).join('')}</div>`;
+    :'';
   const grid=main.querySelector('.cases');
   grid.classList.toggle('byproduct',!!family);
-  paint();
   grid.innerHTML=family?rows.map(card).join(''):by(cases).map(incidentCard).join('');
   const key=[family,order].join();
   if(grid.dataset.key!==key){grid.scrollTop=0;grid.dataset.key=key}
