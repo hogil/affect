@@ -303,7 +303,7 @@ function card(p){
     <div class="visual">${view.plot(p,groupsOf(p),W,H-n*25)}</div>
     ${tracker(p,{w:W,x0:24,gap:(W-98)/3,ns:11.5,h:69,cy:27,k:p.tk??TK,min:p.total?20:14,fs:12,thick:p.total?3000:300,show:K})}
     <div class="foot">${p.total?totalRows(p):`<div class="rows${rows.length>4?' long':''}">${rows.map(i=>{const y=edsYield(i);return `<button type="button" class="row" data-id="${i.key}" title="${i.id} ${i.title}\n발생 ${md(i.occurred)} · 등록 ${md(i.registered)}${y?`\n수율(median) 양호 ${y.good} → 사고 ${y.y} (${y.gap}%p, ${fmt(y.n)}장)`:''}" aria-label="${i.id} ${i.title} 상세 보기">
-      <i style="background:${split?ink(i):'var(--wave0)'}"></i><span class="t">${i.title}</span>${y?`<span class="y"><b class="${y.low?'low':''}">${y.y}</b> ${drop(y)}</span>`:''}<span class="w">${K(i.states.fabin)}</span><span class="d" title="${leadLine(firstLot(i.lots))}">${when(arrival(i))}</span></button>`}).join('')}</div>`}<div class="interval"></div></div>
+      <i style="background:${split||rows.length>1?ink(i):'var(--wave0)'}"></i><span class="t">${i.title}</span>${y?`<span class="y"><b class="${y.low?'low':''}">${y.y}</b> ${drop(y)}</span>`:''}<span class="w">${K(i.states.fabin)}</span><span class="d" title="${leadLine(firstLot(i.lots))}">${when(arrival(i))}</span></button>`}).join('')}</div>`}<div class="interval"></div></div>
   </section>`;
 }
 render=()=>{
