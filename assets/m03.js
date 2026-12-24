@@ -1,7 +1,7 @@
 // 전체 = 사고별 카드, DRAM/Flash = 제품별 카드.
 // data.js 에는 제품이 3개뿐이고 제품 전체 진행 물량이 없어 표본값을 여기 둔다. 실제 연동 시 교체.
 const INK=['#f0a92e','#d6409f','#22a7d8','#9a6b4b']; // 단계 색(파랑·청록·보라·초록·빨강)을 피한다
-const STEPS=160,WEEKS=3,DAYS=WEEKS*7;
+const STEPS=160,WEEKS=4,DAYS=WEEKS*7;
 const binsFor=W=>W<460?10:16; // 네 자리 장수가 겹치지 않는 칸 수
 const gutter=W=>W<460?31:64; // 왼쪽 세로축 자리. 사고 카드는 폭이 좁아 줄 이름을 뺀다
 const K=n=>n<1000?String(n):(n/1000).toFixed(1).replace('.0','')+'K';
@@ -135,7 +135,7 @@ function weeks(p,groups,W,H){
         <rect x="${x(c.w)-cw/2}" y="0" width="${cw}" height="${base}" fill="transparent"/>
         ${solo?'':bar(c.rest,'var(--stock)','#111')}${c.parts.map(({g,v})=>bar(v,g.c,solo?'':split?'#111':'#fff')).join('')}
         ${solo?c.bad?txt(x(c.w),y(c.bad)-5,K(c.bad),{c:'var(--fg)',s:fs,w:650}):'':txt(x(c.w),Math.min(y(c.all),line)-6,r+'%',{c:tone(r),s:fs,w:700})}
-        <path d="M${x(c.w)} ${base}v5" stroke="var(--axis)"/>${txt(x(c.w),H-5,span,{s:fs})}</g>`;
+        <path d="M${x(c.w)} ${base}v5" stroke="var(--axis)"/>${txt(x(c.w),H-5,span,{s:W<460?10.5:fs})}</g>`;
     }).join('')}
     ${solo?'':`<path d="${wavy}" fill="none" stroke="#fff" stroke-width="2" pointer-events="none"/><path d="${wavy}" fill="none" stroke="var(--goal)" stroke-width="2" stroke-dasharray="6 3.5" pointer-events="none"/>`}`);
 }
