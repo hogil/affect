@@ -234,8 +234,9 @@ const stats=(bad,p,q)=>{
     ?`<span class="ylds" title="EDS 결과가 나온 ${fmt(q.n)}장의 median, 양호와의 차이 ${q.gap}%p">${cell('사고 수율',q.y,low)}${cell('양호 수율',q.good)}${cell('수율 GAP',q.gap,low)}</span>`:''}</div>`;
 };
 const only=i=>[{name:'사고',lots:i.lots,lead:i.lead,c:split?ink(i):'var(--wave0)'}];
+const dates=i=>`발생 <b>${md(i.occurred)}</b>　등록 <b>${md(i.registered)}</b>`;
 const facts=i=>{const h=hold(i);
-  return `<div class="line lower"><div class="interval"></div><div class="between swap"><span></span><span>${h?`<span title="공정 진행을 멈추고 보류 중인 lot 수">HOLD <b>${h}</b> lot</span>`:''}</span></div></div>`};
+  return `<div class="line lower"><div class="interval"></div><div class="between swap"><span class="dates">${dates(i)}</span><span>${h?`<span title="공정 진행을 멈추고 보류 중인 lot 수">HOLD <b>${h}</b> lot</span>`:''}</span></div></div>`};
 // 여러 제품에 걸친 사고: 0 = 모두 합친 물량, 1부터 제품 하나씩
 const shownAt={};
 function incidentCard(e){
@@ -274,7 +275,7 @@ const totalRows=p=>{
   const on=shownParts(p),n=p.picked.size;
   return `<div class="picks"><span>${n?`<b>${n}건</b> 선택`:'사고를 눌러 골라 보기'}</span>${n?'<button type="button" class="clear">전체 해제</button>':''}</div><div class="rows${on.length?' some':''}" tabindex="-1">${p.parts.map(i=>{
     const y=edsYield(i),sel=on.includes(i);
-    return `<div class="row${sel?' on':''}${p.picked.has(i.key)?' sel':''}"><button type="button" class="pick" data-pick="${i.key}" aria-pressed="${p.picked.has(i.key)}" title="${i.id} ${i.title} · ${i.product}\n누르면 이 사고만 색으로 보입니다. 여러 건을 고를 수 있습니다">
+    return `<div class="row${sel?' on':''}${p.picked.has(i.key)?' sel':''}"><button type="button" class="pick" data-pick="${i.key}" aria-pressed="${p.picked.has(i.key)}" title="${i.id} ${i.title} · ${i.product}\n발생 ${md(i.occurred)} · 등록 ${md(i.registered)}\n누르면 이 사고만 색으로 보입니다. 여러 건을 고를 수 있습니다">
       <i style="background:${rankInk(p,i)}"></i><span class="t">${i.title}</span>${y?`<span class="y"><b class="${y.low?'low':''}">${y.y}</b> ${drop(y)}</span>`:''}<span class="w">${K(i.states.fabin)}</span><span class="d"><small>${md(arrival(i))}</small> ${badge(arrival(i))}</span></button><button type="button" class="more" data-id="${i.key}" aria-label="${i.id} ${i.title} 상세 보기" title="상세 보기">›</button></div>`}).join('')}</div>`;
 };
 main.addEventListener('click',e=>{
@@ -294,13 +295,13 @@ function card(p){
     ${stats(p.inFab,p,q)}
     <div class="visual">${view.plot(p,groupsOf(p),W,H-n*25)}</div>
     ${tracker(p,{w:W,x0:24,gap:(W-98)/3,ns:11.5,h:69,cy:27,k:p.tk??TK,min:p.total?20:14,fs:12,thick:p.total?3000:300,show:K})}
-    <div class="foot">${p.total?totalRows(p):`<div class="rows">${rows.map(i=>{const y=edsYield(i);return `<button type="button" class="row" data-id="${i.key}" title="${i.id} ${i.title}${y?`\n수율(median) 양호 ${y.good} → 사고 ${y.y} (${y.gap}%p, ${fmt(y.n)}장)`:''}" aria-label="${i.id} ${i.title} 상세 보기">
+    <div class="foot">${p.total?totalRows(p):`<div class="rows">${rows.map(i=>{const y=edsYield(i);return `<button type="button" class="row" data-id="${i.key}" title="${i.id} ${i.title}\n발생 ${md(i.occurred)} · 등록 ${md(i.registered)}${y?`\n수율(median) 양호 ${y.good} → 사고 ${y.y} (${y.gap}%p, ${fmt(y.n)}장)`:''}" aria-label="${i.id} ${i.title} 상세 보기">
       <i style="background:${split?ink(i):'var(--wave0)'}"></i><span class="t">${i.title}</span>${y?`<span class="y"><b class="${y.low?'low':''}">${y.y}</b> ${drop(y)}</span>`:''}<span class="w">${K(i.states.fabin)}</span><span class="d" title="${leadLine(firstLot(i.lots))}"><small>${md(arrival(i))}</small> ${badge(arrival(i))}</span></button>`}).join('')}</div>`}<div class="interval"></div></div>
   </section>`;
 }
 render=()=>{
   const order=Number(main.querySelector('.orders [aria-pressed=true]').dataset.order),get=ORDERS[order][1],family=main.dataset.family;
-  const by=list=>order===3?list:list.slice().sort((a,b)=>get(b)-get(a)||b.target-a.target);
+  const by=list=>list.slice().sort((a,b)=>get(b)-get(a)||b.target-a.target);
   split=want&&!!family;
   const rows=by(products.filter(p=>!family||p.family===family));
   main.dataset.mode='plot';
@@ -330,6 +331,7 @@ showPlot=(target,i)=>{
     <strong>단계별 현재 위치</strong>${tracker(i,{k:TK,thick:300})}`;
   modal.querySelector('.reading .metrics').outerHTML=metrics([['제품 재공',fmt(p.wip)+'장'],['FAB 내 사고',fmt(inFab)+'장'],['사고 전체',fmt(i.target)+'장'],['잔여 위험',fmt(i.risk)+'장'],['첫 도착',`<small>${md(arrival(i))}</small> ${badge(arrival(i))}`],['마지막 도착',`<small>${md(lastDay(i))}</small> ${badge(lastDay(i))}`]]);
   modal.querySelector('.share').outerHTML=`<div class="bar"><i style="width:${pct(inFab,p.wip)}"></i></div><small>제품 재공 중 이 사고 ${pct(inFab,p.wip)}</small>${q?`<h3>EDS 수율 <small>median</small></h3>${yields(q)}`:''}`;
+  modal.querySelector('.barhead small').insertAdjacentHTML('beforeend','　'+dates(i));
   if(!view.wave)return;
   const slider=target.querySelector('input'),figure=target.querySelector('.visual');
   const select=n=>{slider.value=n;read(target,p,g,Number(n),568)};
@@ -337,10 +339,9 @@ showPlot=(target,i)=>{
   figure.onpointermove=e=>select(slot(e,figure,568));
   slider.oninput=()=>select(slider.value);
 };
-// 임박순: 다가오는 첫 도착이 먼저, 이미 도착한 것은 그 뒤
-ORDERS[0][1]=i=>{const n=arrival(i);return n>0?-n:n-100};
-ORDERS[1][1]=x=>x.inFab??x.states.fabin;
-ORDERS[3]=['번호순',()=>0];
+// 등록일·발생일은 최근 것이 먼저, 물량은 많은 것이 먼저
+const latest=key=>x=>x[key]??Math.max(...x.parts.map(i=>i[key])); // 제품은 가장 최근 사고의 날짜
+ORDERS.splice(0,ORDERS.length,['등록일순',latest('registered')],['물량순',x=>x.inFab??x.states.fabin],['발생일순',latest('occurred')]);
 mount({views:[{label:'Step별 현황',wave:true,plot:wave},{label:'주별 Fab-Out량',plot:weeks}],
   foot:'<span></span>',tip:'표본 데이터입니다.　사고를 선택하면 상세 내역이 열립니다.'});
 main.querySelector('.key').prepend(main.querySelector('.families'));

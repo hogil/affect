@@ -120,3 +120,6 @@ main{padding-inline:calc(12px + var(--side))}
 .cases .total .more{display:block;flex:none;width:15px;min-width:0;height:100%;padding:0;border:0;background:none;font-size:17px;line-height:1;color:var(--muted)}.total .more:hover{color:#111}
 /* 긴 사고명은 날짜에 닿기 전에 … 로 줄인다 */
 .slot .item>.between{gap:10px}.slot .item>.between .identity{flex:1 1 0;min-width:0}.slot .identity strong{display:block;overflow:hidden;text-overflow:ellipsis}.slot .item>.between .eta{flex:none}
+/* 버튼 묶음: 묶음끼리는 넓게 띄우고, 고르지 않은 칸은 회색을 더 진하게 */
+main .key .families,main .key .switch{background:#e0e3e9}main .key .families button:not([aria-pressed=true]),main .key .switch button:not([aria-pressed=true]){color:#4b5262}
+main .key .views,main .key .basis{margin-left:16px}main .key .views~.toggle:not(.solo),main .key .basis:not([hidden])~.toggle[hidden]+.solo{margin-left:16px}main .key .explain{margin-left:16px}

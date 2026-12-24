@@ -58,5 +58,11 @@
       lots:g.flatMap(q=>q.lots),states:Object.fromEntries(stages.map(({key})=>[key,add(q=>q.states[key])])),
       target:add(q=>q.target),risk:add(q=>q.risk),lead,leadEta:lead.etaDays};
   });
+  // 발생일·등록일(표본, 오늘 = 0 인 날짜 차이). 발생은 가장 먼저 나온 lot 의 도착보다 앞서고, 등록은 발생 뒤 0~3일. 실제 연동 시 교체
+  incidents.forEach((i,n)=>{
+    const out=Math.max(0,...i.lots.map(l=>-(l.etaDays??0)));
+    const occurred=-(out+1+Math.floor(R()*14)),registered=Math.min(0,occurred+Math.floor(R()*4));
+    [i,...groups[n]].forEach(q=>Object.assign(q,{occurred,registered}));
+  });
   window.DATA={todayFull:base.todayFull,fabOut:base.fabOut,stages,products,parts,incidents};
 })();
