@@ -88,7 +88,7 @@ function wave(p,groups,W,H){
     <path d="M${x(0)} ${base}H${x(fo)}" stroke="var(--axis)"/>
     ${lane(groups,fo,x,base+17,binsFor(W))}`);
 }
-// 날짜별 EDS 도착 예정 물량. 회색 = 재공, 바닥의 색 = 그중 사고. solo 면 사고만
+// 일별 Fab-Out 예정 물량. 회색 = 재공, 바닥의 색 = 그중 사고. solo 면 사고만
 const DAYS=20;
 const dayOf=v=>Math.max(1,Math.round((1-v)*18+2)); // 표본 lot 의 도착일 계산과 같은 식(v = EDS 까지의 진행 비율)
 let solo=false;
@@ -106,7 +106,7 @@ function days(p,groups,W,H){
   cols.slice().sort((a,b)=>top(b)-top(a)).forEach(c=>{
     if(top(c)&&shown.every(o=>Math.abs(x(o.d)-x(c.d))>(wide(o)+wide(c))/2+1))shown.push(c);
   });
-  return chart(W,H,'날짜별 EDS 도착 예정 물량',`
+  return chart(W,H,'일별 Fab-Out 예정 물량',`
     <path d="M${G} ${base}H${W-4}" stroke="var(--axis)"/>${yAxis(peak,G,W-4,y,W<460?11:12.5)}
     ${[0,5,10,15].map(d=>`<path d="M${x(d)} ${base}v5" stroke="var(--axis)"/>${txt(x(d),H-5,d?`${md(d)} D-${d}`:'오늘',{s:W<460?11.5:13})}`).join('')}
     ${cols.filter(c=>c.all).map(c=>{
@@ -229,7 +229,7 @@ render=()=>{
     ['사고 비중',pct(sum(rows,p=>p.inFab),sum(rows,p=>p.wip))],['HOLD',sum(rows,hold)],['3일 내 도착',cases.filter(i=>(!family||i.family===family)&&firstDay(i)<=3).length]]);
   main.querySelector('.explain').innerHTML=view.wave
     ?legend([['재공','var(--wave1)'],...(split?[]:[['사고','var(--wave0)']]),['폐기',C.scrap]])+'<small>단위 웨이퍼 장　세로축 = 원 한 칸 구간의 장수　검은 테두리 = 선두</small>'
-    :legend([...(solo?[]:[['재공','var(--stock)']]),...(split?[]:[['사고','var(--wave0)']])])+'<small>단위 웨이퍼 장　막대 = 그날 EDS 도착 예정 물량</small>';
+    :legend([...(solo?[]:[['재공','var(--stock)']]),...(split?[]:[['사고','var(--wave0)']])])+'<small>단위 웨이퍼 장　막대 = 그날 Fab-Out 예정 물량</small>';
   const grid=main.querySelector('.cases');
   grid.classList.toggle('byproduct',!!family);
   grid.innerHTML=family?rows.map(card).join(''):by(cases).map(incidentCard).join('');
@@ -243,7 +243,7 @@ render=()=>{
 showPlot=(target,i)=>{
   const p=scope(i),q=edsYield(i),g=only(i),inFab=i.states.fabin;
   target.hidden=false;
-  target.innerHTML=`<strong>${view.wave?p.id+' 재공 중 이 사고':'EDS 카운트다운'}</strong><div class="visual">${view.plot(p,g,568,view.wave?270:220)}</div>
+  target.innerHTML=`<strong>${view.wave?p.id+' 재공 중 이 사고':'일별 Fab-Out량'}</strong><div class="visual">${view.plot(p,g,568,view.wave?270:220)}</div>
     ${view.wave?'<div class="interval"></div><input type="range" min="0" max="9" aria-label="공정 진행도 구간">':''}
     <strong>단계별 현재 위치</strong>${tracker(i,{k:TK,thick:300})}`;
   modal.querySelector('.reading .metrics').outerHTML=metrics([['제품 재공',fmt(p.wip)+'장'],['FAB 내 사고',fmt(inFab)+'장'],['사고 전체',fmt(i.target)+'장'],['잔여 위험',fmt(i.risk)+'장'],['첫 도착',`<small>${md(arrival(i))}</small> ${badge(arrival(i))}`],['마지막 도착',`<small>${md(lastDay(i))}</small> ${badge(lastDay(i))}`]]);
@@ -259,7 +259,7 @@ showPlot=(target,i)=>{
 ORDERS[0][1]=i=>{const n=arrival(i);return n>0?-n:n-100};
 ORDERS[1][1]=x=>x.inFab??x.states.fabin;
 ORDERS[3]=['번호순',()=>0];
-mount({views:[{label:'공정 분포',wave:true,plot:wave},{label:'EDS 카운트다운',plot:days}],
+mount({views:[{label:'공정 분포',wave:true,plot:wave},{label:'일별 Fab-Out량',plot:days}],
   tip:'표본 데이터입니다.　사고를 선택하면 상세 내역이 열립니다.'});
 main.querySelector('.key').prepend(main.querySelector('.families'));
 main.querySelector('.views').insertAdjacentHTML('afterend','<button type="button" class="toggle" aria-pressed="false" hidden>사고별로 나누기</button><button type="button" class="toggle solo" aria-pressed="false" hidden>사고만 보기</button>');
