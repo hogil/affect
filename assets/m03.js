@@ -116,13 +116,13 @@ function weeks(p,groups,W,H){
   const wavy=`M${G+4} ${y(cols[0].goal)}H${x(0)}`+cols.slice(1).map((c,k)=>`C${x(k+.5)} ${y(cols[k].goal)} ${x(k+.5)} ${y(c.goal)} ${x(c.w)} ${y(c.goal)}`).join('')+`H${W-6}`;
   // 오른쪽 위 범례: 오른쪽 끝부터 왼쪽으로 놓는다. 나눠 볼 때 사고 색은 아래 목록이 알려 준다
   let end=W-4;
-  const key=[...(solo?[]:[['목표'],['사고 뺀 재공','var(--stock)',58]]),...(groups.length>1?[]:[['사고',groups[0].c]])].map(([name,c,w=22])=>{
-    const at=end-w,mark=c?`<rect x="${at-13}" y="5" width="9" height="9" rx="2" fill="${c}"/>`:`<path d="M${at-21} 10H${at-4}" stroke="#111" stroke-width="2" stroke-dasharray="4.5 2.5"/>`;
-    end=at-(c?22:30);
-    return mark+txt(at,14,name,{a:'start',s:11});
+  const key=[...(solo?[]:[['목표',,26],['재공 - 사고','var(--stock)',67]]),...(groups.length>1?[]:[['사고',groups[0].c,26]])].map(([name,c,w])=>{
+    const at=end-w,mark=c?`<rect x="${at-15}" y="5" width="11" height="11" rx="2" fill="${c}"/>`:`<path d="M${at-22} 11H${at-4}" stroke="var(--goal)" stroke-width="2" stroke-dasharray="4.5 2.5"/>`;
+    end=at-(c?24:31);
+    return mark+txt(at,15.5,name,{a:'start',s:13});
   }).join('');
   return chart(W,H,'주별 Fab-Out 예정 물량과 목표',`
-    ${solo?'':`<g><title>사고 뺀 재공 ${fmt(rest)}장 / 목표 ${fmt(goal)}장 (${WEEKS}주 합계)</title>${txt(0,14,`목표 대비 <tspan font-weight="700" fill="${tone(total)}">${total}%</tspan>`,{a:'start',s:12})}</g>`}${key}
+    ${solo?'':`<g><title>재공 - 사고 ${fmt(rest)}장 / 목표 ${fmt(goal)}장 (${WEEKS}주 합계)</title>${txt(0,15.5,`목표 대비 <tspan font-weight="700" fill="${tone(total)}">${total}%</tspan>`,{a:'start',s:14})}</g>`}${key}
     <path d="M${G} ${base}H${W-4}" stroke="var(--axis)"/>${yAxis(peak,G,W-4,y,W<460?11:12.5)}
     ${cols.map(c=>{
       const held=wafers(c.lots.filter(l=>l.status==='HOLD')),gap=c.rest-c.goal,span=`${md(c.w*7+1)}~${md(c.w*7+7)}`,r=rate(c.rest,c.goal),line=solo?-99:y(c.goal);
@@ -131,13 +131,13 @@ function weeks(p,groups,W,H){
       const bar=(v,fill,ink)=>{if(!v)return '';low+=v;const a=y(low),h=y(low-v)-a,mid=a+h/2;
         const at=[mid,line-10,line+10].find(t=>Math.abs(t-line)>=10&&t>=a+7&&t<=a+h-7);
         return `<rect x="${x(c.w)-bw/2}" y="${a}" width="${bw}" height="${h}" fill="${fill}"/>${ink&&at?txt(x(c.w),at+fs*.36,K(v),{c:ink,s:fs,w:650}):''}`};
-      return `<g><title>${span}\n재공 ${fmt(c.all)}장\n사고 ${fmt(c.bad)}장${held?` (HOLD ${held}장)`:''}\n사고 뺀 재공 ${fmt(c.rest)}장\n목표 ${fmt(c.goal)}장 → ${gap<0?'부족':'초과'} ${fmt(Math.abs(gap))}장 (${r}%)${c.lots.length?'\n\n'+lotLines(c.lots):''}</title>
+      return `<g><title>${span}\n재공 ${fmt(c.all)}장\n사고 ${fmt(c.bad)}장${held?` (HOLD ${held}장)`:''}\n재공 - 사고 ${fmt(c.rest)}장\n목표 ${fmt(c.goal)}장 → ${gap<0?'부족':'초과'} ${fmt(Math.abs(gap))}장 (${r}%)${c.lots.length?'\n\n'+lotLines(c.lots):''}</title>
         <rect x="${x(c.w)-cw/2}" y="0" width="${cw}" height="${base}" fill="transparent"/>
         ${solo?'':bar(c.rest,'var(--stock)','#111')}${c.parts.map(({g,v})=>bar(v,g.c,solo?'':split?'#111':'#fff')).join('')}
         ${solo?c.bad?txt(x(c.w),y(c.bad)-5,K(c.bad),{c:'var(--fg)',s:fs,w:650}):'':txt(x(c.w),Math.min(y(c.all),line)-6,r+'%',{c:tone(r),s:fs,w:700})}
         <path d="M${x(c.w)} ${base}v5" stroke="var(--axis)"/>${txt(x(c.w),H-5,span,{s:fs})}</g>`;
     }).join('')}
-    ${solo?'':`<path d="${wavy}" fill="none" stroke="#fff" stroke-width="2" pointer-events="none"/><path d="${wavy}" fill="none" stroke="#111" stroke-width="2" stroke-dasharray="6 3.5" pointer-events="none"/>`}`);
+    ${solo?'':`<path d="${wavy}" fill="none" stroke="#fff" stroke-width="2" pointer-events="none"/><path d="${wavy}" fill="none" stroke="var(--goal)" stroke-width="2" stroke-dasharray="6 3.5" pointer-events="none"/>`}`);
 }
 // 진행도 10구간 읽기
 function read(target,p,groups,n,W){

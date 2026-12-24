@@ -1,4 +1,4 @@
-body.light{--stock:#cfe1f5;--bg:#fff;--near:#111;--zone:#f1f2f5;--accent:#111;--fg:#111;--ring:#4b5262;--held:#111;--well:#f1f2f5}
+body.light{--stock:#dcdff7;--goal:#7d8798;--bg:#fff;--near:#111;--zone:#f1f2f5;--accent:#111;--fg:#111;--ring:#4b5262;--held:#111;--well:#f1f2f5}
 .light dialog{--surface:#f5f6f8}
 .cases{grid-template-rows:none;grid-auto-rows:407px;overflow-y:auto;scroll-snap-type:y proximity;scrollbar-width:thin;scrollbar-gutter:stable;margin-right:-14px}
 .cases.byproduct{grid-template-columns:repeat(auto-fill,minmax(360px,1fr))}
@@ -93,8 +93,8 @@ section.item .interval{font-size:13px}
 .cases .row .t{font-size:13.5px}.cases .row i{width:8px;height:8px}
 .cases .row .y{font-size:13px;letter-spacing:-.3px}.row .y b.low{color:#d13438}.row .y .drop{background:none;padding:0;font-size:12px}
 .cases .row .w{font-size:13.5px;letter-spacing:-.3px}main .item .row b.dd.dd.dd{font-size:12.5px;padding:0 4px;letter-spacing:-.2px}.row .d{min-width:78px;letter-spacing:-.3px}.row .d small{font-size:12.5px}
-/* 주별 Fab-Out량: 사고 뺀 재공 연하늘, 사고 남색 */
-body.light.daily{--wave0:#23395d}
+/* 주별 Fab-Out량: 재공 - 사고 연보라, 사고 자주 */
+body.light.daily{--wave0:#c2417f}
 .legend i.goal,main .key .legend i.goal{border-radius:0;height:2px;width:23px;background:repeating-linear-gradient(90deg,#111 0 5px,transparent 5px 9px)}
 /* 맨 위 제품군별 요약 */
 .fams{display:flex;gap:10px}.fams>span{display:flex;align-items:baseline;gap:6px;padding:7px 14px;border:1px solid var(--line);border-radius:9px;white-space:nowrap}
