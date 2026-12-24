@@ -242,8 +242,8 @@ render=()=>{
   main.querySelector('.summary').innerHTML=metrics([['제품',rows.length],['재공',K(sum(rows,p=>p.wip))],['사고',K(sum(rows,p=>p.inFab))],
     ['사고 비중',pct(sum(rows,p=>p.inFab),sum(rows,p=>p.wip))],['HOLD',sum(rows,hold)]]);
   main.querySelector('.explain').innerHTML=view.wave
-    ?legend([['재공','var(--wave1)'],...(split?[]:[['사고','var(--wave0)']]),['폐기',C.scrap]])+'<small>단위 웨이퍼 장　세로축 = 원 한 칸 구간의 장수　검은 테두리 = 선두</small>'
-    :`<small>단위 웨이퍼 장${solo?'':'　막대 전체 = 재공'}</small>`;
+    ?legend([['재공','var(--wave1)'],...(split?[]:[['사고','var(--wave0)']]),['폐기',C.scrap]])
+    :'';
   const grid=main.querySelector('.cases');
   grid.classList.toggle('byproduct',!!family);
   grid.innerHTML=family?rows.map(card).join(''):by(cases).map(incidentCard).join('');
