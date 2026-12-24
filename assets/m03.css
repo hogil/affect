@@ -93,7 +93,7 @@ section.item .interval{font-size:13px}
 .cases .row .y{font-size:13px;letter-spacing:-.3px}.row .y b.low{color:#d13438}.row .y .drop{background:none;padding:0;font-size:12px}
 .cases .row .w{font-size:13.5px;letter-spacing:-.3px}main .item .row b.dd.dd.dd{font-size:12.5px;padding:0 4px;letter-spacing:-.2px}.row .d{min-width:78px;letter-spacing:-.3px}.row .d small{font-size:12.5px}
 /* 주별 Fab-Out량: 재공 - 사고는 --stock, 사고는 --wave0 */
-.legend i.goal,main .key .legend i.goal{border-radius:0;height:2px;width:23px;background:repeating-linear-gradient(90deg,#111 0 5px,transparent 5px 9px)}
+.legend i.goal,main .key .legend i.goal{border-radius:0;height:2px;width:23px;background:repeating-linear-gradient(90deg,var(--goal) 0 5px,transparent 5px 9px)}
 /* 맨 위 제품군별 요약 */
 .fams{display:flex;gap:10px}.fams>span{display:flex;align-items:baseline;gap:6px;padding:7px 14px;border:1px solid var(--line);border-radius:9px;white-space:nowrap}
 .fams>.on{border-color:#111}.fams strong{font-size:16px;margin-right:4px}.fams small{font-size:13px}.fams b{font-size:18px}.fams b:not(:last-child){margin-right:5px}

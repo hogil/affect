@@ -153,9 +153,9 @@ function weeks(p,groups,W,H){
   const rest=sum(cols,c=>c.rest),goal=sum(cols,c=>c.goal),total=rate(rest,goal);
   // 목표 물결: 각 주 가운데를 부드럽게 잇는다
   const wavy=`M${G+4} ${y(cols[0].goal)}H${x(0)}`+cols.slice(1).map((c,k)=>`C${x(k+.5)} ${y(cols[k].goal)} ${x(k+.5)} ${y(c.goal)} ${x(c.w)} ${y(c.goal)}`).join('')+`H${W-6}`;
-  // 오른쪽 위 범례: 오른쪽 끝부터 왼쪽으로 놓는다. 나눠 볼 때 사고 색은 아래 목록이 알려 준다
+  // 범례는 화면 위쪽 한 곳에 있다. 상세창에는 그래프 오른쪽 위에 따로 넣는다(오른쪽 끝부터 왼쪽으로)
   let end=W-4;
-  const key=[...(solo?[]:[['목표',,26],['재공 - 사고','var(--stock)',67]]),...(groups.length>1?[]:[['사고',groups[0].c,26]])].map(([name,c,w])=>{
+  const key=W<460?'':[...(solo?[]:[['목표',,26],['재공 - 사고','var(--stock)',67]]),...(groups.length>1?[]:[['사고',groups[0].c,26]])].map(([name,c,w])=>{
     const at=end-w,mark=c?`<rect x="${at-15}" y="5" width="11" height="11" rx="2" fill="${c}"/>`:`<path d="M${at-22} 11H${at-4}" stroke="var(--goal)" stroke-width="2" stroke-dasharray="4.5 2.5"/>`;
     end=at-(c?24:31);
     return mark+txt(at,15.5,name,{a:'start',s:13});
@@ -310,8 +310,8 @@ render=()=>{
     return `<span class="${key===(family??'')?'on':''}" title="${name} ${ps.length}개 제품\n사고 ${fmt(bad)}장 / 재공 ${fmt(wip)}장"><strong>${name}</strong><small>사고</small><b>${K(bad)}</b><small>재공</small><b>${K(wip)}</b><small>비중</small><b>${pct(bad,wip)}</b></span>`;
   }).join('')}</div>`;
   main.querySelector('.explain').innerHTML=view.wave
-    ?legend([['재공','var(--wave1)'],...(split?[]:[['사고','var(--wave0)']]),['폐기',C.scrap]])
-    :'';
+    ?legend([['재공','var(--wave1)'],['FAB In',C.fabin],['EDS',C.eds],['PKG',C.pkg],['출하',C.ship],['Scrap',C.scrap]])
+    :legend([...(split?[]:[['사고','var(--wave0)']]),...(solo?[]:[['재공 - 사고','var(--stock)'],['목표','goal']])]).replace('background:goal"','" class="goal"');
   const grid=main.querySelector('.cases'),listTop=grid.querySelector('.total .rows')?.scrollTop;
   grid.classList.toggle('byproduct',!!family);
   grid.innerHTML=card(families.find(t=>t.family===(family??'')))+(family?rows.map(card):by(cases).map(incidentCard)).join('');
