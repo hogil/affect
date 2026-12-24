@@ -41,7 +41,7 @@ const binned=(lots,fo,BINS)=>{
   return bins;
 };
 // 원 면적 = 장수. 모든 카드가 같은 눈금
-const RK=16/Math.sqrt(Math.max(...products.flatMap(p=>binned(p.lots,p.fabOut,16).map(wafers)),...cases.flatMap(i=>binned(i.lots,i.fabOut,10).map(wafers))));
+const RK=16/Math.sqrt(Math.max(...[...products,...cases].flatMap(p=>binned(p.lots,p.fabOut,10).map(wafers))));
 const TK=24/Math.sqrt(Math.max(...[...products,...cases].flatMap(p=>Object.values(p.states))));
 const leadLine=l=>`선두 lot ${l.lotid} · ${l.stepNo}`;
 const lotLines=lots=>lots.slice().sort((a,b)=>b.prog-a.prog).slice(0,12).map(l=>`${l.lotid} · ${l.wf}장 · ${l.stepNo}${l.stage==='scrap'?' · 폐기':''}`).join('\n')+(lots.length>12?`\n외 ${lots.length-12} lot`:'');
@@ -135,7 +135,8 @@ function fit(){
   main.style.cssText=`width:${mw}px;height:${mh}px;--zoom:${zoom};--row:${row}px`;
   const cols=Math.floor((inner+14)/312);
   CW=Math.floor((inner-14*(cols-1))/cols)-30;CH=Math.floor(row)-258;
-  W=Math.floor((inner-28)/3)-38;H=Math.floor(row)-232;
+  const wide=Math.floor((inner+14)/374);
+  W=Math.floor((inner-14*(wide-1))/wide)-34;H=Math.floor(row)-190;
 }
 fit();
 window.addEventListener('resize',()=>{fit();render()});
@@ -208,12 +209,12 @@ main.addEventListener('wheel',e=>{
 function card(p){
   const rows=p.parts.slice().sort((a,b)=>b.states.fabin-a.states.fabin),n=rows.length,q=edsYield(p);
   return `<section class="item" data-product="${p.id}" aria-label="${p.id}">
-    <div class="between"><h2>${p.id}</h2>
-      ${stats(p.inFab,p,q)}${eta(p,next(p))}</div>
-    <div class="visual">${view.plot(p,groupsOf(p),W,H+54-n*25)}</div>
-    ${tracker(p,{w:W,h:69,x0:36,gap:(W-78)/4,cy:27,k:TK,min:15,thick:300,show:K})}
-    <div class="foot"><div class="rows">${rows.map(i=>{const y=edsYield(i);return `<button type="button" class="row" data-id="${i.key}" title="${i.id} ${i.title}" aria-label="${i.id} ${i.title} 상세 보기">
-      <i style="background:${split?ink(i):'var(--wave0)'}"></i><small>${i.id}</small><span class="t">${i.title}</span>${y?`<span class="yl" title="수율: 양호 → 사고, 차이(%p), 계산에 쓴 장수">${y.good} → <b class="${y.low?'low':''}">${y.y}</b> ${drop(y)} <small>${K(y.n)}</small></span>`:''}<span class="w">${K(i.states.fabin)}</span><span class="d" title="${leadLine(firstLot(i.lots))}"><small>${md(arrival(i))}</small> ${badge(arrival(i))}</span></button>`}).join('')}</div><div class="interval"></div></div>
+    <div class="between"><h2>${p.id}</h2>${eta(p,next(p))}</div>
+    ${stats(p.inFab,p,q)}
+    <div class="visual">${view.plot(p,groupsOf(p),W,H-n*25)}</div>
+    ${tracker(p,{w:W,x0:24,gap:(W-98)/3,ns:11.5,h:69,cy:27,k:TK,min:14,fs:12,thick:300,show:K})}
+    <div class="foot"><div class="rows">${rows.map(i=>{const y=edsYield(i);return `<button type="button" class="row" data-id="${i.key}" title="${i.id} ${i.title}${y?`\n수율 양호 ${y.good} → 사고 ${y.y} (${y.gap}%p, ${fmt(y.n)}장)`:''}" aria-label="${i.id} ${i.title} 상세 보기">
+      <i style="background:${split?ink(i):'var(--wave0)'}"></i><span class="t">${i.title}</span>${y?drop(y):''}<span class="w">${K(i.states.fabin)}</span><span class="d" title="${leadLine(firstLot(i.lots))}"><small>${md(arrival(i))}</small> ${badge(arrival(i))}</span></button>`}).join('')}</div><div class="interval"></div></div>
   </section>`;
 }
 render=()=>{

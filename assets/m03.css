@@ -1,7 +1,7 @@
 body.light{--stock:#cdd1db;--bg:#fff;--near:#111;--zone:#f1f2f5;--accent:#111;--fg:#111;--ring:#4b5262;--held:#111;--well:#f1f2f5}
 .light dialog{--surface:#f5f6f8}
 .cases{grid-template-rows:none;grid-auto-rows:407px;overflow-y:auto;scroll-snap-type:y proximity;scrollbar-width:thin;scrollbar-gutter:stable;margin-right:-14px}
-.cases.byproduct{grid-template-columns:repeat(3,minmax(0,1fr))}
+.cases.byproduct{grid-template-columns:repeat(auto-fill,minmax(360px,1fr))}
 .item{scroll-snap-align:start}
 .cases button.item{padding:16px 18px 12px;gap:0}.cases button.item .interval{font-size:13px}
 .cases button.item .qty{display:grid;gap:3px}.qty>span{display:flex;align-items:baseline;gap:7px}.qty small{font-size:14px;white-space:nowrap}
@@ -84,4 +84,8 @@ main .item b.dd.dd.dd.dd.past,dialog b.dd.past{background:#0f766e;color:#fff}
 /* 사고·재공 | 사고 수율·양호 수율: 두 묶음. 칸 폭을 고정해 모든 카드에서 같은 자리에 온다 */
 .item .nums,.cases button.item .nums{display:grid;grid-template-columns:50px 52px 88px 56px;column-gap:7px;justify-content:start}
 .item .nums span{white-space:nowrap}.nums .cut{margin-left:15px;padding-left:14px}
-section.item .eta{min-width:104px}
+section.item{padding:12px 16px 9px}section.item .nums{margin:0}
+section.item>.between{align-items:center}section.item .eta{display:flex;align-items:center;gap:12px}
+section.item .interval{font-size:13px}
+.cases .row,.cases .row>span,.cases .row>small{font-size:14px}.cases .row{gap:5px;padding:0}.cases .row .t{letter-spacing:-.5px}
+.cases .row .w{min-width:28px}.row .d{min-width:84px}.row .d small{font-size:13px;font-weight:400}.row .drop{font-size:12px;padding:0 4px}
