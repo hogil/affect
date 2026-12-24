@@ -64,5 +64,14 @@
     const occurred=-(out+1+Math.floor(R()*14)),registered=Math.min(0,occurred+Math.floor(R()*4));
     [i,...groups[n]].forEach(q=>Object.assign(q,{occurred,registered}));
   });
+  // 제품 세대와 종류(표본): 제품명 첫 글자 = 세대, 둘째 글자 = 종류
+  const gens={A:'1a',B:'1b',C:'1c',V:'V8',W:'V9'},kinds={DRAM:['DDR5','LPDDR5','HBM3E','GDDR7'],Flash:['eSSD','cSSD','UFS']};
+  products.forEach(p=>{const k=kinds[p.family];Object.assign(p,{gen:gens[p.id[0]],kind:k['ABCDEFGHJK'.indexOf(p.id[1])%k.length]})});
+  // 저수율로 죽었거나 죽을 lot(표본, dead). EDS 결과가 있으면 양호보다 5%p 이상 낮은 lot, 없으면 예상. 실제 연동 시 품질 판정으로 교체
+  parts.forEach(q=>{
+    const good=products.find(p=>p.id===q.product).yld,out=q.lots.filter(l=>l.yld),low=l=>good-l.yld>=5;
+    const risk=out.length?out.filter(low).length/out.length*.6:between(0,.4);
+    q.lots.forEach(l=>{const r=R();l.dead=l.stage!=='scrap'&&(l.yld?low(l):r<risk)});
+  });
   window.DATA={todayFull:base.todayFull,fabOut:base.fabOut,stages,products,parts,incidents};
 })();

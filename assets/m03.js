@@ -15,9 +15,9 @@ const yAxis=(peak,x0,x1,y,s)=>{
 // 좁은 칸에 쓰는 짧은 숫자: 만 장부터는 소수점을 뺀다
 const KS=n=>n<1e4?K(n):Math.round(n/1000)+'K';
 const wafers=lots=>sum(lots,l=>l.wf);
-const products=DATA.products.map(({id,wip,yld},k)=>{
+const products=DATA.products.map(({id,wip,yld,gen,kind},k)=>{
   const parts=DATA.parts.filter(i=>i.product===id),lots=parts.flatMap(i=>i.lots),p={
-    id,parts,lots,family:parts[0].family,fabOut:parts[0].fabOut,wip,yld,target:sum(parts,i=>i.target),
+    id,gen,kind,parts,lots,family:parts[0].family,fabOut:parts[0].fabOut,wip,yld,target:sum(parts,i=>i.target),
     states:Object.fromEntries(stages.map(s=>[s.key,sum(parts,i=>i.states[s.key])]))};
   lots.forEach(l=>l.good=yld);
   p.lead=fab(p).reduce((a,b)=>b.prog>a.prog?b:a);
@@ -234,15 +234,27 @@ const stats=(bad,p,q)=>{
     ?`<span class="ylds" title="EDS 결과가 나온 ${fmt(q.n)}장의 median, 양호와의 차이 ${q.gap}%p">${cell('사고 수율',q.y,low)}${cell('양호 수율',q.good)}${cell('수율 GAP',q.gap,low)}</span>`:''}</div>`;
 };
 const only=i=>[{name:'사고',lots:i.lots,lead:i.lead,c:split?ink(i):'var(--wave0)'}];
-const dates=i=>`발생 <b>${md(i.occurred)}</b>　등록 <b>${md(i.registered)}</b>`;
-const facts=i=>{const h=hold(i);
-  return `<div class="line lower"><div class="interval"></div><div class="between swap"><span class="dates">${dates(i)}</span><span>${h?`<span title="공정 진행을 멈추고 보류 중인 lot 수">HOLD <b>${h}</b> lot</span>`:''}</span></div></div>`};
+// Affect = 사고에 걸린 전체 물량, Loss = 그중 Scrap 했거나 저수율로 죽은 · 죽을 웨이퍼
+const loss=i=>{
+  const scrap=i.states.scrap,dead=wafers(i.lots.filter(l=>l.dead&&l.yld)),soon=wafers(i.lots.filter(l=>l.dead&&!l.yld));
+  return {scrap,dead,soon,all:scrap+dead+soon};
+};
+const facts=i=>{const l=loss(i);
+  return `<div class="line lower"><div class="interval"></div><div class="between swap"><span class="dates"><span>발생 ${md(i.occurred)}</span><span>등록 ${md(i.registered)}</span></span>
+    <span class="harm"><span title="사고에 걸린 전체 물량 ${fmt(i.target)}장\nFAB 안 ${fmt(i.states.fabin)}장 + EDS 이후 ${fmt(i.target-i.states.fabin-l.scrap)}장 + Scrap ${fmt(l.scrap)}장">Affect <b>${K(i.target)}</b></span><span title="Loss ${fmt(l.all)}장 (Affect 의 ${pct(l.all,i.target)})\nScrap ${fmt(l.scrap)}장\n저수율 확정 ${fmt(l.dead)}장\n저수율 예상 ${fmt(l.soon)}장">Loss <b class="loss">${K(l.all)}</b></span></span></div></div>`};
+// 카드 맨 위: 사고 번호(없으면 생략) / 제품 / 세대 / 종류. 여러 제품이면 1a+1 처럼 나머지 가짓수를 붙인다. 라인과 원인은 툴팁
+const several=v=>{const u=[...new Set(v)];return u.length>1?`${u[0]}+${u.length-1}`:u[0]};
+const tags=(i,product)=>{const ps=(i.parts??[i]).map(productOf);return [i.id,product,several(ps.map(p=>p.gen)),several(ps.map(p=>p.kind))].filter(Boolean)};
+const about=(i,many)=>{
+  const ps=(i.parts??[i]).map(productOf);
+  return `<span class="identity"><small title="라인 ${i.line} · 원인 ${i.cause}\n${ps.map(p=>`${p.id} / ${p.gen} / ${p.kind}`).join('\n')}">${tags(i,many?'':i.product).map(t=>`<span>${t}</span>`).join('')}</small><strong title="${i.title}">${i.title}</strong></span>`;
+};
 // 여러 제품에 걸친 사고: 0 = 모두 합친 물량, 1부터 제품 하나씩
 const shownAt={};
 function incidentCard(e){
   const many=e.parts.length,k=shownAt[e.id]??0,i=k?e.parts[k-1]:e,p=scope(i),v=i.states.fabin,q=edsYield(i);
   return `<div class="slot" data-event="${e.id}"><button type="button" class="item" data-id="${i.key}" aria-label="${i.id} ${i.title} ${i.product} 상세 보기">
-    <span class="between">${many>1?`<span class="identity"><small>${i.id}　${i.line}</small><strong title="${i.title}">${i.title}</strong></span>`:identity(i)}${eta(i)}</span>
+    <span class="between">${about(i,many>1)}${eta(i)}</span>
     ${stats(v,p,q)}
     <span class="visual">${view.plot(p,only(i),CW,CH)}</span>
     ${tracker(i,{w:CW,x0:24,gap:(CW-98)/3,ns:11.5,h:69,cy:27,k:TK,min:14,fs:12,thick:300,show:K})}${facts(i)}</button>${many>1?`<div class="step" role="group" aria-label="제품 바꿔 보기" title="휠로도 제품을 바꿀 수 있습니다">
@@ -329,9 +341,9 @@ showPlot=(target,i)=>{
   target.innerHTML=`<strong>${view.wave?p.id+' 재공 중 이 사고':'주별 Fab-Out량'}</strong><div class="visual">${view.plot(p,g,568,view.wave?270:220)}</div>
     ${view.wave?'<div class="interval"></div><input type="range" min="0" max="9" aria-label="공정 진행도 구간">':''}
     <strong>단계별 현재 위치</strong>${tracker(i,{k:TK,thick:300})}`;
-  modal.querySelector('.reading .metrics').outerHTML=metrics([['제품 재공',fmt(p.wip)+'장'],['FAB 내 사고',fmt(inFab)+'장'],['사고 전체',fmt(i.target)+'장'],['잔여 위험',fmt(i.risk)+'장'],['첫 도착',`<small>${md(arrival(i))}</small> ${badge(arrival(i))}`],['마지막 도착',`<small>${md(lastDay(i))}</small> ${badge(lastDay(i))}`]]);
+  modal.querySelector('.reading .metrics').outerHTML=metrics([['제품 재공',fmt(p.wip)+'장'],['FAB 내 사고',fmt(inFab)+'장'],['Affect',fmt(i.target)+'장'],['Loss',fmt(loss(i).all)+'장'],['첫 도착',`<small>${md(arrival(i))}</small> ${badge(arrival(i))}`],['마지막 도착',`<small>${md(lastDay(i))}</small> ${badge(lastDay(i))}`]]);
   modal.querySelector('.share').outerHTML=`<div class="bar"><i style="width:${pct(inFab,p.wip)}"></i></div><small>제품 재공 중 이 사고 ${pct(inFab,p.wip)}</small>${q?`<h3>EDS 수율 <small>median</small></h3>${yields(q)}`:''}`;
-  modal.querySelector('.barhead small').insertAdjacentHTML('beforeend','　'+dates(i));
+  modal.querySelector('.barhead small').innerHTML=`${tags(i,i.product).join(' / ')}　　${i.line} · ${i.cause} · ${i.sev}　　발생 ${md(i.occurred)} · 등록 ${md(i.registered)}`;
   if(!view.wave)return;
   const slider=target.querySelector('input'),figure=target.querySelector('.visual');
   const select=n=>{slider.value=n;read(target,p,g,Number(n),568)};

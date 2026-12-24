@@ -122,3 +122,7 @@ main{padding-inline:calc(12px + var(--side))}
 /* 버튼 묶음: 묶음끼리는 넓게 띄우고, 고르지 않은 칸은 회색을 더 진하게 */
 main .key .families,main .key .switch{background:#e0e3e9}main .key .families button:not([aria-pressed=true]),main .key .switch button:not([aria-pressed=true]){color:#4b5262}
 main .key .views,main .key .basis{margin-left:16px}main .key .views~.toggle:not(.solo),main .key .basis:not([hidden])~.toggle[hidden]+.solo{margin-left:16px}main .key .explain{margin-left:16px}
+/* 사고 카드 맨 위 한 줄과 맨 아래 한 줄 */
+.slot .identity small{display:flex;white-space:nowrap}.slot .identity small span+span::before{content:'/';margin:0 5px;color:var(--axis)}
+.cases .item .lower{font-size:13px}.dates{display:flex;gap:10px;letter-spacing:-.2px}
+.harm{display:flex;gap:14px;align-items:baseline}.lower .harm b{margin-left:2px;font-size:16px;font-weight:700}.lower .harm b.loss{color:#d13438}
