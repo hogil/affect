@@ -120,15 +120,16 @@ function wave(p,groups,W,H){
 const dayOf=v=>Math.max(1,Math.ceil((1-v)*DAYS)); // 표본 lot 의 도착일 계산과 같은 식(v = EDS 까지의 진행 비율)
 let solo=false,fromLead=true;
 function weeks(p,groups,W,H){
-  const due=groups.flatMap(g=>g.lots).filter(l=>l.stage==='fabin').map(l=>l.etaDays),start=fromLead?Math.min(...due):1;
-  // 재공은 DAYS 일 뒤까지만 있다. 온전한 주만 보이고, 남은 며칠은 사고가 있을 때만 짧은 주로 붙인다
-  const full=Math.floor((DAYS+1-start)/7),N=full+(Math.max(...due)>=start+full*7),first=w=>start+w*7,last=w=>Math.min(DAYS,first(w)+6);
-  const G=W<460?31:44,cw=(W-G-6)/N,x=w=>G+(w+.5)*cw,base=H-26,bw=Math.min(cw*.78,(W-G)*.13),fs=W<460?11.5:13;
-  const on=(lots,w)=>lots.filter(l=>l.stage==='fabin'&&l.etaDays>=first(w)&&l.etaDays<=last(w)),good=Array(N).fill(0);
-  p.good.forEach((v,n)=>{const w=Math.floor((dayOf(n/STEPS)-start)/7);if(w>=0&&w<N)good[w]+=v});
-  const plan=w=>{let v=0;for(let d=first(w);d<=last(w);d++)v+=p.goal[Math.ceil(d/7)-1]/7;return Math.round(v)}; // 목표는 달력 주 단위라 날짜로 나눠 더한다
+  const start=fromLead?Math.min(...groups.flatMap(g=>g.lots).filter(l=>l.stage==='fabin').map(l=>l.etaDays)):1,first=w=>start+w*7,last=w=>first(w)+6;
+  const G=W<460?31:44,cw=(W-G-6)/WEEKS,x=w=>G+(w+.5)*cw,base=H-26,bw=cw*.78,fs=W<460?11.5:13;
+  const on=(lots,w)=>lots.filter(l=>l.stage==='fabin'&&l.etaDays>=first(w)&&l.etaDays<=last(w)),good=Array(WEEKS).fill(0),fresh=Array(WEEKS).fill(0);
+  const put=(to,day,v)=>{const w=Math.floor((day-start)/7);if(w>=0&&w<WEEKS)to[w]+=v};
+  // 지금 재공은 DAYS 일 안에 모두 나온다. 그 뒤는 앞으로 투입할 물량으로, 지금과 같은 흐름이 이어진다고 본 표본값이다. 실제 연동 시 투입 계획으로 교체
+  const again=p.wip/sum(p.good,v=>v);
+  p.good.forEach((v,n)=>{const d=dayOf(n/STEPS);put(good,d,v);put(fresh,d+DAYS,v*again)});
+  const plan=w=>{let v=0;for(let d=first(w);d<=last(w);d++)v+=p.goal[(Math.ceil(d/7)-1)%WEEKS]/7;return Math.round(v)}; // 목표는 달력 주 단위라 날짜로 나눠 더한다
   const cols=good.map((v,w)=>{
-    const lots=groups.flatMap(g=>on(g.lots,w)),bad=wafers(lots),all=Math.round(v)+wafers(on(p.lots,w));
+    const lots=groups.flatMap(g=>on(g.lots,w)),bad=wafers(lots),all=Math.round(v+fresh[w])+wafers(on(p.lots,w));
     return {w,lots,bad,all,rest:all-bad,goal:plan(w),parts:groups.map(g=>({g,v:wafers(on(g.lots,w))}))};
   });
   const peak=Math.max(1,...cols.map(c=>solo?c.bad:Math.max(c.all,c.goal))),y=v=>base-(base-(solo?20:40))*v/peak;
@@ -144,16 +145,16 @@ function weeks(p,groups,W,H){
     return mark+txt(at,15.5,name,{a:'start',s:13});
   }).join('');
   return chart(W,H,'주별 Fab-Out 예정 물량과 목표',`
-    ${solo?'':`<g><title>재공 - 사고 ${fmt(rest)}장 / 목표 ${fmt(goal)}장 (${md(start)}~${md(last(N-1))} 합계)</title>${txt(0,15.5,`목표 대비 <tspan font-weight="700" fill="${tone(total)}">${total}%</tspan>`,{a:'start',s:14})}</g>`}${key}
+    ${solo?'':`<g><title>재공 - 사고 ${fmt(rest)}장 / 목표 ${fmt(goal)}장 (${md(start)}~${md(last(WEEKS-1))} 합계)</title>${txt(0,15.5,`목표 대비 <tspan font-weight="700" fill="${tone(total)}">${total}%</tspan>`,{a:'start',s:14})}</g>`}${key}
     <path d="M${G} ${base}H${W-4}" stroke="var(--axis)"/>${yAxis(peak,G,W-4,y,W<460?11:12.5)}
     ${cols.map(c=>{
-      const held=wafers(c.lots.filter(l=>l.status==='HOLD')),gap=c.rest-c.goal,days=last(c.w)-first(c.w)+1,span=`${md(first(c.w))}~${md(last(c.w))}`,r=rate(c.rest,c.goal),line=solo?-99:y(c.goal);
+      const held=wafers(c.lots.filter(l=>l.status==='HOLD')),gap=c.rest-c.goal,span=`${md(first(c.w))}~${md(last(c.w))}`,r=rate(c.rest,c.goal),line=solo?-99:y(c.goal);
       let low=0;
       // 칸이 글자보다 높을 때만 장수를 적고, 목표선과 겹치면 위아래로 비킨다
       const bar=(v,fill,ink)=>{if(!v)return '';low+=v;const a=y(low),h=y(low-v)-a,mid=a+h/2;
         const at=[mid,line-10,line+10].find(t=>Math.abs(t-line)>=10&&t>=a+7&&t<=a+h-7);
         return `<rect x="${x(c.w)-bw/2}" y="${a}" width="${bw}" height="${h}" fill="${fill}"/>${ink&&at?txt(x(c.w),at+fs*.36,KS(v),{c:ink,s:fs,w:650}):''}`};
-      return `<g${days<7?' opacity=".55"':''}><title>${span}${days<7?` (${days}일치)`:''}\n재공 ${fmt(c.all)}장\n사고 ${fmt(c.bad)}장${held?` (HOLD ${held}장)`:''}\n재공 - 사고 ${fmt(c.rest)}장\n목표 ${fmt(c.goal)}장 → ${gap<0?'부족':'초과'} ${fmt(Math.abs(gap))}장 (${r}%)${c.lots.length?'\n\n'+lotLines(c.lots):''}</title>
+      return `<g><title>${span}\n재공 ${fmt(c.all)}장${fresh[c.w]>=1?` (앞으로 투입할 ${fmt(Math.round(fresh[c.w]))}장 포함, 표본)`:''}\n사고 ${fmt(c.bad)}장${held?` (HOLD ${held}장)`:''}\n재공 - 사고 ${fmt(c.rest)}장\n목표 ${fmt(c.goal)}장 → ${gap<0?'부족':'초과'} ${fmt(Math.abs(gap))}장 (${r}%)${c.lots.length?'\n\n'+lotLines(c.lots):''}</title>
         <rect x="${x(c.w)-cw/2}" y="0" width="${cw}" height="${base}" fill="transparent"/>
         ${solo?'':bar(c.rest,'var(--stock)','#fff')}${c.parts.map(({g,v})=>bar(v,g.c,solo?'':INK_TEXT[INK.indexOf(g.c)]??'#fff')).join('')}
         ${solo?c.bad?txt(x(c.w),y(c.bad)-5,KS(c.bad),{c:'var(--fg)',s:fs,w:650}):'':txt(x(c.w),Math.min(y(c.all),line)-6,r+'%',{c:tone(r),s:fs,w:700})}
