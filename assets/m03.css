@@ -71,7 +71,7 @@ main footer{height:36px;font-size:15px}main footer .legend{font-size:15px}
 section.item .nums{margin:0 18px 0 auto}section.item>.between{align-items:flex-start}
 .slot{position:relative;min-width:0;min-height:0}.cases .slot>.item{width:100%;height:100%}
 .cases .slot>.item{padding:16px 14px 12px}.slot .item>.between{align-items:flex-end}.slot .identity strong{white-space:nowrap}
-.step{position:absolute;right:14px;top:8px;display:flex;align-items:center;gap:3px;height:28px;font-size:13px;color:var(--fg)}
+.step{position:absolute;z-index:2;right:14px;top:8px;display:flex;align-items:center;gap:3px;height:28px;font-size:13px;color:var(--fg)}
 .cases .step button{width:24px;height:24px;padding:0 0 2px;border:1px solid var(--axis);border-radius:6px;background:var(--panel);font-size:16px;line-height:1;display:flex;flex-direction:row;align-items:center;justify-content:center}
 .cases .step button:hover:not(:disabled){border-color:#111}.step button:disabled{opacity:.35;cursor:default}
 .step span{min-width:84px;text-align:center;font-weight:600;white-space:nowrap}
@@ -106,3 +106,4 @@ main{padding-inline:calc(12px + var(--side))}
 .item .nums .qtys,.item .nums .ylds{display:grid;grid-template-columns:34px 43px 44px;column-gap:8px}
 .item .nums .ylds{grid-template-columns:47px 47px 48px;column-gap:7px;text-align:right;border-left:1px solid var(--line);padding-left:7px}
 .item .nums small{font-size:11.5px;letter-spacing:-.2px}.item .nums b{font-size:16.5px;letter-spacing:-.5px}
+.cases .step span small{font-size:12px;font-weight:400}

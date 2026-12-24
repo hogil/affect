@@ -1,7 +1,7 @@
 // 전체 = 사고별 카드, DRAM/Flash = 제품별 카드.
 // data.js 에는 제품이 3개뿐이고 제품 전체 진행 물량이 없어 표본값을 여기 둔다. 실제 연동 시 교체.
 const INK=['#f0a92e','#3b4252','#a9d13f','#9a6b4b']; // 단계 색(분홍·청록·하늘·초록·보라)과 재공 - 사고의 파랑을 피한다
-const STEPS=160,WEEKS=6,DAYS=WEEKS*7;
+const STEPS=160,WEEKS=8,DAYS=WEEKS*7;
 const binsFor=W=>W<460?10:16; // 네 자리 장수가 겹치지 않는 칸 수
 const gutter=W=>W<460?31:64; // 왼쪽 세로축 자리. 사고 카드는 폭이 좁아 줄 이름을 뺀다
 const K=n=>n<1000?String(n):(n/1000).toFixed(1).replace('.0','')+'K';
@@ -102,7 +102,7 @@ function wave(p,groups,W,H){
 const dayOf=v=>Math.max(1,Math.ceil((1-v)*DAYS)); // 표본 lot 의 도착일 계산과 같은 식(v = EDS 까지의 진행 비율)
 let solo=false;
 function weeks(p,groups,W,H){
-  const G=W<460?31:44,cw=(W-G-6)/WEEKS,x=w=>G+(w+.5)*cw,base=H-26,bw=cw*.68,fs=W<460?11.5:13;
+  const G=W<460?31:44,cw=(W-G-6)/WEEKS,x=w=>G+(w+.5)*cw,base=H-26,bw=cw*.78,fs=W<460?11.5:13;
   const on=(lots,w)=>lots.filter(l=>l.stage==='fabin'&&Math.ceil(l.etaDays/7)===w+1),good=Array(WEEKS).fill(0);
   p.good.forEach((v,n)=>good[Math.ceil(dayOf(n/STEPS)/7)-1]+=v);
   const cols=good.map((v,w)=>{
@@ -207,7 +207,7 @@ function incidentCard(e){
     ${stats(v,p,q)}
     <span class="visual">${view.plot(p,only(i),CW,CH)}</span>
     ${tracker(i,{w:CW,x0:24,gap:(CW-98)/3,ns:11.5,h:69,cy:27,k:TK,min:14,fs:12,thick:300,show:K})}${facts(i)}</button>${many>1?`<div class="step" role="group" aria-label="제품 바꿔 보기" title="휠로도 제품을 바꿀 수 있습니다">
-      <button type="button" data-move="-1" aria-label="이전 제품" ${k?'':'disabled'}>−</button><span aria-live="polite">${k?`${i.product} <small>${k}/${many}</small>`:i.product}</span><button type="button" data-move="1" aria-label="다음 제품" ${k<many?'':'disabled'}>+</button></div>`:''}</div>`;
+      <button type="button" data-move="-1" aria-label="이전 제품" ${k?'':'disabled'}>−</button><span aria-live="polite">${k?`${i.product} <small>${k}/${many}</small>`:`Total <small>${many}개</small>`}</span><button type="button" data-move="1" aria-label="다음 제품" ${k<many?'':'disabled'}>+</button></div>`:''}</div>`;
 }
 function move(slot,by){
   const e=cases.find(i=>i.id===slot.dataset.event),k=shownAt[e.id]??0,to=Math.max(0,Math.min(e.parts.length,k+by));

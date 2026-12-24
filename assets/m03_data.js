@@ -24,7 +24,7 @@
     const lots=base.stages.flatMap(({key})=>cut(states[key],wf=>{
       const wip=key==='fabin',inFab=wip||key==='scrap',prog=+between(...band[key]).toFixed(1),rs=R(),rp=R();
       if(wip)R(); // 표본 숫자가 바뀌지 않게 난수 순서를 지킨다
-      const etaDays=wip?Math.max(1,Math.ceil((1-prog/fo)*42)) // 앞선 lot 이 항상 먼저 도착한다
+      const etaDays=wip?Math.max(1,Math.ceil((1-prog/fo)*56)) // 앞선 lot 이 항상 먼저 도착한다
         :key==='scrap'?null:-Math.round(between(...past[key]));
       return {lotid:'ZK'+(10000+n*211+ ++seq)+'.'+(1+Math.floor(R()*3)),wf,stage:key==='fabout'?'eds':key,step:inFab?t.steps[Math.floor(R()*t.steps.length)]:null,prog,
         stepNo:p.id+String(Math.round(prog*10)*1000+(seq*7919+n*3571)%1000).padStart(6,'0'), // 제품명 + 6자리 step. AB337929 = 가로축 33.7
