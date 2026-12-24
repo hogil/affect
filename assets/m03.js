@@ -133,7 +133,7 @@ function weeks(p,groups,W,H){
         return `<rect x="${x(c.w)-bw/2}" y="${a}" width="${bw}" height="${h}" fill="${fill}"/>${ink&&at?txt(x(c.w),at+fs*.36,K(v),{c:ink,s:fs,w:650}):''}`};
       return `<g><title>${span}\n재공 ${fmt(c.all)}장\n사고 ${fmt(c.bad)}장${held?` (HOLD ${held}장)`:''}\n재공 - 사고 ${fmt(c.rest)}장\n목표 ${fmt(c.goal)}장 → ${gap<0?'부족':'초과'} ${fmt(Math.abs(gap))}장 (${r}%)${c.lots.length?'\n\n'+lotLines(c.lots):''}</title>
         <rect x="${x(c.w)-cw/2}" y="0" width="${cw}" height="${base}" fill="transparent"/>
-        ${solo?'':bar(c.rest,'var(--stock)','#111')}${c.parts.map(({g,v})=>bar(v,g.c,solo?'':split?'#111':'#fff')).join('')}
+        ${solo?'':bar(c.rest,'var(--stock)','#111')}${c.parts.map(({g,v})=>bar(v,g.c,solo?'':'#111')).join('')}
         ${solo?c.bad?txt(x(c.w),y(c.bad)-5,K(c.bad),{c:'var(--fg)',s:fs,w:650}):'':txt(x(c.w),Math.min(y(c.all),line)-6,r+'%',{c:tone(r),s:fs,w:700})}
         <path d="M${x(c.w)} ${base}v5" stroke="var(--axis)"/>${txt(x(c.w),H-5,span,{s:fs})}</g>`;
     }).join('')}
@@ -146,17 +146,16 @@ function read(target,p,groups,n,W){
   target.style.setProperty('--slice',(G+(W-G-12)*n/10)/W*100+'%');
   target.style.setProperty('--sw',(W-G-12)/10/W*100+'%');
   target.querySelector('.interval').innerHTML=`<span>진행도 ${n*step}–${(n+1)*step}</span><span>재공 <b style="color:var(--fg)">${fmt(all)}장</b></span>
-    <span>${groups.length>1?groups.map((g,k)=>`<b style="color:${g.c}">●</b> ${bad[k]}`).join('　')+'장':`사고 <b style="color:var(--wave0)">${bad[0]}장</b> (${pct(bad[0],all)})`}</span>`;
+    <span>${groups.length>1?groups.map((g,k)=>`<b style="color:${g.c}">●</b> ${bad[k]}`).join('　')+'장':`사고 <b style="color:var(--fg)">${bad[0]}장</b> (${pct(bad[0],all)})`}</span>`;
 }
 const slot=(e,el,W)=>{const G=gutter(W),r=el.getBoundingClientRect();return Math.max(0,Math.min(9,Math.floor(((e.clientX-r.left)/r.width*W-G)/(W-G-12)*10)))};
 // 창 크기에 맞춰 캔버스 폭을 늘리고, 그래프는 카드 안쪽 폭 그대로 그린다
 let W,H,CW,CH;
 function fit(){
-  const {clientWidth:w,clientHeight:h}=main.parentNode,zoom=Math.min(h/1080,w/1920),mw=w/zoom,mh=h/zoom,inner=mw-24,row=(mh-170)/2,iw=Math.floor(inner*.18); // iw = 사고 카드 폭. 한 줄 5개, 양옆은 비워 둔다
+  const {clientWidth:w,clientHeight:h}=main.parentNode,zoom=Math.min(h/1080,w/1920),mw=w/zoom,mh=h/zoom,inner=mw-24,row=(mh-170)/2,iw=Math.floor(inner*.18); // iw = 카드 폭. 사고·제품 모두 한 줄 5개, 양옆은 비워 둔다
   main.style.cssText=`width:${mw}px;height:${mh}px;--zoom:${zoom};--row:${row}px;--iw:${iw}px;--side:${Math.floor((inner-iw*5-56)/2)}px`;
   CW=iw-30;CH=Math.floor(row)-258;
-  const wide=Math.floor((inner+14)/374);
-  W=Math.floor((inner-14*(wide-1))/wide)-26;H=Math.floor(row)-190;
+  W=iw-26;H=Math.floor(row)-190;
 }
 fit();
 window.addEventListener('resize',()=>{fit();render()});
@@ -255,7 +254,6 @@ render=()=>{
     :'';
   const grid=main.querySelector('.cases');
   grid.classList.toggle('byproduct',!!family);
-  main.classList.toggle('inset',!family); // 사고 카드의 좌우 여백에 위아래 줄도 맞춘다
   grid.innerHTML=family?rows.map(card).join(''):by(cases).map(incidentCard).join('');
   const key=[family,order].join();
   if(grid.dataset.key!==key){grid.scrollTop=0;grid.dataset.key=key}
@@ -263,7 +261,6 @@ render=()=>{
   if(toggle)toggle.hidden=!family;
   const only=main.querySelector('.solo');
   if(only)only.hidden=!!view.wave;
-  document.body.classList.toggle('daily',!view.wave); // 이 화면은 순수 예상량이 주인공이라 색이 다르다
 };
 showPlot=(target,i)=>{
   const p=scope(i),q=edsYield(i),g=only(i),inFab=i.states.fabin;

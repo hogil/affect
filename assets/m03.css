@@ -1,7 +1,7 @@
-body.light{--stock:#dcdff7;--goal:#7d8798;--bg:#fff;--near:#111;--zone:#f1f2f5;--accent:#111;--fg:#111;--ring:#4b5262;--held:#111;--well:#f1f2f5}
+body.light{--wave0:#f7c21e;--stock:#dbe4f0;--goal:#7d8798;--bg:#fff;--near:#111;--zone:#f1f2f5;--accent:#111;--fg:#111;--ring:#4b5262;--held:#111;--well:#f1f2f5}
 .light dialog{--surface:#f5f6f8}
 .cases{grid-template-rows:none;grid-auto-rows:407px;overflow-y:auto;scroll-snap-type:y proximity;scrollbar-width:thin;scrollbar-gutter:stable;margin-right:-14px}
-.cases.byproduct{grid-template-columns:repeat(auto-fill,minmax(360px,1fr))}
+
 .item{scroll-snap-align:start}
 .cases button.item{padding:16px 18px 12px;gap:0}.cases button.item .interval{font-size:13px}
 .cases button.item .qty{display:grid;gap:3px}.qty>span{display:flex;align-items:baseline;gap:7px}.qty small{font-size:14px;white-space:nowrap}
@@ -93,10 +93,12 @@ section.item .interval{font-size:13px}
 .cases .row .t{font-size:13.5px}.cases .row i{width:8px;height:8px}
 .cases .row .y{font-size:13px;letter-spacing:-.3px}.row .y b.low{color:#d13438}.row .y .drop{background:none;padding:0;font-size:12px}
 .cases .row .w{font-size:13.5px;letter-spacing:-.3px}main .item .row b.dd.dd.dd{font-size:12.5px;padding:0 4px;letter-spacing:-.2px}.row .d{min-width:78px;letter-spacing:-.3px}.row .d small{font-size:12.5px}
-/* 주별 Fab-Out량: 재공 - 사고 연보라, 사고 자주 */
-body.light.daily{--wave0:#c2417f}
+/* 주별 Fab-Out량: 재공 - 사고는 --stock, 사고는 --wave0 */
 .legend i.goal,main .key .legend i.goal{border-radius:0;height:2px;width:23px;background:repeating-linear-gradient(90deg,#111 0 5px,transparent 5px 9px)}
 /* 맨 위 제품군별 요약 */
 .fams{display:flex;gap:10px}.fams>span{display:flex;align-items:baseline;gap:6px;padding:7px 14px;border:1px solid var(--line);border-radius:9px;white-space:nowrap}
 .fams>.on{border-color:#111}.fams strong{font-size:16px;margin-right:4px}.fams small{font-size:13px}.fams b{font-size:18px}.fams b:not(:last-child){margin-right:5px}
-main.inset{padding-inline:calc(12px + var(--side))}
+main{padding-inline:calc(12px + var(--side))}
+/* 제품 카드 목록: 긴 사고명이 잘리지 않게 칸 사이와 숫자 폭을 줄인다 */
+.cases .row{gap:4px}.cases .row .t{font-size:13px;letter-spacing:-.6px}.cases .row .y{font-size:12.5px;letter-spacing:-.5px}.row .y .drop{font-size:11.5px}
+.cases .row .w{min-width:26px;font-size:13px;letter-spacing:-.5px}.row .d{min-width:72px;letter-spacing:-.5px}.row .d small{font-size:12px}main .item .row b.dd.dd.dd{font-size:12px;padding:0 3px}
