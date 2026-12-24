@@ -42,8 +42,8 @@ const binned=(lots,fo,BINS)=>{
   lots.filter(l=>l.prog<fo).forEach(l=>bins[Math.floor(l.prog/fo*BINS)].push(l));
   return bins;
 };
-// 원 면적 = 장수. 모든 카드가 같은 눈금
-const RK=16/Math.sqrt(Math.max(...[...products,...cases].flatMap(p=>binned(p.lots,p.fabOut,10).map(wafers))));
+// 원 크기 = 장수(많을수록 크다). 작은 물량도 보이게 바탕 크기 3.5 를 더한다. 모든 카드가 같은 눈금
+const RK=12.5/Math.sqrt(Math.max(...[...products,...cases].flatMap(p=>binned(p.lots,p.fabOut,10).map(wafers))));
 const TK=24/Math.sqrt(Math.max(...[...products,...cases].flatMap(p=>Object.values(p.states))));
 const leadLine=l=>`선두 lot ${l.lotid} · ${l.stepNo}`;
 const lotLines=lots=>lots.slice().sort((a,b)=>b.prog-a.prog).slice(0,12).map(l=>`${l.lotid} · ${l.wf}장 · ${l.stepNo}${l.stage==='scrap'?' · 폐기':''}`).join('\n')+(lots.length>12?`\n외 ${lots.length-12} lot`:'');
@@ -59,7 +59,7 @@ function lane(groups,fo,x,cy,BINS){
   return (BINS>10?txt(x(0)-5,cy+5,'사고 물량',{a:'end',s:12.5}):txt(x(0)-5,cy+5,'사고',{a:'end',s:11})+txt(x(0)-5,cy+17,'물량',{a:'end',s:11}))+`<path d="M${x(0)} ${cy}H${x(fo)}" stroke="var(--line)"/>`+bins[0].map((_,n)=>{
     const lots=bins.flatMap(b=>b[n]);
     if(!lots.length)return '';
-    const v=wafers(lots),cx=x((n+.5)*fo/BINS),r=Math.max(2.5,Math.min(16,RK*Math.sqrt(v))),scrap=l=>l.stage==='scrap';
+    const v=wafers(lots),cx=x((n+.5)*fo/BINS),r=Math.min(16,3.5+RK*Math.sqrt(v)),scrap=l=>l.stage==='scrap';
     // 원 = 사고별 색 조각 + 폐기 조각
     const parts=[[C.scrap,wafers(lots.filter(scrap))],...groups.map((g,k)=>[g.c,wafers(bins[k][n].filter(l=>!scrap(l)))])].filter(p=>p[1]);
     let a=0;const at=t=>`${cx+r*Math.sin(t)} ${cy-r*Math.cos(t)}`;
