@@ -34,7 +34,7 @@ def load(path=None, today=None):
         days = lambda text: None if text is None else (date.fromisoformat(text) - as_of).days
 
         products = [dict(r) for r in rows(
-            'SELECT product_id AS id, family, generation AS gen, kind, wip, good_yield AS yld, fab_out_pos AS fabOut'
+            'SELECT product_id AS id, family, generation AS gen, kind, line, wip, good_yield AS yld, fab_out_pos AS fabOut'
             ' FROM product ORDER BY sort_no, product_id')]
         wip = {p['id']: [0] * STEP_BINS for p in products}
         for r in rows('SELECT product_id, step_bin, wafers FROM wip_step'):
@@ -54,7 +54,7 @@ def load(path=None, today=None):
             actions.setdefault(r['incident_id'], []).append(r['action'])
         incidents = [{
             'id': r['incident_id'], 'title': r['title'], 'sev': r['severity'] or '', 'cause': r['cause'] or '',
-            'line': r['line'] or '', 'report': r['report'] or '', 'actions': actions.get(r['incident_id'], []),
+            'report': r['report'] or '', 'actions': actions.get(r['incident_id'], []),
             'occurred': days(r['occurred_on']), 'registered': days(r['registered_on']),
         } for r in rows('SELECT * FROM incident ORDER BY incident_id')]
         lots = [{
@@ -90,16 +90,16 @@ def init(path=None, raw=None):
         con.executescript((ROOT / 'server' / 'schema.sql').read_text(encoding='utf-8'))
         with con:
             con.executemany('INSERT INTO setting VALUES (?, ?)', [('as_of', raw['asOf']), ('sample', '1')])
-            con.executemany('INSERT INTO product VALUES (?, ?, ?, ?, ?, ?, ?, ?)', [
-                (p['id'], p['family'], p['gen'], p['kind'], p['wip'], p['yld'], p['fabOut'], n) for n, p in enumerate(raw['products'])])
+            con.executemany('INSERT INTO product VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?)', [
+                (p['id'], p['family'], p['gen'], p['kind'], p['line'], p['wip'], p['yld'], p['fabOut'], n) for n, p in enumerate(raw['products'])])
             con.executemany('INSERT INTO wip_step VALUES (?, ?, ?)', [
                 (k, n, v) for k, a in raw['wip'].items() for n, v in enumerate(a)])
             con.executemany('INSERT INTO fab_out_plan VALUES (?, ?, ?, ?)', [
                 (k, day(d), now, later) for k, a in raw['out'].items() for d, now, later in a])
             con.executemany('INSERT INTO fab_out_goal VALUES (?, ?, ?)', [
                 (k, day(1 + w * 7), v) for k, a in raw['goal'].items() for w, v in enumerate(a)])
-            con.executemany('INSERT INTO incident VALUES (?, ?, ?, ?, ?, ?, ?, ?)', [
-                (i['id'], i['title'], i['sev'], i['cause'], i['line'], i['report'], day(i['occurred']), day(i['registered'])) for i in raw['incidents']])
+            con.executemany('INSERT INTO incident VALUES (?, ?, ?, ?, ?, ?, ?)', [
+                (i['id'], i['title'], i['sev'], i['cause'], i['report'], day(i['occurred']), day(i['registered'])) for i in raw['incidents']])
             con.executemany('INSERT INTO incident_action VALUES (?, ?, ?)', [
                 (i['id'], n, a) for i in raw['incidents'] for n, a in enumerate(i['actions'], 1)])
             con.executemany(

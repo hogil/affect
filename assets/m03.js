@@ -16,9 +16,9 @@ const yAxis=(peak,x0,x1,y,s)=>{
 const KS=n=>n<1e4?K(n):Math.round(n/1000)+'K';
 const front=lots=>lots.reduce((a,b)=>!a||b?.prog>a.prog?b:a,null); // 가장 앞선 lot. FAB 안에 남은 lot 이 없으면 null
 const wafers=lots=>sum(lots,l=>l.wf);
-const products=DATA.products.map(({id,family,fabOut,wip,yld,gen,kind,good,out,goal})=>{
+const products=DATA.products.map(({id,family,fabOut,wip,yld,gen,kind,line,good,out,goal})=>{
   const parts=DATA.parts.filter(i=>i.product===id),lots=parts.flatMap(i=>i.lots),p={
-    id,gen,kind,parts,lots,family,fabOut,wip,yld,good,out,goal,target:sum(parts,i=>i.target),
+    id,gen,kind,line,parts,lots,family,fabOut,wip,yld,good,out,goal,target:sum(parts,i=>i.target),
     states:Object.fromEntries(stages.map(s=>[s.key,sum(parts,i=>i.states[s.key])]))};
   lots.forEach(l=>l.good=yld);
   p.lead=front(fab(p));
@@ -239,10 +239,10 @@ const facts=i=>{const l=loss(i);
     <span class="harm"><span title="사고에 걸린 전체 물량 ${fmt(i.target)}장\nFAB 안 ${fmt(i.states.fabin)}장 + EDS 이후 ${fmt(i.target-i.states.fabin-l.scrap)}장 + Scrap ${fmt(l.scrap)}장">Affect <b>${K(i.target)}</b></span><span title="Loss ${fmt(l.all)}장 (Affect 의 ${pct(l.all,i.target)})\nScrap ${fmt(l.scrap)}장\n저수율 확정 ${fmt(l.dead)}장\n저수율 예상 ${fmt(l.soon)}장">Loss <b class="loss">${K(l.all)}</b></span></span></div></div>`};
 // 카드 맨 위: 사고 번호(없으면 생략) / 제품 / 세대 / 종류. 여러 제품이면 1a+1 처럼 나머지 가짓수를 붙인다. 라인과 원인은 툴팁
 const several=v=>{const u=[...new Set(v.filter(Boolean))];return u.length>1?`${u[0]}+${u.length-1}`:u[0]};
-const tags=(i,product)=>{const ps=(i.parts??[i]).map(productOf);return [i.id,product,several(ps.map(p=>p.gen)),several(ps.map(p=>p.kind))].filter(Boolean)};
+const tags=(i,product)=>{const ps=(i.parts??[i]).map(productOf);return [i.id,product,several(ps.map(p=>p.gen)),several(ps.map(p=>p.kind)),several(ps.map(p=>p.line))].filter(Boolean)};
 const about=(i,many)=>{
   const ps=(i.parts??[i]).map(productOf);
-  return `<span class="identity"><small title="라인 ${i.line} · 원인 ${i.cause}\n${ps.map(p=>`${p.id} / ${p.gen} / ${p.kind}`).join('\n')}">${tags(i,many?'':i.product).map(t=>`<span>${t}</span>`).join('')}</small><strong title="${i.title}">${i.title}</strong></span>`;
+  return `<span class="identity"><small title="원인 ${i.cause}\n${ps.map(p=>[p.id,p.gen,p.kind,p.line].filter(Boolean).join(' / ')).join('\n')}">${tags(i,many?'':i.product).map(t=>`<span>${t}</span>`).join('')}</small><strong title="${i.title}">${i.title}</strong></span>`;
 };
 // 여러 제품에 걸친 사고: 0 = 모두 합친 물량, 1부터 제품 하나씩
 const shownAt={};
@@ -339,7 +339,7 @@ showPlot=(target,i)=>{
     <strong>단계별 현재 위치</strong>${tracker(i,{k:TK,thick:300})}`;
   modal.querySelector('.reading .metrics').outerHTML=metrics([['제품 재공',fmt(p.wip)+'장'],['FAB 내 사고',fmt(inFab)+'장'],['Affect',fmt(i.target)+'장'],['Loss',fmt(loss(i).all)+'장'],['첫 도착',when(arrival(i))],['마지막 도착',when(fab(i).length?lastDay(i):arrival(i))]]);
   modal.querySelector('.share').outerHTML=`<div class="bar"><i style="width:${pct(inFab,p.wip)}"></i></div><small>제품 재공 중 이 사고 ${pct(inFab,p.wip)}</small>${q?`<h3>EDS 수율 <small>median</small></h3>${yields(q)}`:''}`;
-  modal.querySelector('.barhead small').innerHTML=`${tags(i,i.product).join(' / ')}　　${i.line} · ${i.cause} · ${i.sev}　　발생 ${md(i.occurred)} · 등록 ${md(i.registered)}`;
+  modal.querySelector('.barhead small').innerHTML=`${tags(i,i.product).join(' / ')}　　${i.cause} · ${i.sev}　　발생 ${md(i.occurred)} · 등록 ${md(i.registered)}`;
   if(!view.wave)return;
   const slider=target.querySelector('input'),figure=target.querySelector('.visual');
   const select=n=>{slider.value=n;read(target,p,g,Number(n),568)};

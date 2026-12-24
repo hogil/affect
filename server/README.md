@@ -21,13 +21,15 @@ python server/app.py         # http://localhost:8770
 
 | 표 | 내용 |
 |---|---|
-| `product` | 제품, 세대, 종류, 재공 전체, 양호 수율, Fab Out 공정 위치 |
-| `incident`, `incident_action` | 사고 번호, 이름, 원인, 라인, 발생일, 등록일, 조치 |
+| `product` | 제품, 세대, 종류, 라인, 재공 전체, 양호 수율, Fab Out 공정 위치 |
+| `incident`, `incident_action` | 사고 번호, 이름, 원인, 발생일, 등록일, 조치 |
 | `incident_lot` | 사고에 걸린 lot: 장수, 단계, 공정 위치, Fab Out 날짜, 상태, 수율, 저수율 여부 |
 | `wip_step` | 사고가 아닌 재공의 공정 분포(0~160 구간) |
 | `fab_out_plan` | 사고가 아닌 물량의 날짜별 Fab-Out 예정(지금 재공 / 앞으로 투입) |
 | `fab_out_goal` | 주별 Fab-Out 목표 |
 | `setting` | `as_of` 기준일, `sample` 표본 표시 |
+
+같은 제품을 여러 라인에서 만들면 `P1AC`, `P2AC` 처럼 라인별로 `product` 를 따로 넣습니다. 화면에서도 서로 다른 제품이 되어 재공, 수율, 카드가 나뉩니다. 한 사고 번호가 둘 다에 걸리면 사고 카드는 한 장이고 `− +` 로 넘겨 봅니다.
 
 실제 자료를 넣은 뒤 `DELETE FROM setting;` 을 실행하면 기준일이 오늘이 되고 '샘플 데이터' 표시가 사라집니다.
 

@@ -18,9 +18,9 @@ window.buildData=raw=>{
   const parts=[],incidents=[];
   groups.forEach((g,id)=>{
     if(!g.size)return; // lot 이 아직 연결되지 않은 사고는 그릴 것이 없다
-    const list=[...g].map(([pid,lots])=>{const p=product.get(pid);return {...incident.get(id),key:id+'@'+pid,product:pid,family:p.family,fabOut:p.fabOut,goodWafers:0,...measure(lots)}});
+    const list=[...g].map(([pid,lots])=>{const p=product.get(pid);return {...incident.get(id),key:id+'@'+pid,product:pid,line:p.line,family:p.family,fabOut:p.fabOut,goodWafers:0,...measure(lots)}});
     parts.push(...list);
-    incidents.push({...list[0],key:id,product:list.length>1?'제품 '+list.length+'개':list[0].product,parts:list.slice().sort((a,b)=>b.states.fabin-a.states.fabin),...measure(list.flatMap(q=>q.lots))});
+    incidents.push({...list[0],key:id,product:list.length>1?'제품 '+list.length+'개':list[0].product,line:[...new Set(list.map(q=>q.line).filter(Boolean))].join(' · '),parts:list.slice().sort((a,b)=>b.states.fabin-a.states.fabin),...measure(list.flatMap(q=>q.lots))});
   });
   const order=new Map(raw.products.map((p,n)=>[p.id,n]));
   parts.sort((a,b)=>order.get(a.product)-order.get(b.product)||seen.get(a.key)-seen.get(b.key));

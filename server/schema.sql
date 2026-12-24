@@ -7,10 +7,11 @@ CREATE TABLE setting (
 );
 
 CREATE TABLE product (
-  product_id  TEXT PRIMARY KEY,                                   -- AK
+  product_id  TEXT PRIMARY KEY,                                   -- AK. 여러 라인에서 만들면 라인별로 P1AC, P2AC
   family      TEXT NOT NULL CHECK (family IN ('DRAM', 'Flash')),
   generation  TEXT,                                               -- 1a, V8
   kind        TEXT,                                               -- LPDDR5, HBM3E, eSSD
+  line        TEXT,                                               -- 16L, P1L
   wip         INTEGER NOT NULL CHECK (wip >= 0),                  -- 재공 전체(사고 물량 포함)
   good_yield  REAL NOT NULL,                                      -- 양호 수율 %
   fab_out_pos REAL NOT NULL CHECK (fab_out_pos > 0),              -- Fab Out 이 되는 공정 위치. DRAM 40, Flash 80
@@ -47,7 +48,6 @@ CREATE TABLE incident (
   title       TEXT NOT NULL,
   severity    TEXT,
   cause       TEXT,
-  line        TEXT,
   report      TEXT,
   occurred_on   TEXT NOT NULL,
   registered_on TEXT NOT NULL

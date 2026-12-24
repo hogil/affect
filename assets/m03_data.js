@@ -8,6 +8,8 @@
   const day=n=>{const d=new Date(today);d.setDate(d.getDate()+n);return base.fmtDate(d)};
   // FAB 진행 물량 대비 사고 크기: 작은 사고가 많고 큰 사고는 드물다
   const size=p=>{const r=p.big?R()*.8:R();p.big=p.big||r>=.8;return r<.45?between(.004,.02):r<.8?between(.03,.09):between(.12,.3)};
+  // 같은 제품을 여러 라인에서 만들면 라인을 앞에 붙인 4글자 이름의 다른 제품이 된다: AC -> P1AC, P2AC
+  const twin={AC:'P1AC',AD:'P2AC',BE:'P1BE',BF:'P3BE',CH:'P1CH',CJ:'P2CH',VE:'P1VE',VF:'P2VE',WC:'P2WC',WD:'P3WC'},nameOf=id=>id.slice(-2);
   const products=[],parts=[],stages=base.stages.filter(s=>s.key!=='fabout');
   const cut=(wafers,make)=>{const lots=[];for(let left=wafers;left>0;){const wf=Math.min(left,R()<.2?25-Math.floor(R()*12):25);left-=wf;lots.push(make(wf))}return lots};
   function incident(p,t){
@@ -33,13 +35,14 @@
     }));
     states.eds+=states.fabout;delete states.fabout;
     const target=Object.values(states).reduce((a,b)=>a+b),lead=lots.filter(l=>l.stage==='fabin').reduce((a,b)=>b.prog>a.prog?b:a);
-    parts.push({sev:t.sev,title:t.title,cause:t.cause,line:'M'+(14+Math.floor(R()*3)),product:p.id,family:p.family,fabOut:fo,steps:t.steps,
+    parts.push({sev:t.sev,title:t.title,cause:t.cause,line:(R(),p.line),product:p.id,family:p.family,fabOut:fo,steps:t.steps,
       report:t.report.replace('재작업 불가 lot 75 wafer','재작업 불가 lot').replace('처리분 95 wafer를','처리분을'),actions:t.actions.map(a=>a.replace('FAB Out 후 ','')),
       target,states,lots,goodWafers:0,risk:states.fabin+states.eds,lead,leadEta:lead.etaDays});
   }
   [['DRAM','ABC',30,'Q-1203'],['Flash','VW',20,'Q-1209']].forEach(([family,name,count,skip])=>{
     for(let k=1;k<=count;k++){
-      const p={id:name[Math.floor((k-1)/10)]+'ABCDEFGHJK'[(k-1)%10],family,wip:Math.round(between(40,160))*100,yld:+between(88,95).toFixed(1)};
+      const two=name[Math.floor((k-1)/10)]+'ABCDEFGHJK'[(k-1)%10],id=twin[two]??two;
+      const p={id,line:twin[two]?id.slice(0,2)+'L':14+k%3+'L',family,wip:Math.round(between(40,160))*100,yld:+between(88,95).toFixed(1)};
       products.push(p); // big = 큰 사고는 제품당 하나까지
       const pool=base.incidents.filter(t=>t.id!==skip),r=R();
       for(let m=r<.12?1:r<.6?2:r<.88?3:4;m--;)incident(p,pool.splice(Math.floor(R()*pool.length),1)[0]);
@@ -48,13 +51,13 @@
   // 한 사고가 여러 제품에 걸친다: 같은 제품군에서 원인이 같은 물량 일부를 한 사고로 묶는다
   const groups=[];
   parts.forEach(q=>{
-    const g=R()<.6&&groups.find(g=>g.length<g.max&&g[0].title===q.title&&g[0].family===q.family&&!g[0].states.eds===!q.states.eds&&g.every(o=>o.product!==q.product));
+    const g=R()<.6&&groups.find(g=>g.length<g.max&&g[0].title===q.title&&g[0].family===q.family&&!g[0].states.eds===!q.states.eds&&g.every(o=>nameOf(o.product)!==nameOf(q.product)));
     if(g)g.push(q);else{const n=[q];n.max=2+Math.floor(R()*4);groups.push(n)}
   });
   const front=(a,b)=>b.prog>a.prog?b:a;
   const incidents=groups.map((g,n)=>{
     const id='Q-'+(1201+n),add=get=>g.reduce((a,q)=>a+get(q),0),lead=g.map(q=>q.lead).reduce(front);
-    g.forEach(q=>{q.id=id;q.line=g[0].line;q.key=id+'@'+q.product});
+    g.forEach(q=>{q.id=id;q.key=id+'@'+q.product});
     return {...g[0],key:id,product:g.length>1?'제품 '+g.length+'개':g[0].product,parts:g.slice().sort((a,b)=>b.states.fabin-a.states.fabin),
       lots:g.flatMap(q=>q.lots),states:Object.fromEntries(stages.map(({key})=>[key,add(q=>q.states[key])])),
       target:add(q=>q.target),risk:add(q=>q.risk),lead,leadEta:lead.etaDays};
@@ -65,9 +68,9 @@
     const occurred=-(out+1+Math.floor(R()*14)),registered=Math.min(0,occurred+Math.floor(R()*4));
     [i,...groups[n]].forEach(q=>Object.assign(q,{occurred,registered}));
   });
-  // 제품 세대와 종류(표본): 제품명 첫 글자 = 세대, 둘째 글자 = 종류
+  // 제품 세대와 종류(표본): 두 글자 이름의 첫 글자 = 세대, 둘째 글자 = 종류
   const gens={A:'1a',B:'1b',C:'1c',V:'V8',W:'V9'},kinds={DRAM:['DDR5','LPDDR5','HBM3E','GDDR7'],Flash:['eSSD','cSSD','UFS']};
-  products.forEach(p=>{const k=kinds[p.family];Object.assign(p,{gen:gens[p.id[0]],kind:k['ABCDEFGHJK'.indexOf(p.id[1])%k.length]})});
+  products.forEach(p=>{const k=kinds[p.family];Object.assign(p,{gen:gens[nameOf(p.id)[0]],kind:k['ABCDEFGHJK'.indexOf(nameOf(p.id)[1])%k.length]})});
   // 저수율로 죽었거나 죽을 lot(표본, dead). EDS 결과가 있으면 양호보다 5%p 이상 낮은 lot, 없으면 예상. 실제 연동 시 품질 판정으로 교체
   parts.forEach(q=>{
     const good=products.find(p=>p.id===q.product).yld,out=q.lots.filter(l=>l.yld),low=l=>good-l.yld>=5;
@@ -86,7 +89,7 @@
     goal[p.id]=Array.from({length:16},(_,w)=>Math.round(p.wip/8*.9*(1+.06*((w%8+1+k)%3-1)))); // 내일부터 7일씩
   });
   window.RAW={asOf:base.todayFull,sample:true,
-    products:products.map(({id,family,gen,kind,wip,yld})=>({id,family,gen,kind,wip,yld,fabOut:base.fabOut[family]})),wip,out,goal,
-    incidents:incidents.map(i=>({id:i.id,title:i.title,sev:i.sev,cause:i.cause,line:i.line,report:i.report,actions:i.actions,occurred:i.occurred,registered:i.registered})),
+    products:products.map(({id,family,gen,kind,line,wip,yld})=>({id,family,gen,kind,line,wip,yld,fabOut:base.fabOut[family]})),wip,out,goal,
+    incidents:incidents.map(i=>({id:i.id,title:i.title,sev:i.sev,cause:i.cause,report:i.report,actions:i.actions,occurred:i.occurred,registered:i.registered})),
     lots:parts.flatMap(q=>q.lots.map(({lotid,wf,stage,step,prog,stepNo,etaDays,status,prio,yld,dead})=>({incident:q.id,product:q.product,lotid,wf,stage,step,prog,stepNo,etaDays,status,prio,yld,dead})))};
 })();
