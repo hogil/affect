@@ -107,8 +107,15 @@ function weeks(p,groups,W,H){
   const rest=sum(cols,c=>c.rest),goal=sum(cols,c=>c.goal),total=rate(rest,goal);
   // 목표 물결: 각 주 가운데를 부드럽게 잇는다
   const wavy=`M${G+4} ${y(cols[0].goal)}H${x(0)}`+cols.slice(1).map((c,k)=>`C${x(k+.5)} ${y(cols[k].goal)} ${x(k+.5)} ${y(c.goal)} ${x(c.w)} ${y(c.goal)}`).join('')+`H${W-6}`;
+  // 오른쪽 위 범례: 오른쪽 끝부터 왼쪽으로 놓는다. 나눠 볼 때 사고 색은 아래 목록이 알려 준다
+  let end=W-4;
+  const key=[...(solo?[]:[['목표'],['사고 뺀 재공','var(--stock)',58]]),...(groups.length>1?[]:[['사고',groups[0].c]])].map(([name,c,w=22])=>{
+    const at=end-w,mark=c?`<rect x="${at-13}" y="5" width="9" height="9" rx="2" fill="${c}"/>`:`<path d="M${at-21} 10H${at-4}" stroke="#111" stroke-width="2" stroke-dasharray="4.5 2.5"/>`;
+    end=at-(c?22:30);
+    return mark+txt(at,14,name,{a:'start',s:11});
+  }).join('');
   return chart(W,H,'주별 Fab-Out 예정 물량과 목표',`
-    ${solo?'':txt(G,14,`사고 빼면 <tspan font-weight="700" fill="var(--fg)">${K(rest)}</tspan> / 목표 ${K(goal)} <tspan font-weight="700" fill="${tone(total)}">${total}%</tspan>`,{a:'start',s:12.5})}
+    ${solo?'':`<g><title>사고 뺀 재공 ${fmt(rest)}장 / 목표 ${fmt(goal)}장 (${WEEKS}주 합계)</title>${txt(0,14,`목표 대비 <tspan font-weight="700" fill="${tone(total)}">${total}%</tspan>`,{a:'start',s:12})}</g>`}${key}
     <path d="M${G} ${base}H${W-4}" stroke="var(--axis)"/>${yAxis(peak,G,W-4,y,W<460?11:12.5)}
     ${cols.map(c=>{
       const held=wafers(c.lots.filter(l=>l.status==='HOLD')),gap=c.rest-c.goal,span=`${md(c.w*7+1)}~${md(c.w*7+7)}`,r=rate(c.rest,c.goal),line=solo?-99:y(c.goal);
@@ -119,11 +126,11 @@ function weeks(p,groups,W,H){
         return `<rect x="${x(c.w)-bw/2}" y="${a}" width="${bw}" height="${h}" fill="${fill}"/>${ink&&at?txt(x(c.w),at+fs*.36,K(v),{c:ink,s:fs,w:650}):''}`};
       return `<g><title>${span}\n재공 ${fmt(c.all)}장\n사고 ${fmt(c.bad)}장${held?` (HOLD ${held}장)`:''}\n사고 뺀 재공 ${fmt(c.rest)}장\n목표 ${fmt(c.goal)}장 → ${gap<0?'부족':'초과'} ${fmt(Math.abs(gap))}장 (${r}%)${c.lots.length?'\n\n'+lotLines(c.lots):''}</title>
         <rect x="${x(c.w)-cw/2}" y="0" width="${cw}" height="${base}" fill="transparent"/>
-        ${solo?'':bar(c.rest,'var(--stock)','#111')}${c.parts.map(({g,v})=>bar(v,g.c,solo?'':'#111')).join('')}
+        ${solo?'':bar(c.rest,'var(--stock)','#111')}${c.parts.map(({g,v})=>bar(v,g.c,solo?'':split?'#111':'#fff')).join('')}
         ${solo?c.bad?txt(x(c.w),y(c.bad)-5,K(c.bad),{c:'var(--fg)',s:fs,w:650}):'':txt(x(c.w),Math.min(y(c.all),line)-6,r+'%',{c:tone(r),s:fs,w:700})}
         <path d="M${x(c.w)} ${base}v5" stroke="var(--axis)"/>${txt(x(c.w),H-5,span,{s:fs})}</g>`;
     }).join('')}
-    ${solo?'':`<path d="${wavy}" fill="none" stroke="#111" stroke-width="2" stroke-dasharray="6 3.5" pointer-events="none"/>`}`);
+    ${solo?'':`<path d="${wavy}" fill="none" stroke="#fff" stroke-width="2" pointer-events="none"/><path d="${wavy}" fill="none" stroke="#111" stroke-width="2" stroke-dasharray="6 3.5" pointer-events="none"/>`}`);
 }
 // 진행도 10구간 읽기
 function read(target,p,groups,n,W){
@@ -236,7 +243,7 @@ render=()=>{
     ['사고 비중',pct(sum(rows,p=>p.inFab),sum(rows,p=>p.wip))],['HOLD',sum(rows,hold)]]);
   main.querySelector('.explain').innerHTML=view.wave
     ?legend([['재공','var(--wave1)'],...(split?[]:[['사고','var(--wave0)']]),['폐기',C.scrap]])+'<small>단위 웨이퍼 장　세로축 = 원 한 칸 구간의 장수　검은 테두리 = 선두</small>'
-    :legend([...(split?[]:[['사고','var(--wave0)']]),...(solo?[]:[['사고 뺀 재공','var(--stock)']])]).replace(/<\/div>$/,solo?'</div>':'<span><i class="goal"></i>주별 목표</span></div>')+`<small>단위 웨이퍼 장${solo?'':'　막대 전체 = 재공'}</small>`;
+    :`<small>단위 웨이퍼 장${solo?'':'　막대 전체 = 재공'}</small>`;
   const grid=main.querySelector('.cases');
   grid.classList.toggle('byproduct',!!family);
   grid.innerHTML=family?rows.map(card).join(''):by(cases).map(incidentCard).join('');
@@ -267,7 +274,7 @@ showPlot=(target,i)=>{
 ORDERS[0][1]=i=>{const n=arrival(i);return n>0?-n:n-100};
 ORDERS[1][1]=x=>x.inFab??x.states.fabin;
 ORDERS[3]=['번호순',()=>0];
-mount({views:[{label:'공정 분포',wave:true,plot:wave},{label:'주별 Fab-Out량',plot:weeks}],
+mount({views:[{label:'Step별 현황',wave:true,plot:wave},{label:'주별 Fab-Out량',plot:weeks}],
   tip:'표본 데이터입니다.　사고를 선택하면 상세 내역이 열립니다.'});
 main.querySelector('.key').prepend(main.querySelector('.families'));
 main.querySelector('.views').insertAdjacentHTML('afterend','<button type="button" class="toggle" aria-pressed="false" hidden>사고별로 나누기</button><button type="button" class="toggle solo" aria-pressed="false" hidden>사고만 보기</button>');
