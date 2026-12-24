@@ -1,6 +1,7 @@
 // 전체 = 사고별 카드, DRAM/Flash = 제품별 카드.
 // data.js 에는 제품이 3개뿐이고 제품 전체 진행 물량이 없어 표본값을 여기 둔다. 실제 연동 시 교체.
-const INK=['#f0a92e','#3b4252','#a9d13f','#9a6b4b']; // 단계 색(분홍·청록·하늘·초록·보라)과 재공 - 사고의 파랑을 피한다
+// 사고별로 나누기 색. 카드 안에서 물량 1·2·3·4위 순서로 쓴다. 색약에서도 서로, 그리고 재공 - 사고 파랑·Scrap 보라와 구분된다
+const INK=['#fbc031','#d9471b','#129390','#f0a6f0'],INK_TEXT=['#111','#fff','#fff','#111'];
 const STEPS=160,WEEKS=8,DAYS=WEEKS*7;
 const binsFor=W=>W<460?10:16; // 네 자리 장수가 겹치지 않는 칸 수
 const gutter=W=>W<460?31:64; // 왼쪽 세로축 자리. 사고 카드는 폭이 좁아 줄 이름을 뺀다
@@ -45,7 +46,10 @@ const families=['DRAM','Flash'].map(family=>{
     parts:[...is.slice(0,3),{id:`그 외 ${rest.length}건`,title:`그 외 ${rest.length}건`,rest:true,lots:rest.flatMap(i=>i.lots),states:add(rest,i=>i.states),lead:front(rest)}]};
 });
 const scope=i=>pooled.get(i)??productOf(i);
-const ink=i=>INK[(families.find(t=>t.parts.includes(i))??productOf(i)).parts.indexOf(i)%INK.length];
+const ink=i=>{
+  const t=families.find(t=>t.parts.includes(i)),rank=t?t.parts:productOf(i).parts.slice().sort((a,b)=>b.states.fabin-a.states.fabin);
+  return INK[rank.indexOf(i)%INK.length];
+};
 let want=false,split=false; // want = 버튼 상태. 전체에서는 이미 사고별이라 쓰지 않는다
 // 색의 단위: 합쳐 보면 제품 전체 1묶음, 나눠 보면 사고마다 1묶음. 배치는 똑같다
 const groupsOf=p=>split?p.parts.map(i=>({name:i.id,lots:i.lots,lead:i.lead,c:ink(i)})):[{name:'사고',lots:p.lots,lead:p.lead,c:'var(--wave0)'}];
@@ -145,7 +149,7 @@ function weeks(p,groups,W,H){
         return `<rect x="${x(c.w)-bw/2}" y="${a}" width="${bw}" height="${h}" fill="${fill}"/>${ink&&at?txt(x(c.w),at+fs*.36,KS(v),{c:ink,s:fs,w:650}):''}`};
       return `<g><title>${span}\n재공 ${fmt(c.all)}장\n사고 ${fmt(c.bad)}장${held?` (HOLD ${held}장)`:''}\n재공 - 사고 ${fmt(c.rest)}장\n목표 ${fmt(c.goal)}장 → ${gap<0?'부족':'초과'} ${fmt(Math.abs(gap))}장 (${r}%)${c.lots.length?'\n\n'+lotLines(c.lots):''}</title>
         <rect x="${x(c.w)-cw/2}" y="0" width="${cw}" height="${base}" fill="transparent"/>
-        ${solo?'':bar(c.rest,'var(--stock)','#fff')}${c.parts.map(({g,v})=>bar(v,g.c,solo?'':g.c==='#3b4252'?'#fff':split?'#111':'#fff')).join('')}
+        ${solo?'':bar(c.rest,'var(--stock)','#fff')}${c.parts.map(({g,v})=>bar(v,g.c,solo?'':INK_TEXT[INK.indexOf(g.c)]??'#fff')).join('')}
         ${solo?c.bad?txt(x(c.w),y(c.bad)-5,KS(c.bad),{c:'var(--fg)',s:fs,w:650}):'':txt(x(c.w),Math.min(y(c.all),line)-6,r+'%',{c:tone(r),s:fs,w:700})}
         <path d="M${x(c.w)} ${base}v5" stroke="var(--axis)"/>${txt(x(c.w),H-5,cw<75?md(c.w*7+1):span,{s:fs})}</g>`;
     }).join('')}
