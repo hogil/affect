@@ -35,15 +35,17 @@ const pooled=new Map(cases.filter(i=>i.parts.length>1).map(i=>{
   const ps=i.parts.map(productOf);
   return [i,{id:i.product,fabOut:i.fabOut,wip:sum(ps,p=>p.wip),lots:ps.flatMap(p=>p.lots),good:ps[0].good.map((_,n)=>sum(ps,p=>p.good[n])),goal:ps[0].goal.map((_,w)=>sum(ps,p=>p.goal[w]))}];
 }));
-// 제품군 전체를 합친 카드. 사고는 물량이 큰 3건과 나머지 묶음으로 나눈다
-const families=['DRAM','Flash'].map(family=>{
-  const ps=products.filter(p=>p.family===family),is=cases.filter(i=>i.family===family).sort((a,b)=>b.states.fabin-a.states.fabin);
-  const add=(list,get)=>Object.fromEntries(stages.map(({key})=>[key,sum(list,i=>get(i)[key])])),front=list=>list.map(i=>i.lead).reduce((a,b)=>b.prog>a.prog?b:a);
-  const rest=is.slice(3),max=(lots,n)=>Math.max(...binned(lots,ps[0].fabOut,n).map(wafers)),lots=ps.flatMap(p=>p.lots),states=add(ps,p=>p.states);
-  return {id:family+' Total',total:ps.length,family,fabOut:ps[0].fabOut,wip:sum(ps,p=>p.wip),inFab:sum(ps,p=>p.inFab),target:sum(ps,p=>p.target),lots,states,lead:front(ps),
+// 제품군 전체, 그리고 모든 제품('')을 합친 카드. 사고는 물량이 큰 3건과 나머지 묶음으로 나눈다
+// 모든 제품은 Fab Out 위치가 제품군마다 달라(40·80) 가로축을 Fab Out 까지의 진행률(%)로 맞춘다
+const families=['DRAM','Flash',''].map(family=>{
+  const ps=products.filter(p=>!family||p.family===family),is=cases.filter(i=>!family||i.family===family).sort((a,b)=>b.states.fabin-a.states.fabin);
+  const add=(list,get)=>Object.fromEntries(stages.map(({key})=>[key,sum(list,i=>get(i)[key])])),fabOut=family?ps[0].fabOut:100;
+  const scale=x=>family?x.lots:x.lots.map(l=>({...l,prog:l.prog/x.fabOut*100})),front=lots=>lots.filter(l=>l.stage==='fabin').reduce((a,b)=>b.prog>a.prog?b:a);
+  const rest=is.slice(3),restLots=rest.flatMap(scale),lots=ps.flatMap(scale),states=add(ps,p=>p.states);
+  return {id:(family||'사고')+' Total',total:ps.length,family,fabOut,unit:family?'':'%',wip:sum(ps,p=>p.wip),inFab:sum(ps,p=>p.inFab),target:sum(ps,p=>p.target),lots,states,lead:front(lots),
     good:ps[0].good.map((_,n)=>sum(ps,p=>p.good[n])),goal:ps[0].goal.map((_,w)=>sum(ps,p=>p.goal[w])),
-    rk:9/Math.sqrt(max(lots,10)),tk:24/Math.sqrt(Math.max(...Object.values(states))),
-    parts:[...is.slice(0,3),{id:`그 외 ${rest.length}건`,title:`그 외 ${rest.length}건`,rest:true,lots:rest.flatMap(i=>i.lots),states:add(rest,i=>i.states),lead:front(rest)}]};
+    rk:9/Math.sqrt(Math.max(...binned(lots,fabOut,10).map(wafers))),tk:24/Math.sqrt(Math.max(...Object.values(states))),
+    parts:[...is.slice(0,3),{id:`그 외 ${rest.length}건`,title:`그 외 ${rest.length}건`,rest:true,lots:restLots,states:add(rest,i=>i.states),lead:front(restLots)}]};
 });
 const scope=i=>pooled.get(i)??productOf(i);
 const ink=i=>{
@@ -64,13 +66,13 @@ const TK=24/Math.sqrt(Math.max(...[...products,...cases].flatMap(p=>Object.value
 const leadLine=l=>`선두 lot ${l.lotid} · ${l.stepNo}`;
 const lotLines=lots=>lots.slice().sort((a,b)=>b.prog-a.prog).slice(0,12).map(l=>`${l.lotid} · ${l.wf}장 · ${l.stepNo}${l.stage==='scrap'?' · 폐기':''}`).join('\n')+(lots.length>12?`\n외 ${lots.length-12} lot`:'');
 // 선두 표시: 원 둘레의 굵은 테두리, 위로 뻗은 선, 가로축 위치를 적은 검은 이름표
-const flag=(cx,cy,r,lead,min,max)=>{
-  const w=62,left=Math.max(min+2,Math.min(max-w+4,cx-w/2));
+const flag=(cx,cy,r,lead,min,max,unit)=>{
+  const w=unit?74:62,left=Math.max(min+2,Math.min(max-w+4,cx-w/2));
   return `<g pointer-events="none"><path d="M${cx} 18V${cy-r-3}" stroke="#111" stroke-width="1.8"/>
     <circle cx="${cx}" cy="${cy}" r="${r+1.2}" fill="none" stroke="#fff" stroke-width="2.4"/><circle cx="${cx}" cy="${cy}" r="${r+3.2}" fill="none" stroke="#111" stroke-width="2.2"/>
-    <rect x="${left}" y="1" width="${w}" height="18" rx="5" fill="#111"/>${txt(left+w/2,14.2,'선두 '+lead.prog.toFixed(1),{c:'#fff',s:12,w:700})}</g>`;
+    <rect x="${left}" y="1" width="${w}" height="18" rx="5" fill="#111"/>${txt(left+w/2,14.2,'선두 '+lead.prog.toFixed(1)+unit,{c:'#fff',s:12,w:700})}</g>`;
 };
-function lane(groups,fo,x,cy,BINS,rk=RK){
+function lane(groups,fo,x,cy,BINS,rk=RK,unit=''){
   const lead=groups.map(g=>g.lead).reduce((a,b)=>b.prog>a.prog?b:a),bins=groups.map(g=>binned(g.lots,fo,BINS));
   return (BINS>10?txt(x(0)-5,cy+5,'사고 물량',{a:'end',s:12.5}):txt(x(0)-5,cy+5,'사고',{a:'end',s:11})+txt(x(0)-5,cy+17,'물량',{a:'end',s:11}))+`<path d="M${x(0)} ${cy}H${x(fo)}" stroke="var(--line)"/>`+bins[0].map((_,n)=>{
     const lots=bins.flatMap(b=>b[n]);
@@ -87,8 +89,8 @@ function lane(groups,fo,x,cy,BINS,rk=RK){
     return `<g><title>${leadLine(lead)}\n\n이 구간 ${v}장 · ${lots.length} lot\n${each}${lotLines(lots)}</title>
       <rect x="${x(n*fo/BINS)}" y="${cy-14}" width="${x(fo/BINS)-x(0)}" height="42" fill="transparent"/>
       ${pie}
-      ${lots.includes(lead)?flag(cx,cy,r,lead,x(0),x(fo)):''}
-      ${txt(cx,cy+26,K(v),{s:BINS>10?12.5:11.5,w:600,c:'var(--fg)'})}</g>`;
+      ${lots.includes(lead)?flag(cx,cy,r,lead,x(0),x(fo),unit):''}
+      ${txt(cx,cy+26,KS(v),{s:BINS>10?12.5:11.5,w:600,c:'var(--fg)'})}</g>`;
   }).join('');
 }
 // 회색 = 제품 전체 진행 물량, 바닥의 색 띠 = 그중 사고. 세로 눈금이 같아 띠 두께가 곧 비중이다
@@ -107,11 +109,11 @@ function wave(p,groups,W,H){
   return chart(W,H,p.id+' 진행도별 진행 물량과 사고 물량',`
     <path d="M${x(0)} ${base}L${pts(all).join('L')}V${base}Z" fill="var(--wave1)" fill-opacity=".2"/>
     <path d="M${pts(all).join('L')}" fill="none" stroke="var(--wave1)" stroke-width="2"/>
-    ${[0,1,2,3,4].map(n=>{const v=n*fo/4;return `<path d="M${x(v)} 6V${H-22}" stroke="var(--axis)" stroke-opacity="${n===4?1:.45}" stroke-dasharray="${n===4?0:'3 5'}"/>${txt(x(v),H-4,v)}`}).join('')}
+    ${[0,1,2,3,4].map(n=>{const v=n*fo/4;return `<path d="M${x(v)} 6V${H-22}" stroke="var(--axis)" stroke-opacity="${n===4?1:.45}" stroke-dasharray="${n===4?0:'3 5'}"/>${txt(x(v),H-4,v+(p.unit??''))}`}).join('')}
     ${yAxis(peak*per,x(0),x(fo),v=>base-(base-10)*v/per/peak,W<460?11:12.5)}
     ${bands.map(([lo,hi,c])=>`<path d="M${pts(lo).join('L')}L${pts(hi).reverse().join('L')}Z" fill="${c}"/>`).join('')}
     <path d="M${x(0)} ${base}H${x(fo)}" stroke="var(--axis)"/>
-    ${lane(groups,fo,x,base+17,binsFor(W),p.rk)}`);
+    ${lane(groups,fo,x,base+17,binsFor(W),p.rk,p.unit)}`);
 }
 // 주별 Fab-Out 예정 물량(7일씩). 첫 주는 사고 선두 lot 의 도착일(사고물량 기준) 또는 내일(현재 기준)부터. 막대 전체 = 재공, 위 = 사고, 아래 = 사고를 뺀 재공(사고가 다 폐기될 때의 실제 Fab-Out량)
 // 물결 점선 = 주별 목표. solo 면 사고만
@@ -165,7 +167,7 @@ function read(target,p,groups,n,W){
   const bad=groups.map(g=>at(g.lots)),all=Math.round(sum(p.good.slice(n*16,n*16+16),v=>v))+at(p.lots);
   target.style.setProperty('--slice',(G+(W-G-12)*n/10)/W*100+'%');
   target.style.setProperty('--sw',(W-G-12)/10/W*100+'%');
-  target.querySelector('.interval').innerHTML=`<span>진행도 ${n*step}–${(n+1)*step}</span><span>재공 <b style="color:var(--fg)">${fmt(all)}장</b></span>
+  target.querySelector('.interval').innerHTML=`<span>진행도 ${n*step}–${(n+1)*step}${p.unit??''}</span><span>재공 <b style="color:var(--fg)">${fmt(all)}장</b></span>
     <span>${groups.length>1?groups.map((g,k)=>`<b style="color:${g.c}">●</b> ${bad[k]}`).join('　')+'장':`사고 <b style="color:var(--fg)">${bad[0]}장</b> (${pct(bad[0],all)})`}</span>`;
 }
 const slot=(e,el,W)=>{const G=gutter(W),r=el.getBoundingClientRect();return Math.max(0,Math.min(9,Math.floor(((e.clientX-r.left)/r.width*W-G)/(W-G-12)*10)))};
@@ -257,7 +259,7 @@ function card(p){
     <div class="between"><h2${p.total?` title="제품 ${p.total}개 합계"`:''}>${p.id}</h2>${eta(p,next(p))}</div>
     ${stats(p.inFab,p,q)}
     <div class="visual">${view.plot(p,groupsOf(p),W,H-n*25)}</div>
-    ${tracker(p,{w:W,x0:24,gap:(W-98)/3,ns:11.5,h:69,cy:27,k:p.tk??TK,min:p.total?18:14,fs:12,thick:p.total?3000:300,show:K})}
+    ${tracker(p,{w:W,x0:24,gap:(W-98)/3,ns:11.5,h:69,cy:27,k:p.tk??TK,min:p.total?20:14,fs:12,thick:p.total?3000:300,show:K})}
     <div class="foot"><div class="rows">${rows.map(i=>{const y=edsYield(i);return i.rest?`<div class="row"><i style="background:${split?ink(i):'var(--wave0)'}"></i><span class="t">${i.title}</span><span class="w">${K(i.states.fabin)}</span><span class="d"></span></div>`:`<button type="button" class="row" data-id="${i.key}" title="${i.id} ${i.title}${y?`\n수율(median) 양호 ${y.good} → 사고 ${y.y} (${y.gap}%p, ${fmt(y.n)}장)`:''}" aria-label="${i.id} ${i.title} 상세 보기">
       <i style="background:${split?ink(i):'var(--wave0)'}"></i><span class="t">${i.title}</span>${y?`<span class="y"><b class="${y.low?'low':''}">${y.y}</b> ${drop(y)}</span>`:''}<span class="w">${K(i.states.fabin)}</span><span class="d" title="${leadLine(firstLot(i.lots))}"><small>${md(arrival(i))}</small> ${badge(arrival(i))}</span></button>`}).join('')}</div><div class="interval"></div></div>
   </section>`;
@@ -278,7 +280,7 @@ render=()=>{
     :'';
   const grid=main.querySelector('.cases');
   grid.classList.toggle('byproduct',!!family);
-  grid.innerHTML=family?[families.find(t=>t.family===family),...rows].map(card).join(''):by(cases).map(incidentCard).join('');
+  grid.innerHTML=card(families.find(t=>t.family===(family??'')))+(family?rows.map(card):by(cases).map(incidentCard)).join('');
   const key=[family,order].join();
   if(grid.dataset.key!==key){grid.scrollTop=0;grid.dataset.key=key}
   const toggle=main.querySelector('.toggle');

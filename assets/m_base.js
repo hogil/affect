@@ -83,8 +83,9 @@ resize();
 let caseOf=id=>cases.find(c=>c.id===id);
 function details(button,focusStep,bin){
   const i=caseOf(button.dataset.id),many=i.parts?.length>1;
-  const buttons=[...main.querySelectorAll('[data-id]')];
-  const index=buttons.indexOf(button);
+  // 사고 카드 화면에서는 카드만 차례로 넘긴다. Total 카드의 목록에서 열면 그 사고 카드 자리로 센다
+  const slots=main.querySelector('.slot'),buttons=[...main.querySelectorAll(slots?'.slot [data-id]':'[data-id]')];
+  const index=buttons.indexOf(slots&&!button.closest('.slot')?main.querySelector(`.slot[data-event="${i.id}"] [data-id]`):button);
   const data=i.lots.slice().sort((a,b)=>b.prog-a.prog);
   const labels=Object.fromEntries(stages.map(s=>[s.key,s.label]));
   const filters=[['전체',()=>true],['HOLD',l=>l.status==='HOLD'],['P1',l=>l.prio==='P1']];
