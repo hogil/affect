@@ -126,3 +126,6 @@ main .key .views,main .key .basis{margin-left:16px}main .key .views~.toggle:not(
 .slot .identity small{display:flex;white-space:nowrap}.slot .identity small span+span::before{content:'/';margin:0 5px;color:var(--axis)}
 .cases .item .lower{font-size:13px}.dates{display:flex;gap:10px;letter-spacing:-.2px}
 .harm{display:flex;gap:14px;align-items:baseline}.lower .harm b{margin-left:2px;font-size:16px;font-weight:700}.lower .harm b.loss{color:#d13438}
+/* 한 제품에 사고가 5건 이상이면 4건씩 보이고 스크롤 */
+.rows.long{max-height:100px;overflow-y:auto;overscroll-behavior:contain;scrollbar-width:thin}
+.loading{padding:120px 24px;text-align:center;font-size:18px;line-height:1.7;color:var(--muted)}

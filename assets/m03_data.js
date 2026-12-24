@@ -1,4 +1,5 @@
-// M03 전용 표본: data.js 의 사고 10건을 문안 틀로 삼아 DRAM 30 · Flash 20 제품과 크고 작은 사고를 만든다. 실제 연동 시 교체.
+// M03 표본: data.js 의 사고 10건을 문안 틀로 삼아 DRAM 30 · Flash 20 제품과 크고 작은 사고를 만든다.
+// GitHub Pages 화면과 DB 초기 자료(server/db.py init)에만 쓴다. 결과 모양은 서버의 /api/m03 과 같다(server/README.md).
 (function(){
   const base=window.DATA,today=new Date(base.todayFull+'T00:00');
   let seed=20261219;
@@ -73,5 +74,19 @@
     const risk=out.length?out.filter(low).length/out.length*.6:between(0,.4);
     q.lots.forEach(l=>{const r=R();l.dead=l.stage!=='scrap'&&(l.yld?low(l):r<risk)});
   });
-  window.DATA={todayFull:base.todayFull,fabOut:base.fabOut,stages,products,parts,incidents};
+  // 재공 중 사고가 아닌 물량: 공정 진행도 1/160 구간별 장수, 그리고 날짜별 Fab-Out 예정(지금 재공 / 앞으로 투입할 물량)
+  const STEPS=160,DAYS=56,wip={},out={},goal={};
+  products.forEach((p,k)=>{
+    const add=(a,g)=>a.reduce((s,v)=>s+g(v),0),inFab=add(parts.filter(q=>q.product===p.id),q=>add(q.lots.filter(l=>l.stage==='fabin'),l=>l.wf));
+    const w=Array.from({length:STEPS+1},(_,n)=>1+.2*Math.sin(8*n/STEPS+k*2)+.1*Math.sin(19*n/STEPS+k)),all=add(w,v=>v);
+    wip[p.id]=w.map(v=>v*(p.wip-inFab)/all);
+    const again=p.wip/add(wip[p.id],v=>v),days=Array(DAYS+1).fill(0);
+    wip[p.id].forEach((v,n)=>days[Math.max(1,Math.ceil((1-n/STEPS)*DAYS))]+=v);
+    out[p.id]=[...days.map((v,d)=>[d,v,0]),...days.map((v,d)=>[d+DAYS,0,v*again])].filter(r=>r[1]||r[2]);
+    goal[p.id]=Array.from({length:16},(_,w)=>Math.round(p.wip/8*.9*(1+.06*((w%8+1+k)%3-1)))); // 내일부터 7일씩
+  });
+  window.RAW={asOf:base.todayFull,sample:true,
+    products:products.map(({id,family,gen,kind,wip,yld})=>({id,family,gen,kind,wip,yld,fabOut:base.fabOut[family]})),wip,out,goal,
+    incidents:incidents.map(i=>({id:i.id,title:i.title,sev:i.sev,cause:i.cause,line:i.line,report:i.report,actions:i.actions,occurred:i.occurred,registered:i.registered})),
+    lots:parts.flatMap(q=>q.lots.map(({lotid,wf,stage,step,prog,stepNo,etaDays,status,prio,yld,dead})=>({incident:q.id,product:q.product,lotid,wf,stage,step,prog,stepNo,etaDays,status,prio,yld,dead})))};
 })();

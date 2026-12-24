@@ -1,11 +1,11 @@
 // affect1(hogil/affect) assets/dashboard.js 기반. 상태색은 각 시안의 window.COLORS 를 쓴다.
 const main=document.querySelector('main');
 const modal=document.querySelector('dialog');
-const cases=DATA.incidents, totals=DATA.agg, stages=DATA.stages;
+const cases=DATA.incidents, stages=DATA.stages;
 const colors=window.COLORS;
 const date=DATA.todayFull.replaceAll('-','.');
 const fmt=n=>n.toLocaleString('en-US');
-const pct=(a,b)=> (100*a/b).toFixed(1)+'%';
+const pct=(a,b)=> (b?100*a/b:0).toFixed(1)+'%';
 const sum=(items,get)=>items.reduce((a,i)=>a+get(i),0);
 const sorted=get=>cases.slice().sort((a,b)=>get(b)-get(a));
 const fab=i=>i.lots.filter(l=>l.stage==='fabin');
@@ -33,7 +33,7 @@ function overview(title){
       <b>${fmt(sum(group,i=>i.target))}장</b>
       <small>FAB In ${fmt(sum(group,i=>i.states.fabin))}장</small></button>`;
   }).join('');
-  return `<header class="between"><div><h1>${title}</h1><small>${date} 기준　·　샘플 데이터</small></div>
+  return `<header class="between"><div><h1>${title}</h1><small>${date} 기준${DATA.sample?'　·　샘플 데이터':''}</small></div>
     <div class="families" role="group" aria-label="제품군별 사고 물량">${choices}</div>
     <div class="summary" aria-live="polite"></div></header>`;
 }
@@ -115,7 +115,7 @@ function details(button,focusStep,bin){
           return `<button data-filter="${k}" aria-pressed="${k===0}" ${count?'':'disabled'}>${label} ${count}</button>`;
         }).join('')}
       </div></div>
-      <p class="lot-note">선두 ${i.lead.lotid}　·　EDS 도착 기준 ${i.fabOut.toFixed(1)}　·　<span aria-live="polite"></span></p>
+      <p class="lot-note">선두 ${i.lead?.lotid??'없음'}　·　EDS 도착 기준 ${i.fabOut.toFixed(1)}　·　<span aria-live="polite"></span></p>
       <div class="scroll"><table><thead><tr><th>Lot ID</th>${many?'<th>제품</th>':''}<th>웨이퍼</th><th>단계</th><th>공정</th><th>Step</th><th>EDS 도착</th><th>상태</th><th>우선순위</th>${data.some(l=>l.yld)?'<th>EDS 수율</th>':''}</tr></thead>
       <tbody></tbody></table></div>
     </div>`;
