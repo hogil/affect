@@ -87,8 +87,7 @@ function details(button,focusStep,bin){
   const index=buttons.indexOf(button);
   const data=i.lots.slice().sort((a,b)=>b.prog-a.prog);
   const labels=Object.fromEntries(stages.map(s=>[s.key,s.label]));
-  const imminent=l=>l.stage==='fabin'&&l.etaDays<=3;
-  const filters=[['전체',()=>true],['3일 내 도착',imminent],['HOLD',l=>l.status==='HOLD'],['P1',l=>l.prio==='P1']];
+  const filters=[['전체',()=>true],['HOLD',l=>l.status==='HOLD'],['P1',l=>l.prio==='P1']];
   modal.innerHTML=`<div class="barhead between">
     <div><small>${i.id}　${i.line}　${i.product}　${i.sev}</small><h2 id="case-title" aria-live="polite">${i.title}</h2></div>
     <div class="flex"><button data-step="-1" aria-label="이전 사고">←</button><span>${index+1} / ${buttons.length}</span>
@@ -124,7 +123,7 @@ function details(button,focusStep,bin){
     modal.querySelector('.lot-note span').textContent=rows.length+'개 / '+sum(rows,l=>l.wf)+'장';
     modal.querySelector('tbody').innerHTML=rows.map(l=>`<tr>
       <td>${l.lotid}</td>${many?`<td>${i.parts.find(q=>q.lots.includes(l)).product}</td>`:''}<td>${l.wf}</td><td>${labels[l.stage]}</td><td>${l.step??'—'}</td><td>${l.stepNo}</td>
-      <td class="${imminent(l)?'soon':''}">${l.fabOut??'—'}</td>
+      <td>${l.fabOut??'—'}</td>
       <td class="${l.status==='HOLD'?'held':''}">${l.status??'—'}</td><td>${l.prio??'—'}</td>${data.some(l=>l.yld)?`<td>${l.yld?l.yld.toFixed(1)+'%':'—'}</td>`:''}</tr>`).join('');
     modal.querySelectorAll('[data-filter]').forEach((b,n)=>b.setAttribute('aria-pressed',n===k));
     modal.querySelector('.scroll').scrollLeft=0;
