@@ -153,7 +153,7 @@ const slot=(e,el,W)=>{const G=gutter(W),r=el.getBoundingClientRect();return Math
 let W,H,CW,CH;
 function fit(){
   const {clientWidth:w,clientHeight:h}=main.parentNode,zoom=Math.min(h/1080,w/1920),mw=w/zoom,mh=h/zoom,inner=mw-24,row=(mh-170)/2,iw=Math.floor(inner*.18); // iw = 사고 카드 폭. 한 줄 5개, 양옆은 비워 둔다
-  main.style.cssText=`width:${mw}px;height:${mh}px;--zoom:${zoom};--row:${row}px;--iw:${iw}px`;
+  main.style.cssText=`width:${mw}px;height:${mh}px;--zoom:${zoom};--row:${row}px;--iw:${iw}px;--side:${Math.floor((inner-iw*5-56)/2)}px`;
   CW=iw-30;CH=Math.floor(row)-258;
   const wide=Math.floor((inner+14)/374);
   W=Math.floor((inner-14*(wide-1))/wide)-26;H=Math.floor(row)-190;
@@ -255,6 +255,7 @@ render=()=>{
     :'';
   const grid=main.querySelector('.cases');
   grid.classList.toggle('byproduct',!!family);
+  main.classList.toggle('inset',!family); // 사고 카드의 좌우 여백에 위아래 줄도 맞춘다
   grid.innerHTML=family?rows.map(card).join(''):by(cases).map(incidentCard).join('');
   const key=[family,order].join();
   if(grid.dataset.key!==key){grid.scrollTop=0;grid.dataset.key=key}

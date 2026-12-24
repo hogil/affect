@@ -99,3 +99,4 @@ body.light.daily{--wave0:#23395d}
 /* 맨 위 제품군별 요약 */
 .fams{display:flex;gap:10px}.fams>span{display:flex;align-items:baseline;gap:6px;padding:7px 14px;border:1px solid var(--line);border-radius:9px;white-space:nowrap}
 .fams>.on{border-color:#111}.fams strong{font-size:16px;margin-right:4px}.fams small{font-size:13px}.fams b{font-size:18px}.fams b:not(:last-child){margin-right:5px}
+main.inset{padding-inline:calc(12px + var(--side))}
