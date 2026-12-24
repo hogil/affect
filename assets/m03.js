@@ -84,7 +84,7 @@ function days(p,groups,W,H){
     const wide=m=>K(sums[m]).length*(W<460?6.9:7.6);
     if(v&&shown.every(m=>Math.abs(x(m+1)-x(n+1))>(wide(m)+wide(n))/2+1))shown.push(n);
   });
-  return chart(W,H,'FAB Out까지 남은 일수별 도착 물량',`
+  return chart(W,H,'EDS까지 남은 일수별 도착 물량',`
     <rect x="8" y="2" width="${x(3.5)-8}" height="${base-2}" rx="4" fill="var(--zone)"/>${txt(14,16,'3일 내',{a:'start',c:'var(--near)',s:12.5,w:600})}
     <path d="M8 ${base}H${W-4}" stroke="var(--axis)"/>
     ${[0,5,10,15].map(d=>`<path d="M${x(d)} ${base}v5" stroke="var(--axis)"/>${txt(x(d),H-5,d?`${md(d)} D-${d}`:'오늘',{s:W<460?11.5:13})}`).join('')}
@@ -128,12 +128,13 @@ main.addEventListener('pointermove',e=>{
 });
 // 남은 일수 → 날짜
 const md=n=>{const d=new Date(DATA.todayFull+'T00:00');d.setDate(d.getDate()+n);return d.getMonth()+1+'/'+d.getDate()};
-// 첫 도착일. EDS 로 넘어간 lot 이 있으면 이미 FAB Out 에 도착했으므로 음수 = D+
+// 첫 도착일. EDS 로 넘어간 lot 이 있으면 이미 도착했으므로 음수 = D+
 const arrival=i=>Math.min(...i.lots.filter(l=>l.etaDays!==null).map(l=>l.etaDays));
 const dday=n=>n>0?'D-'+n:n?'D+'+-n:'D-day';
 const urgency=n=>n<=0?'past':n<=3?'near':'';
-const eta=(i,above='')=>{const n=arrival(i);return `<span class="eta ${urgency(n)}" title="${n<=0?'FAB Out 도착 완료':'첫 FAB Out 도착 예정'}">${n<=0?above:''}<span>${md(n)} <b>${dday(n)}</b></span></span>`};
-const next=i=>`<span class="next">${arrival(i)<=0?'다음':'도착'} ${md(firstDay(i))} <b class="${urgency(firstDay(i))}">D-${firstDay(i)}</b></span>`;
+const badge=n=>`<b class="dd ${urgency(n)}">${dday(n)}</b>`;
+const eta=(i,above='')=>{const n=arrival(i);return `<span class="eta ${urgency(n)}" title="${n<=0?'EDS 도착 완료':'첫 EDS 도착 예정'}">${n<=0?above:''}<span>${md(n)} ${badge(n)}</span></span>`};
+const next=i=>`<span class="next">${arrival(i)<=0?'다음':'도착'} ${md(firstDay(i))} ${badge(firstDay(i))}</span>`;
 // EDS 결과가 나온 lot 의 장수 가중 평균 수율. 없으면 null
 function edsYield(i){
   const lots=i.lots.filter(l=>l.yld),n=wafers(lots);
@@ -157,7 +158,7 @@ function incidentCard(e){
     <span class="between">${many>1?`<span class="identity"><small>${i.id}　${i.line}</small><strong>${i.title}</strong></span>`:identity(i)}${eta(i)}</span>
     ${stats(v,p,q)}
     <span class="visual">${view.plot(p,only(i),CW,CH)}</span>
-    ${tracker(i,{w:CW,x0:24,gap:(CW-98)/4,ns:11.5,h:69,cy:27,k:TK,min:14,fs:12,thick:300,show:K})}${facts(i)}</button>${many>1?`<div class="step" role="group" aria-label="제품 바꿔 보기" title="휠로도 제품을 바꿀 수 있습니다">
+    ${tracker(i,{w:CW,x0:24,gap:(CW-98)/3,ns:11.5,h:69,cy:27,k:TK,min:14,fs:12,thick:300,show:K})}${facts(i)}</button>${many>1?`<div class="step" role="group" aria-label="제품 바꿔 보기" title="휠로도 제품을 바꿀 수 있습니다">
       <button type="button" data-move="-1" aria-label="이전 제품" ${k?'':'disabled'}>−</button><span aria-live="polite">${k?`${i.product} <small>${k}/${many}</small>`:i.product}</span><button type="button" data-move="1" aria-label="다음 제품" ${k<many?'':'disabled'}>+</button></div>`:''}</div>`;
 }
 function move(slot,by){
@@ -188,9 +189,9 @@ function card(p){
     <div class="between"><h2>${p.id}</h2>
       ${stats(p.inFab,p,q)}${eta(p,next(p))}</div>
     <div class="visual">${view.plot(p,groupsOf(p),W,split?Math.min(370,H+129-n*25):H)}</div>
-    ${split?'':tracker(p,{w:W,h:69,x0:36,gap:(W-78)/5,cy:27,k:TK,min:15,thick:300,show:K})}
+    ${split?'':tracker(p,{w:W,h:69,x0:36,gap:(W-78)/4,cy:27,k:TK,min:15,thick:300,show:K})}
     <div class="foot ${split?'split':''}"><div class="rows">${rows.map(i=>{const y=split&&edsYield(i);return `<button type="button" class="row" data-id="${i.key}" title="${i.id} ${i.title}" aria-label="${i.id} ${i.title} 상세 보기">
-      ${split?`<i style="background:${ink(i)}"></i><small>${i.id}</small>`:''}<span class="t">${i.title}</span>${y?`<span class="yl" title="수율: 양호 → 사고, 차이(%p), 계산에 쓴 장수">${y.good} → <b class="${y.low?'low':''}">${y.y}</b> ${drop(y)} <small>${K(y.n)}</small></span>`:''}<span class="w">${K(i.states.fabin)}</span><span class="d"><small>${md(arrival(i))}</small> ${dday(arrival(i))}</span></button>`}).join('')}</div><div class="interval"></div></div>
+      ${split?`<i style="background:${ink(i)}"></i><small>${i.id}</small>`:''}<span class="t">${i.title}</span>${y?`<span class="yl" title="수율: 양호 → 사고, 차이(%p), 계산에 쓴 장수">${y.good} → <b class="${y.low?'low':''}">${y.y}</b> ${drop(y)} <small>${K(y.n)}</small></span>`:''}<span class="w">${K(i.states.fabin)}</span><span class="d"><small>${md(arrival(i))}</small> ${badge(arrival(i))}</span></button>`}).join('')}</div><div class="interval"></div></div>
   </section>`;
 }
 render=()=>{
@@ -216,10 +217,10 @@ render=()=>{
 showPlot=(target,i)=>{
   const p=scope(i),q=edsYield(i),g=only(i),inFab=i.states.fabin;
   target.hidden=false;
-  target.innerHTML=`<strong>${view.wave?p.id+' 재공 중 이 사고':'FAB Out 카운트다운'}</strong><div class="visual">${view.plot(p,g,568,view.wave?270:220)}</div>
+  target.innerHTML=`<strong>${view.wave?p.id+' 재공 중 이 사고':'EDS 카운트다운'}</strong><div class="visual">${view.plot(p,g,568,view.wave?270:220)}</div>
     ${view.wave?'<div class="interval"></div><input type="range" min="0" max="9" aria-label="공정 진행도 구간">':''}
     <strong>단계별 현재 위치</strong>${tracker(i,{k:TK,thick:300})}`;
-  modal.querySelector('.reading .metrics').outerHTML=metrics([['제품 재공',fmt(p.wip)+'장'],['FAB 내 사고',fmt(inFab)+'장'],['사고 전체',fmt(i.target)+'장'],['잔여 위험',fmt(i.risk)+'장'],['첫 도착',`<small>${md(arrival(i))}</small> ${dday(arrival(i))}`],['마지막 도착',`<small>${md(lastDay(i))}</small> D-${lastDay(i)}`]]);
+  modal.querySelector('.reading .metrics').outerHTML=metrics([['제품 재공',fmt(p.wip)+'장'],['FAB 내 사고',fmt(inFab)+'장'],['사고 전체',fmt(i.target)+'장'],['잔여 위험',fmt(i.risk)+'장'],['첫 도착',`<small>${md(arrival(i))}</small> ${badge(arrival(i))}`],['마지막 도착',`<small>${md(lastDay(i))}</small> ${badge(lastDay(i))}`]]);
   modal.querySelector('.share').outerHTML=`<div class="bar"><i style="width:${pct(inFab,p.wip)}"></i></div><small>제품 재공 중 이 사고 ${pct(inFab,p.wip)}</small>${q?`<h3>EDS 수율</h3>${yields(q)}`:''}`;
   if(!view.wave)return;
   const slider=target.querySelector('input'),figure=target.querySelector('.visual');
@@ -232,7 +233,7 @@ showPlot=(target,i)=>{
 ORDERS[0][1]=i=>{const n=arrival(i);return n>0?-n:n-100};
 ORDERS[1][1]=x=>x.inFab??x.states.fabin;
 ORDERS[3]=['번호순',()=>0];
-mount({views:[{label:'공정 분포',wave:true,plot:wave},{label:'FAB Out 카운트다운',plot:days}],
+mount({views:[{label:'공정 분포',wave:true,plot:wave},{label:'EDS 카운트다운',plot:days}],
   tip:'표본 데이터입니다.　사고를 선택하면 상세 내역이 열립니다.'});
 main.querySelector('.key').prepend(main.querySelector('.families'));
 main.querySelector('.views').insertAdjacentHTML('afterend','<button type="button" class="toggle" aria-pressed="false" hidden>사고별로 나누기</button>');

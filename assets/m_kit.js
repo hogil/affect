@@ -1,6 +1,6 @@
 // m01~m04 공용: affect1 골격 위에 R02(비중 링·lot 카운트다운)와 R06(단계 트래커) 그래픽을 얹는다.
 const C=Object.fromEntries(stages.map(({key},j)=>[key,colors[j]]));
-const FLOW=['fabin','fabout','eds','pkg','ship'];
+const FLOW=['fabin','eds','pkg','ship'];
 const NAME=Object.fromEntries(stages.map(s=>[s.key,s.label]));
 const ORDERS=[['임박순',i=>-firstDay(i)],['사고 물량순',i=>i.target],['HOLD 많은 순',hold],['사고 번호순',()=>0]];
 const near=i=>firstDay(i)<=3;
@@ -38,7 +38,7 @@ function dots(i,{x,base,r,sums=true}){
 }
 function countdown(i,h=134){
   const x=d=>12+d*18.4,base=h-24;
-  return chart(326,h,'FAB Out까지 남은 일수별 lot',`
+  return chart(326,h,'EDS까지 남은 일수별 lot',`
     <rect x="4" y="2" width="${x(3.5)-4}" height="${base-2}" rx="4" fill="var(--zone)"/>
     ${txt(10,16,'3일 내',{a:'start',c:'var(--near)',s:12.5,w:600})}
     <path d="M4 ${base}H322" stroke="var(--axis)"/>
@@ -75,7 +75,7 @@ function density(i,prefix='',h=150){
     <path d="M${x(i.lead.prog)} 8V${base+8}" stroke="var(--fg)" stroke-dasharray="4 3"/>${lotMarks(i,x,base)}`);
 }
 // R06: 단계 트래커. 원 면적 = wafer(전 사고 같은 눈금), 선 위 숫자 = 다음 단계로 넘어간 누적 물량
-function tracker(i,{w=326,h=84,gap=54,x0=28,k=1.3,min=12,cy=30,names=true,flow=false,fs=13,thick=45,ns=12.5,show=v=>v,states=i.states}={}){
+function tracker(i,{w=326,h=84,gap=72,x0=28,k=1.3,min=12,cy=30,names=true,flow=false,fs=13,thick=45,ns=12.5,show=v=>v,states=i.states}={}){
   const x=n=>x0+n*gap,sx=w-24;
   const R=v=>Math.max(min,k*Math.sqrt(v));
   const passed=n=>sum(FLOW.slice(n+1),s=>states[s]);
@@ -88,14 +88,14 @@ function tracker(i,{w=326,h=84,gap=54,x0=28,k=1.3,min=12,cy=30,names=true,flow=f
   const nodes=FLOW.map((s,n)=>{
     const v=states[s];
     return `<g><title>${NAME[s]} ${v}장 (${pct(v,i.target)})</title>${v
-      ?`<circle cx="${x(n)}" cy="${cy}" r="${R(v)}" fill="${C[s]}"/>${txt(x(n),cy+fs*.36,show(v),{c:s==='fabout'?'#1b1400':'#fff',s:fs,w:700})}`
+      ?`<circle cx="${x(n)}" cy="${cy}" r="${R(v)}" fill="${C[s]}"/>${txt(x(n),cy+fs*.36,show(v),{c:'#fff',s:fs,w:700})}`
       :`<circle cx="${x(n)}" cy="${cy}" r="${min*.8}" fill="none" stroke="${passed(n)?C[s]:'var(--axis)'}" stroke-width="1.5" stroke-dasharray="${passed(n)?0:'2 3'}"/>
         ${passed(n)?`<path d="M${x(n)-4} ${cy}l3 3.5l5 -7" fill="none" stroke="${C[s]}" stroke-width="2"/>`:''}`}
       ${names?txt(x(n),h-5,NAME[s],{s:ns}):''}</g>`;
   }).join('');
   const v=states.scrap,q=R(v);
   return chart(w,h,'단계별 현재 위치',`${links}${nodes}
-    <path d="M${(x(4)+sx)/2+1} ${cy-20}V${cy+20}" stroke="var(--axis)" stroke-dasharray="2 4"/>
+    <path d="M${(x(FLOW.length-1)+sx)/2+1} ${cy-20}V${cy+20}" stroke="var(--axis)" stroke-dasharray="2 4"/>
     <g><title>Scrap ${v}장</title>${v?`<rect x="${sx-q}" y="${cy-q}" width="${q*2}" height="${q*2}" rx="4" fill="${C.scrap}"/>`:''}
     ${txt(sx,cy+fs*.36,show(v),{c:v?'#fff':'var(--muted)',s:fs,w:700})}${names?txt(sx,h-5,'Scrap',{s:ns}):''}</g>`);
 }
@@ -118,7 +118,7 @@ main.addEventListener('pointermove',e=>{
 });
 
 const WAVE={label:'공정 분포',wave:true,plot:density,note:'가로축 공정 진행도 · DRAM 0–40 / Flash 0–80'};
-const LOTS={label:'FAB Out 카운트다운',plot:i=>countdown(i),note:'점 1개 = lot, 크기 = 장수, 위 숫자 = 그날 도착 물량'};
+const LOTS={label:'EDS 카운트다운',plot:i=>countdown(i),note:'점 1개 = lot, 크기 = 장수, 위 숫자 = 그날 도착 물량'};
 const lotKey=()=>legend([['lot','var(--lot)'],['3일 내','var(--near)']])+'<span class="holdkey"><i></i>HOLD</span>';
 let lotNote='× 폐기　◎ 선두 lot';
 const waveKey=()=>legend([['FAB 내 사고','var(--wave0)'],['양호','var(--wave1)']])+`<small>${lotNote}</small>`;
@@ -160,7 +160,7 @@ function mount(options){
 function showPlot(target,i,bin){
   target.hidden=false;
   const wave=view?.wave;
-  target.innerHTML=`<strong>${wave?'공정 분포':'FAB Out 카운트다운'}</strong>
+  target.innerHTML=`<strong>${wave?'공정 분포':'EDS 카운트다운'}</strong>
     <div class="visual">${wave?density(i,'detail-',176):countdown(i,150)}</div>
     ${wave?'<div class="interval"></div><input type="range" min="0" max="9" aria-label="공정 진행도 구간">':`<div class="flex">${lotKey()}</div>`}
     <strong>단계별 현재 위치</strong>${tracker(i,{flow:false})}`;
