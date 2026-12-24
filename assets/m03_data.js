@@ -8,7 +8,7 @@
   const day=n=>{const d=new Date(today);d.setDate(d.getDate()+n);return base.fmtDate(d)};
   // FAB 진행 물량 대비 사고 크기: 작은 사고가 많고 큰 사고는 드물다
   const size=p=>{const r=p.big?R()*.8:R();p.big=p.big||r>=.8;return r<.45?between(.004,.02):r<.8?between(.03,.09):between(.12,.3)};
-  // 같은 제품을 여러 라인에서 만들면 라인을 앞에 붙인 4글자 이름의 다른 제품이 된다: AC -> P1AC, P2AC
+  // 제품명은 라인 두 글자 + 제품 두 글자. 같은 AC 도 라인이 다르면 다른 제품이다: P1AC, P2AC. twin = 두 라인에서 만드는 제품
   const twin={AC:'P1AC',AD:'P2AC',BE:'P1BE',BF:'P3BE',CH:'P1CH',CJ:'P2CH',VE:'P1VE',VF:'P2VE',WC:'P2WC',WD:'P3WC'},nameOf=id=>id.slice(-2);
   const products=[],parts=[],stages=base.stages.filter(s=>s.key!=='fabout');
   const cut=(wafers,make)=>{const lots=[];for(let left=wafers;left>0;){const wf=Math.min(left,R()<.2?25-Math.floor(R()*12):25);left-=wf;lots.push(make(wf))}return lots};
@@ -41,8 +41,8 @@
   }
   [['DRAM','ABC',30,'Q-1203'],['Flash','VW',20,'Q-1209']].forEach(([family,name,count,skip])=>{
     for(let k=1;k<=count;k++){
-      const two=name[Math.floor((k-1)/10)]+'ABCDEFGHJK'[(k-1)%10],id=twin[two]??two;
-      const p={id,line:twin[two]?id.slice(0,2)+'L':14+k%3+'L',family,wip:Math.round(between(40,160))*100,yld:+between(88,95).toFixed(1)};
+      const two=name[Math.floor((k-1)/10)]+'ABCDEFGHJK'[(k-1)%10],id=twin[two]??14+k%3+two;
+      const p={id,line:id.slice(0,2)+'L',family,wip:Math.round(between(40,160))*100,yld:+between(88,95).toFixed(1)};
       products.push(p); // big = 큰 사고는 제품당 하나까지
       const pool=base.incidents.filter(t=>t.id!==skip),r=R();
       for(let m=r<.12?1:r<.6?2:r<.88?3:4;m--;)incident(p,pool.splice(Math.floor(R()*pool.length),1)[0]);

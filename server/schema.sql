@@ -7,7 +7,7 @@ CREATE TABLE setting (
 );
 
 CREATE TABLE product (
-  product_id  TEXT PRIMARY KEY,                                   -- AK. 여러 라인에서 만들면 라인별로 P1AC, P2AC
+  product_id  TEXT PRIMARY KEY,                                   -- 라인 두 글자 + 제품 두 글자. 15AK, P1AC, P2AC
   family      TEXT NOT NULL CHECK (family IN ('DRAM', 'Flash')),
   generation  TEXT,                                               -- 1a, V8
   kind        TEXT,                                               -- LPDDR5, HBM3E, eSSD
