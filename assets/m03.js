@@ -270,10 +270,10 @@ main.addEventListener('wheel',e=>{
   turned=e.timeStamp;
   move(step.closest('.slot'),Math.sign(e.deltaY));
 },{passive:false});
-// Total 카드의 사고 목록: 3건씩 보이고 스크롤한다. 줄을 누르면 고르고, 오른쪽 끝 › 는 상세
+// Total 카드의 사고 목록: 4건씩 보이고 스크롤한다. 줄을 누르면 고르고, 오른쪽 끝 › 는 상세
 const totalRows=p=>{
-  const on=shownParts(p),n=p.picked.size;
-  return `<div class="picks"><span>${n?`<b>${n}건</b> 선택`:'사고를 눌러 골라 보기'}</span>${n?'<button type="button" class="clear">전체 해제</button>':''}</div><div class="rows${on.length?' some':''}" tabindex="-1">${p.parts.map(i=>{
+  const on=shownParts(p);
+  return `<div class="rows${on.length?' some':''}" tabindex="-1">${p.parts.map(i=>{
     const y=edsYield(i),sel=on.includes(i);
     return `<div class="row${sel?' on':''}${p.picked.has(i.key)?' sel':''}"><button type="button" class="pick" data-pick="${i.key}" aria-pressed="${p.picked.has(i.key)}" title="${i.id} ${i.title} · ${i.product}\n발생 ${md(i.occurred)} · 등록 ${md(i.registered)}\n누르면 이 사고만 색으로 보입니다. 여러 건을 고를 수 있습니다">
       <i style="background:${rankInk(p,i)}"></i><span class="t">${i.title}</span>${y?`<span class="y"><b class="${y.low?'low':''}">${y.y}</b> ${drop(y)}</span>`:''}<span class="w">${K(i.states.fabin)}</span><span class="d"><small>${md(arrival(i))}</small> ${badge(arrival(i))}</span></button><button type="button" class="more" data-id="${i.key}" aria-label="${i.id} ${i.title} 상세 보기" title="상세 보기">›</button></div>`}).join('')}</div>`;
@@ -291,7 +291,7 @@ main.addEventListener('click',e=>{
 function card(p){
   const rows=p.total?p.parts.slice(0,4):p.parts.slice().sort((a,b)=>b.states.fabin-a.states.fabin),n=rows.length,q=edsYield(p);
   return `<section class="item${p.total?' total':''}" data-product="${p.id}" aria-label="${p.id}">
-    <div class="between"><h2${p.total?` title="제품 ${p.total}개 합계"`:''}>${p.id}${p.total?` <small>- ${p.parts.length}건</small>`:''}</h2>${eta(p)}</div>
+    <div class="between"><div class="name"><h2${p.total?` title="제품 ${p.total}개 합계"`:''}>${p.id}${p.total?` <small>- ${p.parts.length}건</small>`:''}</h2>${p.picked?.size?`<button type="button" class="clear" title="고른 사고 모두 해제">선택 ${p.picked.size} ×</button>`:''}</div>${eta(p)}</div>
     ${stats(p.inFab,p,q)}
     <div class="visual">${view.plot(p,groupsOf(p),W,H-n*25)}</div>
     ${tracker(p,{w:W,x0:24,gap:(W-98)/3,ns:11.5,h:69,cy:27,k:p.tk??TK,min:p.total?20:14,fs:12,thick:p.total?3000:300,show:K})}
