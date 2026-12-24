@@ -23,9 +23,11 @@
     const yieldOf=key=>key==='fabout'?+(p.yld-loss).toFixed(1):key==='pkg'||key==='ship'||key==='eds'&&R()<.6?+Math.max(30,Math.min(99,p.yld-loss+between(-3,3))).toFixed(1):null;
     const lots=base.stages.flatMap(({key})=>cut(states[key],wf=>{
       const wip=key==='fabin',inFab=wip||key==='scrap',prog=+between(...band[key]).toFixed(1),rs=R(),rp=R();
-      const etaDays=wip?Math.max(1,Math.round((fo-prog)/fo*18+1+R()*2)):key==='scrap'?null:-Math.round(between(...past[key]));
+      if(wip)R(); // 표본 숫자가 바뀌지 않게 난수 순서를 지킨다
+      const etaDays=wip?Math.max(1,Math.round((fo-prog)/fo*18+2)) // 앞선 lot 이 항상 먼저 도착한다
+        :key==='scrap'?null:-Math.round(between(...past[key]));
       return {lotid:'ZK'+(10000+n*211+ ++seq)+'.'+(1+Math.floor(R()*3)),wf,stage:key==='fabout'?'eds':key,step:inFab?t.steps[Math.floor(R()*t.steps.length)]:null,prog,
-        stepNo:String(Math.round(prog*10)*1000+(seq*7919+n*3571)%1000).padStart(6,'0'), // 6자리 step. 337929 = 가로축 33.7
+        stepNo:p.id+String(Math.round(prog*10)*1000+(seq*7919+n*3571)%1000).padStart(6,'0'), // 제품명 + 6자리 step. AB337929 = 가로축 33.7
         fabOut:etaDays===null?null:day(etaDays),etaDays,status:wip?(rs<.12?'HOLD':rs<.35?'WAIT':'RUN'):null,prio:wip?(rp<.2?'P1':rp<.6?'P2':'P3'):null,yld:yieldOf(key)};
     }));
     states.eds+=states.fabout;delete states.fabout;
@@ -34,9 +36,9 @@
       report:t.report.replace('재작업 불가 lot 75 wafer','재작업 불가 lot').replace('처리분 95 wafer를','처리분을'),actions:t.actions.map(a=>a.replace('FAB Out 후 ','')),
       target,states,lots,goodWafers:0,risk:states.fabin+states.eds,lead,leadEta:lead.etaDays});
   }
-  [['DRAM','DRAM',30,'Q-1203'],['Flash','NAND',20,'Q-1209']].forEach(([family,name,count,skip])=>{
+  [['DRAM','ABC',30,'Q-1203'],['Flash','VW',20,'Q-1209']].forEach(([family,name,count,skip])=>{
     for(let k=1;k<=count;k++){
-      const p={id:name+'-'+String(k).padStart(2,'0'),family,wip:Math.round(between(40,160))*100,yld:+between(88,95).toFixed(1)};
+      const p={id:name[Math.floor((k-1)/10)]+'ABCDEFGHJK'[(k-1)%10],family,wip:Math.round(between(40,160))*100,yld:+between(88,95).toFixed(1)};
       products.push(p); // big = 큰 사고는 제품당 하나까지
       const pool=base.incidents.filter(t=>t.id!==skip),r=R();
       for(let m=r<.12?1:r<.6?2:r<.88?3:4;m--;)incident(p,pool.splice(Math.floor(R()*pool.length),1)[0]);

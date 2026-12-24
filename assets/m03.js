@@ -43,14 +43,16 @@ const binned=(lots,fo,BINS)=>{
 // 원 면적 = 장수. 모든 카드가 같은 눈금
 const RK=16/Math.sqrt(Math.max(...products.flatMap(p=>binned(p.lots,p.fabOut,16).map(wafers)),...cases.flatMap(i=>binned(i.lots,i.fabOut,10).map(wafers))));
 const TK=24/Math.sqrt(Math.max(...[...products,...cases].flatMap(p=>Object.values(p.states))));
-const lotLines=lots=>lots.slice(0,12).map(l=>`${l.lotid} · ${l.wf}장 · step ${l.stepNo}${l.stage==='scrap'?' · 폐기':''}`).join('\n')+(lots.length>12?`\n외 ${lots.length-12} lot`:'');
+const leadLine=l=>`선두 lot ${l.lotid} · ${l.stepNo}`;
+const lotLines=lots=>lots.slice().sort((a,b)=>b.prog-a.prog).slice(0,12).map(l=>`${l.lotid} · ${l.wf}장 · ${l.stepNo}${l.stage==='scrap'?' · 폐기':''}`).join('\n')+(lots.length>12?`\n외 ${lots.length-12} lot`:'');
 function lane(g,fo,x,cy,f,BINS){
   return (BINS>10?txt(4,cy+5,g.name,{a:'start',s:13,w:600,c:'var(--fg)'}):'')+`<path d="M${x(0)} ${cy}H${x(fo)}" stroke="var(--line)"/>`+binned(g.lots,fo,BINS).map((lots,n)=>{
     if(!lots.length)return '';
     const v=wafers(lots),cx=x((n+.5)*fo/BINS),r=Math.max(2.5,Math.min(16*f,RK*Math.sqrt(v))),bad=wafers(lots.filter(l=>l.stage==='scrap'))/v,a=2*Math.PI*bad;
     const slice=bad===1?`<circle cx="${cx}" cy="${cy}" r="${r}" fill="${C.scrap}"/>`:bad?
       `<path d="M${cx} ${cy}V${cy-r}A${r} ${r} 0 ${bad>.5?1:0} 1 ${cx+r*Math.sin(a)} ${cy-r*Math.cos(a)}Z" fill="${C.scrap}"/>`:'';
-    return `<g><title>${v}장 · ${lots.length} lot\n${lotLines(lots)}</title>
+    return `<g><title>${leadLine(g.lead)}\n\n이 구간 ${v}장 · ${lots.length} lot\n${lotLines(lots)}</title>
+      <rect x="${x(n*fo/BINS)}" y="${cy-14*f}" width="${x(fo/BINS)-x(0)}" height="${42*f}" fill="transparent"/>
       <circle cx="${cx}" cy="${cy}" r="${r}" fill="${g.c}"/>${slice}
       ${lots.includes(g.lead)?`<circle cx="${cx}" cy="${cy}" r="${r+1}" fill="none" stroke="var(--fg)" stroke-width="1.8"/>`:''}
       ${txt(cx,cy+26*f,K(v),{s:BINS>10?12.5:11.5,w:600,c:'var(--fg)'})}</g>`;
@@ -135,12 +137,13 @@ main.addEventListener('pointermove',e=>{
 // 남은 일수 → 날짜
 const md=n=>{const d=new Date(DATA.todayFull+'T00:00');d.setDate(d.getDate()+n);return d.getMonth()+1+'/'+d.getDate()};
 // 첫 도착일. EDS 로 넘어간 lot 이 있으면 이미 도착했으므로 음수 = D+
-const arrival=i=>Math.min(...i.lots.filter(l=>l.etaDays!==null).map(l=>l.etaDays));
+const firstLot=lots=>lots.filter(l=>l.etaDays!==null).reduce((a,b)=>b.etaDays<a.etaDays||b.etaDays===a.etaDays&&b.prog>a.prog?b:a);
+const arrival=i=>firstLot(i.lots).etaDays;
 const dday=n=>n>0?'D-'+n:n?'D+'+-n:'D-day';
 const urgency=n=>n<=0?'past':n<=3?'near':'';
 const badge=n=>`<b class="dd ${urgency(n)}">${dday(n)}</b>`;
-const eta=(i,above='')=>{const n=arrival(i);return `<span class="eta ${urgency(n)}" title="${n<=0?'EDS 도착 완료':'첫 EDS 도착 예정'}">${n<=0?above:''}<span>${md(n)} ${badge(n)}</span></span>`};
-const next=i=>`<span class="next">${arrival(i)<=0?'다음':'도착'} ${md(firstDay(i))} ${badge(firstDay(i))}</span>`;
+const eta=(i,above='')=>{const n=arrival(i);return `<span class="eta ${urgency(n)}" title="${leadLine(firstLot(i.lots))}\n${n<=0?'EDS 도착 완료':'첫 EDS 도착 예정'}">${n<=0?above:''}<span>${md(n)} ${badge(n)}</span></span>`};
+const next=i=>`<span class="next" title="${leadLine(firstLot(fab(i)))}\n${arrival(i)<=0?'다음':'첫'} EDS 도착 예정">${arrival(i)<=0?'다음':'도착'} ${md(firstDay(i))} ${badge(firstDay(i))}</span>`;
 // EDS 결과가 나온 lot 의 장수 가중 평균 수율. 없으면 null
 function edsYield(i){
   const lots=i.lots.filter(l=>l.yld),n=wafers(lots);
@@ -197,7 +200,7 @@ function card(p){
     <div class="visual">${view.plot(p,groupsOf(p),W,split?Math.min(370,H+129-n*25):H)}</div>
     ${split?'':tracker(p,{w:W,h:69,x0:36,gap:(W-78)/4,cy:27,k:TK,min:15,thick:300,show:K})}
     <div class="foot ${split?'split':''}"><div class="rows">${rows.map(i=>{const y=split&&edsYield(i);return `<button type="button" class="row" data-id="${i.key}" title="${i.id} ${i.title}" aria-label="${i.id} ${i.title} 상세 보기">
-      ${split?`<i style="background:${ink(i)}"></i><small>${i.id}</small>`:''}<span class="t">${i.title}</span>${y?`<span class="yl" title="수율: 양호 → 사고, 차이(%p), 계산에 쓴 장수">${y.good} → <b class="${y.low?'low':''}">${y.y}</b> ${drop(y)} <small>${K(y.n)}</small></span>`:''}<span class="w">${K(i.states.fabin)}</span><span class="d"><small>${md(arrival(i))}</small> ${badge(arrival(i))}</span></button>`}).join('')}</div><div class="interval"></div></div>
+      ${split?`<i style="background:${ink(i)}"></i><small>${i.id}</small>`:''}<span class="t">${i.title}</span>${y?`<span class="yl" title="수율: 양호 → 사고, 차이(%p), 계산에 쓴 장수">${y.good} → <b class="${y.low?'low':''}">${y.y}</b> ${drop(y)} <small>${K(y.n)}</small></span>`:''}<span class="w">${K(i.states.fabin)}</span><span class="d" title="${leadLine(firstLot(i.lots))}"><small>${md(arrival(i))}</small> ${badge(arrival(i))}</span></button>`}).join('')}</div><div class="interval"></div></div>
   </section>`;
 }
 render=()=>{

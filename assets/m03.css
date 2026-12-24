@@ -60,7 +60,7 @@ main .key{height:56px;padding:0;gap:10px}main .key .explain{margin:0 auto 0 10px
 .families{gap:3px;padding:4px;background:var(--well);border-radius:9px}
 .families button{display:block;border:0;background:none;padding:8px 13px;border-radius:6px;color:var(--muted)}
 .families button>b,.families button>small{display:none}.families span{font-size:16px;font-weight:600}.families span small{color:inherit}
-.families button[aria-pressed=true]{background:#111;color:#fff;box-shadow:none}
+.families button[aria-pressed=true]{background:#111;color:#fff}
 .cases{height:calc(var(--row)*2 + 14px);grid-auto-rows:var(--row);grid-template-columns:repeat(auto-fill,minmax(298px,1fr));margin-right:-14px}
 .cases .row,.cases .row>span,.cases .row>small{font-size:15px}.cases .row .yl{font-size:14px}
 .row .d{text-align:right}.foot:not(.split) .rows{column-gap:14px}.foot:not(.split) .row{gap:5px;padding:0}.cases .foot:not(.split) .row .w{min-width:0}.cases .foot:not(.split) .row .t{letter-spacing:-.4px}.foot:not(.split) .row .d{min-width:0}
@@ -76,8 +76,8 @@ section.item .nums{margin:0 18px 0 auto}section.item>.between{align-items:flex-s
 .cases .step button:hover:not(:disabled){border-color:#111}.step button:disabled{opacity:.35;cursor:default}
 .step span{min-width:84px;text-align:center;font-weight:600;white-space:nowrap}
 nav>.brand{justify-self:start}nav>.jump{grid-column:3;justify-self:end;padding:0 10px;color:var(--muted)}
-/* D-day 는 어디서나 네모: 3일 내 검정, 도착 완료 초록, 나머지 테두리 */
-main .item b.dd.dd.dd.dd,dialog b.dd{display:inline-block;background:#f1f2f5;color:#111;box-shadow:inset 0 0 0 1.2px #8b93a3;border-radius:5px;padding:1px 6px}
+/* D-day 는 어디서나 네모: 3일 내 검정, 도착 완료 초록, 나머지 회색 */
+main .item b.dd.dd.dd.dd,dialog b.dd{display:inline-block;background:#5b6475;color:#fff;border-radius:5px;padding:1px 6px}
 main .item .next b.dd.dd.dd,main .item .row b.dd.dd.dd{padding:0 5px;border-radius:4px;line-height:1.4}
-main .item b.dd.dd.dd.dd.near,dialog b.dd.near{background:#111;color:#fff;box-shadow:none}
-main .item b.dd.dd.dd.dd.past,dialog b.dd.past{background:#0f766e;color:#fff;box-shadow:none}
+main .item b.dd.dd.dd.dd.near,dialog b.dd.near{background:#111;color:#fff}
+main .item b.dd.dd.dd.dd.past,dialog b.dd.past{background:#0f766e;color:#fff}
