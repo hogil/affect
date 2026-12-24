@@ -81,3 +81,7 @@ main .item b.dd.dd.dd.dd,dialog b.dd{display:inline-block;background:#5b6475;col
 main .item .next b.dd.dd.dd,main .item .row b.dd.dd.dd{padding:0 5px;border-radius:4px;line-height:1.4}
 main .item b.dd.dd.dd.dd.near,dialog b.dd.near{background:#111;color:#fff}
 main .item b.dd.dd.dd.dd.past,dialog b.dd.past{background:#0f766e;color:#fff}
+/* 사고·재공 | 사고 수율·양호 수율: 두 묶음. 칸 폭을 고정해 모든 카드에서 같은 자리에 온다 */
+.item .nums,.cases button.item .nums{display:grid;grid-template-columns:50px 52px 88px 56px;column-gap:7px;justify-content:start}
+.item .nums span{white-space:nowrap}.nums .cut{margin-left:15px;padding-left:14px}
+section.item .eta{min-width:104px}
