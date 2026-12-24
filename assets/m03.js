@@ -3,8 +3,13 @@
 const INK=['#3e63dd','#f5a524','#12a594','#8e4ec6','#d6409f','#46a758'];
 const STEPS=160;
 const binsFor=W=>W<460?10:16; // 네 자리 장수가 겹치지 않는 칸 수
-const gutter=W=>W<460?8:64; // 사고 카드는 폭이 좁아 줄 이름을 뺀다
+const gutter=W=>W<460?31:64; // 왼쪽 세로축 자리. 사고 카드는 폭이 좁아 줄 이름을 뺀다
 const K=n=>n<1000?String(n):(n/1000).toFixed(1).replace('.0','')+'K';
+// 세로 눈금: 1·2·5 단위로 2~4칸
+const yAxis=(peak,x0,x1,y,s)=>{
+  const ten=10**Math.floor(Math.log10(peak)),step=Math.max(1,[.2,.5,1,2,5].map(v=>v*ten).find(v=>peak/v<5));
+  return Array.from({length:Math.floor(peak/step)+1},(_,n)=>n*step).map(v=>`${v?`<path d="M${x0} ${y(v)}H${x1}" stroke="var(--axis)" stroke-opacity=".45" stroke-dasharray="3 5"/>`:''}${txt(x0-5,y(v)+4,K(v),{a:'end',s})}`).join('');
+};
 const wafers=lots=>sum(lots,l=>l.wf);
 const products=DATA.products.map(({id,wip,yld},k)=>{
   const parts=DATA.parts.filter(i=>i.product===id),lots=parts.flatMap(i=>i.lots),p={
@@ -40,7 +45,7 @@ const RK=16/Math.sqrt(Math.max(...products.flatMap(p=>binned(p.lots,p.fabOut,16)
 const TK=24/Math.sqrt(Math.max(...[...products,...cases].flatMap(p=>Object.values(p.states))));
 const lotLines=lots=>lots.slice(0,12).map(l=>`${l.lotid} · ${l.wf}장 · step ${l.stepNo}${l.stage==='scrap'?' · 폐기':''}`).join('\n')+(lots.length>12?`\n외 ${lots.length-12} lot`:'');
 function lane(g,fo,x,cy,f,BINS){
-  return (x(0)>8?txt(4,cy+5,g.name,{a:'start',s:13,w:600,c:'var(--fg)'}):'')+`<path d="M${x(0)} ${cy}H${x(fo)}" stroke="var(--line)"/>`+binned(g.lots,fo,BINS).map((lots,n)=>{
+  return (BINS>10?txt(4,cy+5,g.name,{a:'start',s:13,w:600,c:'var(--fg)'}):'')+`<path d="M${x(0)} ${cy}H${x(fo)}" stroke="var(--line)"/>`+binned(g.lots,fo,BINS).map((lots,n)=>{
     if(!lots.length)return '';
     const v=wafers(lots),cx=x((n+.5)*fo/BINS),r=Math.max(2.5,Math.min(16*f,RK*Math.sqrt(v))),bad=wafers(lots.filter(l=>l.stage==='scrap'))/v,a=2*Math.PI*bad;
     const slice=bad===1?`<circle cx="${cx}" cy="${cy}" r="${r}" fill="${C.scrap}"/>`:bad?
@@ -48,7 +53,7 @@ function lane(g,fo,x,cy,f,BINS){
     return `<g><title>${v}장 · ${lots.length} lot\n${lotLines(lots)}</title>
       <circle cx="${cx}" cy="${cy}" r="${r}" fill="${g.c}"/>${slice}
       ${lots.includes(g.lead)?`<circle cx="${cx}" cy="${cy}" r="${r+1}" fill="none" stroke="var(--fg)" stroke-width="1.8"/>`:''}
-      ${txt(cx,cy+26*f,K(v),{s:x(0)>8?12.5:11.5,w:600,c:'var(--fg)'})}</g>`;
+      ${txt(cx,cy+26*f,K(v),{s:BINS>10?12.5:11.5,w:600,c:'var(--fg)'})}</g>`;
   }).join('');
 }
 // 회색 = 제품 전체 진행 물량, 바닥의 색 띠 = 그중 사고. 세로 눈금이 같아 띠 두께가 곧 비중이다
@@ -62,19 +67,20 @@ function wave(p,groups,W,H){
     floor=low.map((q,n)=>q+add[n]);
     return [low,floor,g.c];
   });
-  const rest=curve(p.lots),all=p.good.map((v,n)=>v+rest[n]),peak=Math.max(...all);
+  const rest=curve(p.lots),all=p.good.map((v,n)=>v+rest[n]),peak=Math.max(...all),per=STEPS/binsFor(W); // 세로 값 = 원 한 칸 구간의 장수
   const pts=v=>v.map((q,n)=>x(n*fo/STEPS).toFixed(1)+' '+(base-(base-10)*q/peak).toFixed(1));
   return chart(W,H,p.id+' 진행도별 진행 물량과 사고 물량',`
     <path d="M${x(0)} ${base}L${pts(all).join('L')}V${base}Z" fill="var(--wave1)" fill-opacity=".2"/>
     <path d="M${pts(all).join('L')}" fill="none" stroke="var(--wave1)" stroke-width="2"/>
     ${[0,1,2,3,4].map(n=>{const v=n*fo/4;return `<path d="M${x(v)} 6V${H-22}" stroke="var(--axis)" stroke-opacity="${n===4?1:.45}" stroke-dasharray="${n===4?0:'3 5'}"/>${txt(x(v),H-4,v)}`}).join('')}
+    ${yAxis(peak*per,x(0),x(fo),v=>base-(base-10)*v/per/peak,W<460?11:12.5)}
     ${bands.map(([lo,hi,c])=>`<path d="M${pts(lo).join('L')}L${pts(hi).reverse().join('L')}Z" fill="${c}"/>`).join('')}
     <path d="M${x(0)} ${base}H${x(fo)}" stroke="var(--axis)"/>
     ${groups.map((g,k)=>lane(g,fo,x,base+gap*k+17*gap/44,gap/44,binsFor(W))).join('')}`);
 }
 // 남은 일수별 도착 물량. 빈 막대 = HOLD
 function days(p,groups,W,H){
-  const x=d=>24+d*(W-40)/MAXDAY,base=H-26,bw=(W-40)/MAXDAY*.62;
+  const G=W<460?31:44,x=d=>G+8+d*(W-G-22)/MAXDAY,base=H-26,bw=(W-G-22)/MAXDAY*.62;
   const byDay=Array.from({length:MAXDAY},(_,n)=>groups.flatMap(g=>[false,true].map(held=>({g,held,
     v:wafers(g.lots.filter(l=>l.stage==='fabin'&&l.etaDays===n+1&&(l.status==='HOLD')===held))}))));
   const sums=byDay.map(d=>sum(d,s=>s.v)),peak=Math.max(...sums);
@@ -85,8 +91,8 @@ function days(p,groups,W,H){
     if(v&&shown.every(m=>Math.abs(x(m+1)-x(n+1))>(wide(m)+wide(n))/2+1))shown.push(n);
   });
   return chart(W,H,'EDS까지 남은 일수별 도착 물량',`
-    <rect x="8" y="2" width="${x(3.5)-8}" height="${base-2}" rx="4" fill="var(--zone)"/>${txt(14,16,'3일 내',{a:'start',c:'var(--near)',s:12.5,w:600})}
-    <path d="M8 ${base}H${W-4}" stroke="var(--axis)"/>
+    <rect x="${G}" y="2" width="${x(3.5)-G}" height="${base-2}" rx="4" fill="var(--zone)"/>${txt(G+4,14,'3일 내',{a:'start',c:'var(--near)',s:12.5,w:600})}
+    <path d="M${G} ${base}H${W-4}" stroke="var(--axis)"/>${yAxis(peak,G,W-4,v=>base-(base-38)*v/peak,W<460?11:12.5)}
     ${[0,5,10,15].map(d=>`<path d="M${x(d)} ${base}v5" stroke="var(--axis)"/>${txt(x(d),H-5,d?`${md(d)} D-${d}`:'오늘',{s:W<460?11.5:13})}`).join('')}
     ${byDay.map((parts,n)=>{
       const total=sum(parts,s=>s.v);let y=base;
@@ -203,7 +209,7 @@ render=()=>{
   main.querySelector('.summary').innerHTML=metrics([['제품',rows.length],['재공',K(sum(rows,p=>p.wip))],['사고',K(sum(rows,p=>p.inFab))],
     ['사고 비중',pct(sum(rows,p=>p.inFab),sum(rows,p=>p.wip))],['HOLD',sum(rows,hold)],['3일 내 도착',cases.filter(i=>(!family||i.family===family)&&firstDay(i)<=3).length]]);
   main.querySelector('.explain').innerHTML=view.wave
-    ?legend([['재공','var(--wave1)'],...(split?[]:[['사고','var(--wave0)']]),['폐기',C.scrap]])+'<small>단위 웨이퍼 장　검은 테두리 = 선두</small>'
+    ?legend([['재공','var(--wave1)'],...(split?[]:[['사고','var(--wave0)']]),['폐기',C.scrap]])+'<small>단위 웨이퍼 장　세로축 = 원 한 칸 구간의 장수　검은 테두리 = 선두</small>'
     :(split?'':legend([['사고','var(--wave0)'],['3일 내','var(--near)']]))+'<small>단위 웨이퍼 장　빈 막대 = HOLD</small>';
   main.querySelector('footer .legend').style.visibility=split?'hidden':'';
   const grid=main.querySelector('.cases');
