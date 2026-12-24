@@ -1,0 +1,240 @@
+// 전체 = 사고별 카드, DRAM/Flash = 제품별 카드.
+// data.js 에는 제품이 3개뿐이고 제품 전체 진행 물량이 없어 표본값을 여기 둔다. 실제 연동 시 교체.
+const INK=['#3e63dd','#f5a524','#12a594','#8e4ec6','#d6409f','#46a758'];
+const STEPS=160;
+const binsFor=W=>W<460?10:16; // 네 자리 장수가 겹치지 않는 칸 수
+const gutter=W=>W<460?8:64; // 사고 카드는 폭이 좁아 줄 이름을 뺀다
+const K=n=>n<1000?String(n):(n/1000).toFixed(1).replace('.0','')+'K';
+const wafers=lots=>sum(lots,l=>l.wf);
+const products=DATA.products.map(({id,wip,yld},k)=>{
+  const parts=DATA.parts.filter(i=>i.product===id),lots=parts.flatMap(i=>i.lots),p={
+    id,parts,lots,family:parts[0].family,fabOut:parts[0].fabOut,wip,yld,target:sum(parts,i=>i.target),
+    states:Object.fromEntries(stages.map(s=>[s.key,sum(parts,i=>i.states[s.key])]))};
+  lots.forEach(l=>l.good=yld);
+  p.lead=fab(p).reduce((a,b)=>b.prog>a.prog?b:a);
+  p.inFab=wafers(fab(p));
+  // 사고 외 진행 물량: 1/160 구간별 장수
+  const w=Array.from({length:STEPS+1},(_,n)=>1+.2*Math.sin(8*n/STEPS+k*2)+.1*Math.sin(19*n/STEPS+k));
+  p.good=w.map(v=>v*(p.wip-p.inFab)/sum(w,v=>v));
+  return p;
+});
+const productOf=i=>products.find(p=>p.id===i.product);
+caseOf=key=>cases.find(i=>i.key===key)??DATA.parts.find(i=>i.key===key);
+// 사고의 비교 대상 재공: 제품 하나면 그 제품, 여러 제품이면 걸린 제품을 모두 더한 것
+const pooled=new Map(cases.filter(i=>i.parts.length>1).map(i=>{
+  const ps=i.parts.map(productOf);
+  return [i,{id:i.product,fabOut:i.fabOut,wip:sum(ps,p=>p.wip),lots:ps.flatMap(p=>p.lots),good:ps[0].good.map((_,n)=>sum(ps,p=>p.good[n]))}];
+}));
+const scope=i=>pooled.get(i)??productOf(i);
+const ink=i=>INK[productOf(i).parts.indexOf(i)%INK.length];
+let want=false,split=false; // want = 버튼 상태. 전체에서는 이미 사고별이라 쓰지 않는다
+// 색과 줄의 단위: 합쳐 보면 제품 전체 1묶음, 나눠 보면 사고마다 1묶음
+const groupsOf=p=>split?p.parts.map(i=>({name:i.id,lots:i.lots,lead:i.lead,c:ink(i)})):[{name:'사고',lots:p.lots,lead:p.lead,c:'var(--wave0)'}];
+const binned=(lots,fo,BINS)=>{
+  const bins=Array.from({length:BINS},()=>[]);
+  lots.filter(l=>l.prog<fo).forEach(l=>bins[Math.floor(l.prog/fo*BINS)].push(l));
+  return bins;
+};
+// 원 면적 = 장수. 모든 카드가 같은 눈금
+const RK=16/Math.sqrt(Math.max(...products.flatMap(p=>binned(p.lots,p.fabOut,16).map(wafers)),...cases.flatMap(i=>binned(i.lots,i.fabOut,10).map(wafers))));
+const TK=24/Math.sqrt(Math.max(...[...products,...cases].flatMap(p=>Object.values(p.states))));
+const lotLines=lots=>lots.slice(0,12).map(l=>`${l.lotid} · ${l.wf}장 · 진행도 ${l.prog}${l.stage==='scrap'?' · 폐기':''}`).join('\n')+(lots.length>12?`\n외 ${lots.length-12} lot`:'');
+function lane(g,fo,x,cy,f,BINS){
+  return (x(0)>8?txt(4,cy+5,g.name,{a:'start',s:13,w:600,c:'var(--fg)'}):'')+`<path d="M${x(0)} ${cy}H${x(fo)}" stroke="var(--line)"/>`+binned(g.lots,fo,BINS).map((lots,n)=>{
+    if(!lots.length)return '';
+    const v=wafers(lots),cx=x((n+.5)*fo/BINS),r=Math.max(2.5,Math.min(16*f,RK*Math.sqrt(v))),bad=wafers(lots.filter(l=>l.stage==='scrap'))/v,a=2*Math.PI*bad;
+    const slice=bad===1?`<circle cx="${cx}" cy="${cy}" r="${r}" fill="${C.scrap}"/>`:bad?
+      `<path d="M${cx} ${cy}V${cy-r}A${r} ${r} 0 ${bad>.5?1:0} 1 ${cx+r*Math.sin(a)} ${cy-r*Math.cos(a)}Z" fill="${C.scrap}"/>`:'';
+    return `<g><title>${v}장 · ${lots.length} lot\n${lotLines(lots)}</title>
+      <circle cx="${cx}" cy="${cy}" r="${r}" fill="${g.c}"/>${slice}
+      ${lots.includes(g.lead)?`<circle cx="${cx}" cy="${cy}" r="${r+1}" fill="none" stroke="var(--fg)" stroke-width="1.8"/>`:''}
+      ${txt(cx,cy+26*f,K(v),{s:12.5,w:600,c:'var(--fg)'})}</g>`;
+  }).join('');
+}
+// 회색 = 제품 전체 진행 물량, 바닥의 색 띠 = 그중 사고. 세로 눈금이 같아 띠 두께가 곧 비중이다
+function wave(p,groups,W,H){
+  const G=gutter(W),fo=p.fabOut,gap=[44,44,34,34][groups.length]??31,base=H-24-gap*groups.length;
+  const x=v=>G+(W-G-12)*v/fo,sg=6,nk=1/(sg*Math.sqrt(2*Math.PI));
+  let floor=Array(STEPS+1).fill(0);
+  const curve=lots=>floor.map((_,n)=>sum(lots,l=>l.stage==='fabin'?l.wf*nk*Math.exp(-.5*((l.prog/fo*STEPS-n)/sg)**2):0));
+  const bands=groups.map(g=>{
+    const low=floor,add=curve(g.lots);
+    floor=low.map((q,n)=>q+add[n]);
+    return [low,floor,g.c];
+  });
+  const rest=curve(p.lots),all=p.good.map((v,n)=>v+rest[n]),peak=Math.max(...all);
+  const pts=v=>v.map((q,n)=>x(n*fo/STEPS).toFixed(1)+' '+(base-(base-10)*q/peak).toFixed(1));
+  return chart(W,H,p.id+' 진행도별 진행 물량과 사고 물량',`
+    <path d="M${x(0)} ${base}L${pts(all).join('L')}V${base}Z" fill="var(--wave1)" fill-opacity=".2"/>
+    <path d="M${pts(all).join('L')}" fill="none" stroke="var(--wave1)" stroke-width="2"/>
+    ${[0,1,2,3,4].map(n=>{const v=n*fo/4;return `<path d="M${x(v)} 6V${H-22}" stroke="var(--axis)" stroke-opacity="${n===4?1:.45}" stroke-dasharray="${n===4?0:'3 5'}"/>${txt(x(v),H-4,v)}`}).join('')}
+    ${bands.map(([lo,hi,c])=>`<path d="M${pts(lo).join('L')}L${pts(hi).reverse().join('L')}Z" fill="${c}"/>`).join('')}
+    <path d="M${x(0)} ${base}H${x(fo)}" stroke="var(--axis)"/>
+    ${groups.map((g,k)=>lane(g,fo,x,base+gap*k+17*gap/44,gap/44,binsFor(W))).join('')}`);
+}
+// 남은 일수별 도착 물량. 빈 막대 = HOLD
+function days(p,groups,W,H){
+  const x=d=>24+d*(W-40)/MAXDAY,base=H-26,bw=(W-40)/MAXDAY*.62;
+  const byDay=Array.from({length:MAXDAY},(_,n)=>groups.flatMap(g=>[false,true].map(held=>({g,held,
+    v:wafers(g.lots.filter(l=>l.stage==='fabin'&&l.etaDays===n+1&&(l.status==='HOLD')===held))}))));
+  const sums=byDay.map(d=>sum(d,s=>s.v)),peak=Math.max(...sums);
+  // 좁은 카드에서 세 자리 숫자가 이웃과 겹치면 큰 쪽만 적는다
+  const shown=[];
+  sums.map((v,n)=>[v,n]).sort((a,b)=>b[0]-a[0]).forEach(([v,n])=>{
+    const wide=m=>K(sums[m]).length*(W<460?6.2:7.6);
+    if(v&&shown.every(m=>Math.abs(x(m+1)-x(n+1))>(wide(m)+wide(n))/2+1))shown.push(n);
+  });
+  return chart(W,H,'FAB Out까지 남은 일수별 도착 물량',`
+    <rect x="8" y="2" width="${x(3.5)-8}" height="${base-2}" rx="4" fill="var(--zone)"/>${txt(14,16,'3일 내',{a:'start',c:'var(--near)',s:12.5,w:600})}
+    <path d="M8 ${base}H${W-4}" stroke="var(--axis)"/>
+    ${[0,5,10,15].map(d=>`<path d="M${x(d)} ${base}v5" stroke="var(--axis)"/>${txt(x(d),H-5,d?`${md(d)} D-${d}`:'오늘')}`).join('')}
+    ${byDay.map((parts,n)=>{
+      const total=sum(parts,s=>s.v);let y=base;
+      if(!total)return '';
+      return parts.filter(s=>s.v).map(({g,held,v})=>{
+        const h=(base-38)*v/peak,c=split||n>2?g.c:'var(--near)';y-=h;
+        return `<rect x="${x(n+1)-bw/2+(held?1:0)}" y="${y+(held?1:0)}" width="${bw-(held?2:0)}" height="${Math.max(1,h-(held?2:.8))}" fill="${held?'var(--panel)':c}" stroke="${c}" stroke-width="${held?1.8:0}"><title>D-${n+1} · ${g.name} ${v}장${held?' · HOLD':''}</title></rect>`;
+      }).join('')+(shown.includes(n)?txt(x(n+1),y-4,K(total),{c:'var(--fg)',s:W<460?10.5:12.5,w:600}):'');
+    }).join('')}`);
+}
+// 진행도 10구간 읽기
+function read(target,p,groups,n,W){
+  const G=gutter(W),step=p.fabOut/10,at=lots=>wafers(lots.filter(l=>l.stage==='fabin'&&l.prog>=n*step&&l.prog<(n+1)*step));
+  const bad=groups.map(g=>at(g.lots)),all=Math.round(sum(p.good.slice(n*16,n*16+16),v=>v))+at(p.lots);
+  target.style.setProperty('--slice',(G+(W-G-12)*n/10)/W*100+'%');
+  target.style.setProperty('--sw',(W-G-12)/10/W*100+'%');
+  target.querySelector('.interval').innerHTML=`<span>진행도 ${n*step}–${(n+1)*step}</span><span>재공 <b style="color:var(--fg)">${fmt(all)}장</b></span>
+    <span>${groups.length>1?groups.map((g,k)=>`<b style="color:${g.c}">●</b> ${bad[k]}`).join('　')+'장':`사고 <b style="color:var(--wave0)">${bad[0]}장</b> (${pct(bad[0],all)})`}</span>`;
+}
+const slot=(e,el,W)=>{const G=gutter(W),r=el.getBoundingClientRect();return Math.max(0,Math.min(9,Math.floor(((e.clientX-r.left)/r.width*W-G)/(W-G-12)*10)))};
+// 창 크기에 맞춰 캔버스 폭을 늘리고, 그래프는 카드 안쪽 폭 그대로 그린다
+let W,H,CW,CH;
+function fit(){
+  const {clientWidth:w,clientHeight:h}=main.parentNode,zoom=Math.min(h/1080,w/1920),mw=w/zoom,mh=h/zoom,inner=mw-36,row=(mh-170)/2;
+  main.style.cssText=`width:${mw}px;height:${mh}px;--zoom:${zoom};--row:${row}px`;
+  const cols=Math.floor((inner+14)/364);
+  CW=Math.floor((inner-14*(cols-1))/cols)-38;CH=Math.floor(row)-258;
+  W=Math.floor((inner-28)/3)-38;H=Math.floor(row)-232;
+}
+fit();
+window.addEventListener('resize',()=>{fit();render()});
+main.addEventListener('pointermove',e=>{
+  const figure=view.wave&&e.target.closest('.visual');
+  if(!figure)return;
+  const card=figure.closest('.item'),i=card.dataset.id&&caseOf(card.dataset.id),p=i?scope(i):products.find(p=>p.id===card.dataset.product);
+  const w=i?CW:W;
+  read(card,p,i?only(i):groupsOf(p),slot(e,figure,w),w);
+  card.dataset.bin=1;
+});
+// 남은 일수 → 날짜
+const md=n=>{const d=new Date(DATA.todayFull+'T00:00');d.setDate(d.getDate()+n);return d.getMonth()+1+'/'+d.getDate()};
+// 첫 도착일. EDS 로 넘어간 lot 이 있으면 이미 FAB Out 에 도착했으므로 음수 = D+
+const arrival=i=>Math.min(...i.lots.filter(l=>l.etaDays!==null).map(l=>l.etaDays));
+const dday=n=>n>0?'D-'+n:n?'D+'+-n:'D-day';
+const urgency=n=>n<=0?'past':n<=3?'near':'';
+const eta=(i,above='')=>{const n=arrival(i);return `<span class="eta ${urgency(n)}" title="${n<=0?'FAB Out 도착 완료':'첫 FAB Out 도착 예정'}">${n<=0?above:''}<span>${md(n)} <b>${dday(n)}</b></span></span>`};
+const next=i=>`<span class="next">${arrival(i)<=0?'다음':'도착'} ${md(firstDay(i))} <b class="${urgency(firstDay(i))}">D-${firstDay(i)}</b></span>`;
+// EDS 결과가 나온 lot 의 장수 가중 평균 수율. 없으면 null
+function edsYield(i){
+  const lots=i.lots.filter(l=>l.yld),n=wafers(lots);
+  if(!n)return null;
+  const y=sum(lots,l=>l.yld*l.wf)/n,good=sum(lots,l=>l.good*l.wf)/n,gap=y-good;
+  return {n,y:y.toFixed(1)+'%',good:good.toFixed(1)+'%',gap:(gap<0?'▼':'▲')+Math.abs(gap).toFixed(1),low:gap<=-5};
+}
+const drop=q=>`<em class="drop ${q.low?'low':''}" title="양호 수율과의 차이(%p)">${q.gap}</em>`;
+// 수율 한 줄: 양호 · 사고 · 차이 · 계산에 쓴 장수
+const yields=q=>q?`<span class="yields"><small>수율</small><span>양호 <b>${q.good}</b></span><span>사고 <b class="${q.low?'low':''}">${q.y}</b></span>${drop(q)}<small class="n" title="EDS 결과가 나온 웨이퍼 수">계산 ${fmt(q.n)}장</small></span>`:'';
+const stats=(bad,p,q)=>`<div class="nums"><span title="재공 중 사고 ${fmt(bad)}장"><small>사고</small><b>${K(bad)}</b><i>${pct(bad,p.wip)}</i></span><span title="재공 ${fmt(p.wip)}장"><small>재공</small><b>${K(p.wip)}</b></span>${q
+  ?`<span class="cut" title="EDS 결과가 나온 ${fmt(q.n)}장 기준, 양호와의 차이 ${q.gap}%p"><small>사고 수율</small><b class="${q.low?'low':''}">${q.y}</b><i><em class="${q.low?'low':''}">${q.gap}</em> · ${K(q.n)}</i></span><span><small>양호 수율</small><b>${q.good}</b></span>`:''}</div>`;
+const only=i=>[{name:'사고',lots:i.lots,lead:i.lead,c:split?ink(i):'var(--wave0)'}];
+const facts=i=>{const soon=within(i,3),h=hold(i);
+  return `<div class="line lower"><div class="interval"></div><div class="between swap">${arrival(i)<=0?next(i):`<span>${soon?`3일 내 <b>${K(soon)}</b>`:''}</span>`}<span>${h?`HOLD <b>${h}</b>`:''}</span></div></div>`};
+// 여러 제품에 걸친 사고: 0 = 모두 합친 물량, 1부터 제품 하나씩
+const shownAt={};
+function incidentCard(e){
+  const many=e.parts.length,k=shownAt[e.id]??0,i=k?e.parts[k-1]:e,p=scope(i),v=i.states.fabin,q=edsYield(i);
+  return `<div class="slot" data-event="${e.id}"><button type="button" class="item" data-id="${i.key}" aria-label="${i.id} ${i.title} ${i.product} 상세 보기">
+    <span class="between">${many>1?`<span class="identity"><small>${i.id}　${i.line}</small><strong>${i.title}</strong></span>`:identity(i)}${eta(i)}</span>
+    ${stats(v,p,q)}
+    <span class="visual">${view.plot(p,only(i),CW,CH)}</span>
+    ${tracker(i,{w:CW,gap:(CW-110)/4,h:69,cy:27,k:TK,min:14,fs:12,thick:300,show:K})}${facts(i)}</button>${many>1?`<div class="step" role="group" aria-label="제품 바꿔 보기" title="휠로도 제품을 바꿀 수 있습니다">
+      <button type="button" data-move="-1" aria-label="이전 제품" ${k?'':'disabled'}>−</button><span aria-live="polite">${k?`${i.product} <small>${k}/${many}</small>`:i.product}</span><button type="button" data-move="1" aria-label="다음 제품" ${k<many?'':'disabled'}>+</button></div>`:''}</div>`;
+}
+function move(slot,by){
+  const e=cases.find(i=>i.id===slot.dataset.event),k=shownAt[e.id]??0,to=Math.max(0,Math.min(e.parts.length,k+by));
+  if(to===k)return;
+  shownAt[e.id]=to;
+  slot.outerHTML=incidentCard(e);
+  return main.querySelector(`[data-event="${e.id}"]`);
+}
+main.addEventListener('click',e=>{
+  const b=e.target.closest('[data-move]');
+  if(!b)return;
+  const slot=move(b.closest('.slot'),Number(b.dataset.move));
+  (slot.querySelector(`[data-move="${b.dataset.move}"]:enabled`)??slot.querySelector('[data-move]:enabled')).focus();
+});
+let turned=0;
+main.addEventListener('wheel',e=>{
+  const step=e.target.closest('.step');
+  if(!step)return;
+  e.preventDefault();
+  if(!e.deltaY||e.timeStamp-turned<120)return; // 터치패드는 한 번에 여러 신호를 보낸다
+  turned=e.timeStamp;
+  move(step.closest('.slot'),Math.sign(e.deltaY));
+},{passive:false});
+function card(p){
+  const rows=p.parts.slice().sort((a,b)=>split?0:b.states.fabin-a.states.fabin),n=rows.length,q=edsYield(p);
+  return `<section class="item" data-product="${p.id}" aria-label="${p.id}">
+    <div class="between"><h2>${p.id}</h2>
+      ${stats(p.inFab,p,q)}${eta(p,next(p))}</div>
+    <div class="visual">${view.plot(p,groupsOf(p),W,split?Math.min(370,H+129-n*25):H)}</div>
+    ${split?'':tracker(p,{w:W,h:69,x0:36,gap:(W-78)/5,cy:27,k:TK,min:15,thick:300,show:K})}
+    <div class="foot ${split?'split':''}"><div class="rows">${rows.map(i=>{const y=split&&edsYield(i);return `<button type="button" class="row" data-id="${i.key}" title="${i.id} ${i.title}" aria-label="${i.id} ${i.title} 상세 보기">
+      ${split?`<i style="background:${ink(i)}"></i><small>${i.id}</small>`:''}<span class="t">${i.title}</span>${y?`<span class="yl" title="수율: 양호 → 사고, 차이(%p), 계산에 쓴 장수">${y.good} → <b class="${y.low?'low':''}">${y.y}</b> ${drop(y)} <small>${K(y.n)}</small></span>`:''}<span class="w">${K(i.states.fabin)}</span><span class="d"><small>${md(arrival(i))}</small> ${dday(arrival(i))}</span></button>`}).join('')}</div><div class="interval"></div></div>
+  </section>`;
+}
+render=()=>{
+  const order=Number(main.querySelector('.orders [aria-pressed=true]').dataset.order),get=ORDERS[order][1],family=main.dataset.family;
+  const by=list=>order===3?list:list.slice().sort((a,b)=>get(b)-get(a)||b.target-a.target);
+  split=want&&!!family;
+  const rows=by(products.filter(p=>!family||p.family===family));
+  main.dataset.mode='plot';
+  main.querySelector('.summary').innerHTML=metrics([['제품',rows.length],['재공',K(sum(rows,p=>p.wip))],['사고',K(sum(rows,p=>p.inFab))],
+    ['사고 비중',pct(sum(rows,p=>p.inFab),sum(rows,p=>p.wip))],['HOLD',sum(rows,hold)],['3일 내 도착',cases.filter(i=>(!family||i.family===family)&&firstDay(i)<=3).length]]);
+  main.querySelector('.explain').innerHTML=view.wave
+    ?legend([['재공','var(--wave1)'],...(split?[]:[['사고','var(--wave0)']]),['폐기',C.scrap]])+'<small>단위 웨이퍼 장　검은 테두리 = 선두</small>'
+    :(split?'':legend([['사고','var(--wave0)'],['3일 내','var(--near)']]))+'<small>단위 웨이퍼 장　빈 막대 = HOLD</small>';
+  main.querySelector('footer .legend').style.visibility=split?'hidden':'';
+  const grid=main.querySelector('.cases');
+  grid.classList.toggle('byproduct',!!family);
+  grid.innerHTML=family?rows.map(card).join(''):by(cases).map(incidentCard).join('');
+  const key=[family,order].join();
+  if(grid.dataset.key!==key){grid.scrollTop=0;grid.dataset.key=key}
+  const toggle=main.querySelector('.toggle');
+  if(toggle)toggle.hidden=!family;
+};
+showPlot=(target,i)=>{
+  const p=scope(i),q=edsYield(i),g=only(i),inFab=i.states.fabin;
+  target.hidden=false;
+  target.innerHTML=`<strong>${view.wave?p.id+' 재공 중 이 사고':'FAB Out 카운트다운'}</strong><div class="visual">${view.plot(p,g,568,view.wave?270:220)}</div>
+    ${view.wave?'<div class="interval"></div><input type="range" min="0" max="9" aria-label="공정 진행도 구간">':''}
+    <strong>단계별 현재 위치</strong>${tracker(i,{k:TK,thick:300})}`;
+  modal.querySelector('.reading .metrics').outerHTML=metrics([['제품 재공',fmt(p.wip)+'장'],['FAB 내 사고',fmt(inFab)+'장'],['사고 전체',fmt(i.target)+'장'],['잔여 위험',fmt(i.risk)+'장'],['첫 도착',`<small>${md(arrival(i))}</small> ${dday(arrival(i))}`],['마지막 도착',`<small>${md(lastDay(i))}</small> D-${lastDay(i)}`]]);
+  modal.querySelector('.share').outerHTML=`<div class="bar"><i style="width:${pct(inFab,p.wip)}"></i></div><small>제품 재공 중 이 사고 ${pct(inFab,p.wip)}</small>${q?`<h3>EDS 수율</h3>${yields(q)}`:''}`;
+  if(!view.wave)return;
+  const slider=target.querySelector('input'),figure=target.querySelector('.visual');
+  const select=n=>{slider.value=n;read(target,p,g,Number(n),568)};
+  select(Math.min(9,Math.floor(i.lead.prog/i.fabOut*10)));
+  figure.onpointermove=e=>select(slot(e,figure,568));
+  slider.oninput=()=>select(slider.value);
+};
+// 임박순: 다가오는 첫 도착이 먼저, 이미 도착한 것은 그 뒤
+ORDERS[0][1]=i=>{const n=arrival(i);return n>0?-n:n-100};
+ORDERS[1][1]=x=>x.inFab??x.states.fabin;
+ORDERS[3]=['번호순',()=>0];
+mount({views:[{label:'공정 분포',wave:true,plot:wave},{label:'FAB Out 카운트다운',plot:days}],
+  tip:'표본 데이터입니다.　사고를 선택하면 상세 내역이 열립니다.'});
+main.querySelector('.key').prepend(main.querySelector('.families'));
+main.querySelector('.views').insertAdjacentHTML('afterend','<button type="button" class="toggle" aria-pressed="false" hidden>사고별로 나누기</button>');
+main.querySelector('.toggle').onclick=e=>{want=!want;e.currentTarget.setAttribute('aria-pressed',want);render()};
+render();

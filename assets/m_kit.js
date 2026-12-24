@@ -75,20 +75,20 @@ function density(i,prefix='',h=150){
     <path d="M${x(i.lead.prog)} 8V${base+8}" stroke="var(--fg)" stroke-dasharray="4 3"/>${lotMarks(i,x,base)}`);
 }
 // R06: 단계 트래커. 원 면적 = wafer(전 사고 같은 눈금), 선 위 숫자 = 다음 단계로 넘어간 누적 물량
-function tracker(i,{w=326,h=84,gap=54,x0=28,k=1.3,min=12,cy=30,names=true,flow=false,fs=13,states=i.states}={}){
+function tracker(i,{w=326,h=84,gap=54,x0=28,k=1.3,min=12,cy=30,names=true,flow=false,fs=13,thick=45,show=v=>v,states=i.states}={}){
   const x=n=>x0+n*gap,sx=w-24;
   const R=v=>Math.max(min,k*Math.sqrt(v));
   const passed=n=>sum(FLOW.slice(n+1),s=>states[s]);
   const links=FLOW.slice(0,-1).map((s,n)=>{
     const v=passed(n);
     const a=x(n)+(states[s]?R(states[s]):min*.8),b=x(n+1)-(states[FLOW[n+1]]?R(states[FLOW[n+1]]):min*.8);
-    return `<path d="M${a} ${cy}H${b}" stroke="${v?'var(--link)':'var(--axis)'}" stroke-width="${v?Math.max(2,v/45):1.4}" stroke-dasharray="${v?0:'2 4'}"/>
+    return `<path d="M${a} ${cy}H${b}" stroke="${v?'var(--link)':'var(--axis)'}" stroke-width="${v?Math.max(2,v/thick):1.4}" stroke-dasharray="${v?0:'2 4'}"/>
       ${flow&&v?txt((a+b)/2,cy-8,v,{s:12.5}):''}`;
   }).join('');
   const nodes=FLOW.map((s,n)=>{
     const v=states[s];
     return `<g><title>${NAME[s]} ${v}장 (${pct(v,i.target)})</title>${v
-      ?`<circle cx="${x(n)}" cy="${cy}" r="${R(v)}" fill="${C[s]}"/>${txt(x(n),cy+fs*.36,v,{c:s==='fabout'?'#1b1400':'#fff',s:fs,w:700})}`
+      ?`<circle cx="${x(n)}" cy="${cy}" r="${R(v)}" fill="${C[s]}"/>${txt(x(n),cy+fs*.36,show(v),{c:s==='fabout'?'#1b1400':'#fff',s:fs,w:700})}`
       :`<circle cx="${x(n)}" cy="${cy}" r="${min*.8}" fill="none" stroke="${passed(n)?C[s]:'var(--axis)'}" stroke-width="1.5" stroke-dasharray="${passed(n)?0:'2 3'}"/>
         ${passed(n)?`<path d="M${x(n)-4} ${cy}l3 3.5l5 -7" fill="none" stroke="${C[s]}" stroke-width="2"/>`:''}`}
       ${names?txt(x(n),h-5,NAME[s],{s:12.5}):''}</g>`;
@@ -97,7 +97,7 @@ function tracker(i,{w=326,h=84,gap=54,x0=28,k=1.3,min=12,cy=30,names=true,flow=f
   return chart(w,h,'단계별 현재 위치',`${links}${nodes}
     <path d="M${(x(4)+sx)/2+1} ${cy-20}V${cy+20}" stroke="var(--axis)" stroke-dasharray="2 4"/>
     <g><title>Scrap ${v}장</title>${v?`<rect x="${sx-q}" y="${cy-q}" width="${q*2}" height="${q*2}" rx="4" fill="${C.scrap}"/>`:''}
-    ${txt(sx,cy+fs*.36,v,{c:v?'#fff':'var(--muted)',s:fs,w:700})}${names?txt(sx,h-5,'Scrap',{s:12.5}):''}</g>`);
+    ${txt(sx,cy+fs*.36,show(v),{c:v?'#fff':'var(--muted)',s:fs,w:700})}${names?txt(sx,h-5,'Scrap',{s:12.5}):''}</g>`);
 }
 // affect1: 파형 위에서 진행도 구간별 물량 읽기
 function readInterval(target,i,n){
