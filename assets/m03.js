@@ -136,7 +136,7 @@ function fit(){
   const cols=Math.floor((inner+14)/312);
   CW=Math.floor((inner-14*(cols-1))/cols)-30;CH=Math.floor(row)-258;
   const wide=Math.floor((inner+14)/374);
-  W=Math.floor((inner-14*(wide-1))/wide)-34;H=Math.floor(row)-190;
+  W=Math.floor((inner-14*(wide-1))/wide)-26;H=Math.floor(row)-190;
 }
 fit();
 window.addEventListener('resize',()=>{fit();render()});
@@ -158,18 +158,20 @@ const urgency=n=>n<=0?'past':n<=3?'near':'';
 const badge=n=>`<b class="dd ${urgency(n)}">${dday(n)}</b>`;
 const eta=(i,above='')=>{const n=arrival(i);return `<span class="eta ${urgency(n)}" title="${leadLine(firstLot(i.lots))}\n${n<=0?'EDS 도착 완료':'첫 EDS 도착 예정'}">${n<=0?above:''}<span>${md(n)} ${badge(n)}</span></span>`};
 const next=i=>`<span class="next" title="${leadLine(firstLot(fab(i)))}\n${arrival(i)<=0?'다음':'첫'} EDS 도착 예정">${arrival(i)<=0?'다음':'도착'} ${md(firstDay(i))} ${badge(firstDay(i))}</span>`;
-// EDS 결과가 나온 lot 의 장수 가중 평균 수율. 없으면 null
+// 웨이퍼 한 장씩 세었을 때의 중앙값. 표본은 lot 단위 수율이라 장수만큼 반복해 센다
+const median=(lots,get)=>{const v=lots.flatMap(l=>Array(l.wf).fill(get(l))).sort((a,b)=>a-b),m=v.length>>1;return v.length%2?v[m]:(v[m-1]+v[m])/2};
+// EDS 결과가 나온 웨이퍼의 median 수율. 없으면 null
 function edsYield(i){
   const lots=i.lots.filter(l=>l.yld),n=wafers(lots);
   if(!n)return null;
-  const y=sum(lots,l=>l.yld*l.wf)/n,good=sum(lots,l=>l.good*l.wf)/n,gap=y-good;
+  const y=median(lots,l=>l.yld),good=median(lots,l=>l.good),gap=y-good;
   return {n,y:y.toFixed(1)+'%',good:good.toFixed(1)+'%',gap:(gap<0?'▼':'▲')+Math.abs(gap).toFixed(1),low:gap<=-5};
 }
 const drop=q=>`<em class="drop ${q.low?'low':''}" title="양호 수율과의 차이(%p)">${q.gap}</em>`;
 // 수율 한 줄: 양호 · 사고 · 차이 · 계산에 쓴 장수
 const yields=q=>q?`<span class="yields"><small>수율</small><span>양호 <b>${q.good}</b></span><span>사고 <b class="${q.low?'low':''}">${q.y}</b></span>${drop(q)}<small class="n" title="EDS 결과가 나온 웨이퍼 수">계산 ${fmt(q.n)}장</small></span>`:'';
 const stats=(bad,p,q)=>`<div class="nums"><span title="재공 중 사고 ${fmt(bad)}장"><small>사고</small><b>${K(bad)}</b><i>${pct(bad,p.wip)}</i></span><span title="재공 ${fmt(p.wip)}장"><small>재공</small><b>${K(p.wip)}</b></span>${q
-  ?`<span class="cut" title="EDS 결과가 나온 ${fmt(q.n)}장 기준, 양호와의 차이 ${q.gap}%p"><small>사고 수율</small><b class="${q.low?'low':''}">${q.y}</b><i><em class="${q.low?'low':''}">${q.gap}</em> · ${K(q.n)}</i></span><span><small>양호 수율</small><b>${q.good}</b></span>`:''}</div>`;
+  ?`<span class="cut" title="EDS 결과가 나온 ${fmt(q.n)}장의 median, 양호와의 차이 ${q.gap}%p"><small>사고 수율</small><b class="${q.low?'low':''}">${q.y}</b><i><em class="${q.low?'low':''}">${q.gap}</em> · ${K(q.n)}</i></span><span><small>양호 수율</small><b>${q.good}</b></span>`:''}</div>`;
 const only=i=>[{name:'사고',lots:i.lots,lead:i.lead,c:split?ink(i):'var(--wave0)'}];
 const facts=i=>{const soon=within(i,3),h=hold(i);
   return `<div class="line lower"><div class="interval"></div><div class="between swap">${arrival(i)<=0?next(i):`<span>${soon?`3일 내 <b>${K(soon)}</b>`:''}</span>`}<span>${h?`HOLD <b>${h}</b>`:''}</span></div></div>`};
@@ -213,8 +215,8 @@ function card(p){
     ${stats(p.inFab,p,q)}
     <div class="visual">${view.plot(p,groupsOf(p),W,H-n*25)}</div>
     ${tracker(p,{w:W,x0:24,gap:(W-98)/3,ns:11.5,h:69,cy:27,k:TK,min:14,fs:12,thick:300,show:K})}
-    <div class="foot"><div class="rows">${rows.map(i=>{const y=edsYield(i);return `<button type="button" class="row" data-id="${i.key}" title="${i.id} ${i.title}${y?`\n수율 양호 ${y.good} → 사고 ${y.y} (${y.gap}%p, ${fmt(y.n)}장)`:''}" aria-label="${i.id} ${i.title} 상세 보기">
-      <i style="background:${split?ink(i):'var(--wave0)'}"></i><span class="t">${i.title}</span>${y?drop(y):''}<span class="w">${K(i.states.fabin)}</span><span class="d" title="${leadLine(firstLot(i.lots))}"><small>${md(arrival(i))}</small> ${badge(arrival(i))}</span></button>`}).join('')}</div><div class="interval"></div></div>
+    <div class="foot"><div class="rows">${rows.map(i=>{const y=edsYield(i);return `<button type="button" class="row" data-id="${i.key}" title="${i.id} ${i.title}${y?`\n수율(median) 양호 ${y.good} → 사고 ${y.y} (${y.gap}%p, ${fmt(y.n)}장)`:''}" aria-label="${i.id} ${i.title} 상세 보기">
+      <i style="background:${split?ink(i):'var(--wave0)'}"></i><span class="t">${i.title}</span>${y?`<span class="y"><b class="${y.low?'low':''}">${y.y}</b> ${drop(y)}</span>`:''}<span class="w">${K(i.states.fabin)}</span><span class="d" title="${leadLine(firstLot(i.lots))}"><small>${md(arrival(i))}</small> ${badge(arrival(i))}</span></button>`}).join('')}</div><div class="interval"></div></div>
   </section>`;
 }
 render=()=>{
@@ -245,7 +247,7 @@ showPlot=(target,i)=>{
     ${view.wave?'<div class="interval"></div><input type="range" min="0" max="9" aria-label="공정 진행도 구간">':''}
     <strong>단계별 현재 위치</strong>${tracker(i,{k:TK,thick:300})}`;
   modal.querySelector('.reading .metrics').outerHTML=metrics([['제품 재공',fmt(p.wip)+'장'],['FAB 내 사고',fmt(inFab)+'장'],['사고 전체',fmt(i.target)+'장'],['잔여 위험',fmt(i.risk)+'장'],['첫 도착',`<small>${md(arrival(i))}</small> ${badge(arrival(i))}`],['마지막 도착',`<small>${md(lastDay(i))}</small> ${badge(lastDay(i))}`]]);
-  modal.querySelector('.share').outerHTML=`<div class="bar"><i style="width:${pct(inFab,p.wip)}"></i></div><small>제품 재공 중 이 사고 ${pct(inFab,p.wip)}</small>${q?`<h3>EDS 수율</h3>${yields(q)}`:''}`;
+  modal.querySelector('.share').outerHTML=`<div class="bar"><i style="width:${pct(inFab,p.wip)}"></i></div><small>제품 재공 중 이 사고 ${pct(inFab,p.wip)}</small>${q?`<h3>EDS 수율 <small>median</small></h3>${yields(q)}`:''}`;
   if(!view.wave)return;
   const slider=target.querySelector('input'),figure=target.querySelector('.visual');
   const select=n=>{slider.value=n;read(target,p,g,Number(n),568)};
