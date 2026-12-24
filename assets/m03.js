@@ -113,17 +113,21 @@ function wave(p,groups,W,H){
     <path d="M${x(0)} ${base}H${x(fo)}" stroke="var(--axis)"/>
     ${lane(groups,fo,x,base+17,binsFor(W),p.rk)}`);
 }
-// 주별 Fab-Out 예정 물량(내일부터 7일씩). 막대 전체 = 재공, 위 = 사고, 아래 = 사고를 뺀 재공(사고가 다 폐기될 때의 실제 Fab-Out량)
+// 주별 Fab-Out 예정 물량(7일씩). 첫 주는 사고 선두 lot 의 도착일(사고물량 기준) 또는 내일(현재 기준)부터. 막대 전체 = 재공, 위 = 사고, 아래 = 사고를 뺀 재공(사고가 다 폐기될 때의 실제 Fab-Out량)
 // 물결 점선 = 주별 목표. solo 면 사고만
 const dayOf=v=>Math.max(1,Math.ceil((1-v)*DAYS)); // 표본 lot 의 도착일 계산과 같은 식(v = EDS 까지의 진행 비율)
-let solo=false;
+let solo=false,fromLead=true;
 function weeks(p,groups,W,H){
-  const G=W<460?31:44,cw=(W-G-6)/WEEKS,x=w=>G+(w+.5)*cw,base=H-26,bw=cw*.78,fs=W<460?11.5:13;
-  const on=(lots,w)=>lots.filter(l=>l.stage==='fabin'&&Math.ceil(l.etaDays/7)===w+1),good=Array(WEEKS).fill(0);
-  p.good.forEach((v,n)=>good[Math.ceil(dayOf(n/STEPS)/7)-1]+=v);
+  const due=groups.flatMap(g=>g.lots).filter(l=>l.stage==='fabin').map(l=>l.etaDays),start=fromLead?Math.min(...due):1;
+  // 재공은 DAYS 일 뒤까지만 있다. 온전한 주만 보이고, 남은 며칠은 사고가 있을 때만 짧은 주로 붙인다
+  const full=Math.floor((DAYS+1-start)/7),N=full+(Math.max(...due)>=start+full*7),first=w=>start+w*7,last=w=>Math.min(DAYS,first(w)+6);
+  const G=W<460?31:44,cw=(W-G-6)/N,x=w=>G+(w+.5)*cw,base=H-26,bw=Math.min(cw*.78,(W-G)*.13),fs=W<460?11.5:13;
+  const on=(lots,w)=>lots.filter(l=>l.stage==='fabin'&&l.etaDays>=first(w)&&l.etaDays<=last(w)),good=Array(N).fill(0);
+  p.good.forEach((v,n)=>{const w=Math.floor((dayOf(n/STEPS)-start)/7);if(w>=0&&w<N)good[w]+=v});
+  const plan=w=>{let v=0;for(let d=first(w);d<=last(w);d++)v+=p.goal[Math.ceil(d/7)-1]/7;return Math.round(v)}; // 목표는 달력 주 단위라 날짜로 나눠 더한다
   const cols=good.map((v,w)=>{
     const lots=groups.flatMap(g=>on(g.lots,w)),bad=wafers(lots),all=Math.round(v)+wafers(on(p.lots,w));
-    return {w,lots,bad,all,rest:all-bad,goal:p.goal[w],parts:groups.map(g=>({g,v:wafers(on(g.lots,w))}))};
+    return {w,lots,bad,all,rest:all-bad,goal:plan(w),parts:groups.map(g=>({g,v:wafers(on(g.lots,w))}))};
   });
   const peak=Math.max(1,...cols.map(c=>solo?c.bad:Math.max(c.all,c.goal))),y=v=>base-(base-(solo?20:40))*v/peak;
   const rate=(a,b)=>Math.round(100*a/b),tone=r=>r<100?'#d13438':'#0f766e';
@@ -138,20 +142,20 @@ function weeks(p,groups,W,H){
     return mark+txt(at,15.5,name,{a:'start',s:13});
   }).join('');
   return chart(W,H,'주별 Fab-Out 예정 물량과 목표',`
-    ${solo?'':`<g><title>재공 - 사고 ${fmt(rest)}장 / 목표 ${fmt(goal)}장 (${WEEKS}주 합계)</title>${txt(0,15.5,`목표 대비 <tspan font-weight="700" fill="${tone(total)}">${total}%</tspan>`,{a:'start',s:14})}</g>`}${key}
+    ${solo?'':`<g><title>재공 - 사고 ${fmt(rest)}장 / 목표 ${fmt(goal)}장 (${md(start)}~${md(last(N-1))} 합계)</title>${txt(0,15.5,`목표 대비 <tspan font-weight="700" fill="${tone(total)}">${total}%</tspan>`,{a:'start',s:14})}</g>`}${key}
     <path d="M${G} ${base}H${W-4}" stroke="var(--axis)"/>${yAxis(peak,G,W-4,y,W<460?11:12.5)}
     ${cols.map(c=>{
-      const held=wafers(c.lots.filter(l=>l.status==='HOLD')),gap=c.rest-c.goal,span=`${md(c.w*7+1)}~${md(c.w*7+7)}`,r=rate(c.rest,c.goal),line=solo?-99:y(c.goal);
+      const held=wafers(c.lots.filter(l=>l.status==='HOLD')),gap=c.rest-c.goal,days=last(c.w)-first(c.w)+1,span=`${md(first(c.w))}~${md(last(c.w))}`,r=rate(c.rest,c.goal),line=solo?-99:y(c.goal);
       let low=0;
       // 칸이 글자보다 높을 때만 장수를 적고, 목표선과 겹치면 위아래로 비킨다
       const bar=(v,fill,ink)=>{if(!v)return '';low+=v;const a=y(low),h=y(low-v)-a,mid=a+h/2;
         const at=[mid,line-10,line+10].find(t=>Math.abs(t-line)>=10&&t>=a+7&&t<=a+h-7);
         return `<rect x="${x(c.w)-bw/2}" y="${a}" width="${bw}" height="${h}" fill="${fill}"/>${ink&&at?txt(x(c.w),at+fs*.36,KS(v),{c:ink,s:fs,w:650}):''}`};
-      return `<g><title>${span}\n재공 ${fmt(c.all)}장\n사고 ${fmt(c.bad)}장${held?` (HOLD ${held}장)`:''}\n재공 - 사고 ${fmt(c.rest)}장\n목표 ${fmt(c.goal)}장 → ${gap<0?'부족':'초과'} ${fmt(Math.abs(gap))}장 (${r}%)${c.lots.length?'\n\n'+lotLines(c.lots):''}</title>
+      return `<g${days<7?' opacity=".55"':''}><title>${span}${days<7?` (${days}일치)`:''}\n재공 ${fmt(c.all)}장\n사고 ${fmt(c.bad)}장${held?` (HOLD ${held}장)`:''}\n재공 - 사고 ${fmt(c.rest)}장\n목표 ${fmt(c.goal)}장 → ${gap<0?'부족':'초과'} ${fmt(Math.abs(gap))}장 (${r}%)${c.lots.length?'\n\n'+lotLines(c.lots):''}</title>
         <rect x="${x(c.w)-cw/2}" y="0" width="${cw}" height="${base}" fill="transparent"/>
         ${solo?'':bar(c.rest,'var(--stock)','#fff')}${c.parts.map(({g,v})=>bar(v,g.c,solo?'':INK_TEXT[INK.indexOf(g.c)]??'#fff')).join('')}
         ${solo?c.bad?txt(x(c.w),y(c.bad)-5,KS(c.bad),{c:'var(--fg)',s:fs,w:650}):'':txt(x(c.w),Math.min(y(c.all),line)-6,r+'%',{c:tone(r),s:fs,w:700})}
-        <path d="M${x(c.w)} ${base}v5" stroke="var(--axis)"/>${txt(x(c.w),H-5,cw<75?md(c.w*7+1):span,{s:fs})}</g>`;
+        <path d="M${x(c.w)} ${base}v5" stroke="var(--axis)"/>${txt(x(c.w),H-5,cw<75?md(first(c.w)):span,{s:fs,...(fromLead&&!c.w?{w:700,c:'var(--fg)'}:{})})}</g>`;
     }).join('')}
     ${solo?'':`<path d="${wavy}" fill="none" stroke="#fff" stroke-width="2" pointer-events="none"/><path d="${wavy}" fill="none" stroke="var(--goal)" stroke-width="2" stroke-dasharray="6 3.5" pointer-events="none"/>`}`);
 }
@@ -279,8 +283,7 @@ render=()=>{
   if(grid.dataset.key!==key){grid.scrollTop=0;grid.dataset.key=key}
   const toggle=main.querySelector('.toggle');
   if(toggle)toggle.hidden=!family;
-  const only=main.querySelector('.solo');
-  if(only)only.hidden=!!view.wave;
+  main.querySelectorAll('.solo,.basis').forEach(b=>b.hidden=!!view.wave);
 };
 showPlot=(target,i)=>{
   const p=scope(i),q=edsYield(i),g=only(i),inFab=i.states.fabin;
@@ -304,7 +307,8 @@ ORDERS[3]=['번호순',()=>0];
 mount({views:[{label:'Step별 현황',wave:true,plot:wave},{label:'주별 Fab-Out량',plot:weeks}],
   tip:'표본 데이터입니다.　사고를 선택하면 상세 내역이 열립니다.'});
 main.querySelector('.key').prepend(main.querySelector('.families'));
-main.querySelector('.views').insertAdjacentHTML('afterend','<button type="button" class="toggle" aria-pressed="false" hidden>사고별로 나누기</button><button type="button" class="toggle solo" aria-pressed="false" hidden>사고만 보기</button>');
+main.querySelector('.views').insertAdjacentHTML('afterend','<div class="switch basis" role="group" aria-label="첫 주 기준" hidden><button type="button" data-from="lead" aria-pressed="true" title="사고 선두 lot 의 도착일부터 7일씩">사고물량 기준</button><button type="button" data-from="now" aria-pressed="false" title="내일부터 7일씩">현재 기준</button></div><button type="button" class="toggle" aria-pressed="false" hidden>사고별로 나누기</button><button type="button" class="toggle solo" aria-pressed="false" hidden>사고만 보기</button>');
+main.querySelector('.basis').onclick=e=>{const b=e.target.closest('button');if(!b)return;press(e.currentTarget,b);fromLead=b.dataset.from==='lead';render()};
 main.querySelector('.solo').onclick=e=>{solo=!solo;e.currentTarget.setAttribute('aria-pressed',solo);render()};
 main.querySelector('.toggle').onclick=e=>{want=!want;e.currentTarget.setAttribute('aria-pressed',want);render()};
 render();

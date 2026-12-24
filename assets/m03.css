@@ -56,7 +56,7 @@ main{padding:8px 12px}
 main header{height:54px;padding:0 6px}main header>div:first-child{display:flex;align-items:baseline;gap:14px}
 main h1{font-size:25px;margin:0;letter-spacing:-.8px}
 main .summary .metrics{gap:30px}main .summary .metrics span{flex-direction:row;align-items:baseline;gap:7px}main .summary .metrics b{font-size:21px}
-main .key{height:56px;padding:0;gap:10px}main .key .explain{margin:0 auto 0 10px}main .key .views{margin:0}
+main .key{height:56px;padding:0;gap:10px}main .key .explain{margin:0 auto 0 10px}main .key .views{margin:0}.basis[hidden]{display:none}
 .families{gap:3px;padding:4px;background:var(--well);border-radius:9px}
 .families button{display:block;border:0;background:none;padding:8px 13px;border-radius:6px;color:var(--muted)}
 .families button>b,.families button>small{display:none}.families span{font-size:16px;font-weight:600}.families span small{color:inherit}
