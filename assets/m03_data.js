@@ -25,6 +25,7 @@
       const wip=key==='fabin',inFab=wip||key==='scrap',prog=+between(...band[key]).toFixed(1),rs=R(),rp=R();
       const etaDays=wip?Math.max(1,Math.round((fo-prog)/fo*18+1+R()*2)):key==='scrap'?null:-Math.round(between(...past[key]));
       return {lotid:'ZK'+(10000+n*211+ ++seq)+'.'+(1+Math.floor(R()*3)),wf,stage:key==='fabout'?'eds':key,step:inFab?t.steps[Math.floor(R()*t.steps.length)]:null,prog,
+        stepNo:String(Math.round(prog*10)*1000+(seq*7919+n*3571)%1000).padStart(6,'0'), // 6자리 step. 337929 = 가로축 33.7
         fabOut:etaDays===null?null:day(etaDays),etaDays,status:wip?(rs<.12?'HOLD':rs<.35?'WAIT':'RUN'):null,prio:wip?(rp<.2?'P1':rp<.6?'P2':'P3'):null,yld:yieldOf(key)};
     }));
     states.eds+=states.fabout;delete states.fabout;

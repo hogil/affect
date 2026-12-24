@@ -38,7 +38,7 @@ const binned=(lots,fo,BINS)=>{
 // 원 면적 = 장수. 모든 카드가 같은 눈금
 const RK=16/Math.sqrt(Math.max(...products.flatMap(p=>binned(p.lots,p.fabOut,16).map(wafers)),...cases.flatMap(i=>binned(i.lots,i.fabOut,10).map(wafers))));
 const TK=24/Math.sqrt(Math.max(...[...products,...cases].flatMap(p=>Object.values(p.states))));
-const lotLines=lots=>lots.slice(0,12).map(l=>`${l.lotid} · ${l.wf}장 · 진행도 ${l.prog}${l.stage==='scrap'?' · 폐기':''}`).join('\n')+(lots.length>12?`\n외 ${lots.length-12} lot`:'');
+const lotLines=lots=>lots.slice(0,12).map(l=>`${l.lotid} · ${l.wf}장 · step ${l.stepNo}${l.stage==='scrap'?' · 폐기':''}`).join('\n')+(lots.length>12?`\n외 ${lots.length-12} lot`:'');
 function lane(g,fo,x,cy,f,BINS){
   return (x(0)>8?txt(4,cy+5,g.name,{a:'start',s:13,w:600,c:'var(--fg)'}):'')+`<path d="M${x(0)} ${cy}H${x(fo)}" stroke="var(--line)"/>`+binned(g.lots,fo,BINS).map((lots,n)=>{
     if(!lots.length)return '';

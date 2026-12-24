@@ -116,14 +116,14 @@ function details(button,focusStep,bin){
         }).join('')}
       </div></div>
       <p class="lot-note">선두 ${i.lead.lotid}　·　EDS 도착 기준 ${i.fabOut.toFixed(1)}　·　<span aria-live="polite"></span></p>
-      <div class="scroll"><table><thead><tr><th>Lot ID</th>${many?'<th>제품</th>':''}<th>웨이퍼</th><th>단계</th><th>공정</th><th>진행도</th><th>EDS 도착</th><th>상태</th><th>우선순위</th>${data.some(l=>l.yld)?'<th>EDS 수율</th>':''}</tr></thead>
+      <div class="scroll"><table><thead><tr><th>Lot ID</th>${many?'<th>제품</th>':''}<th>웨이퍼</th><th>단계</th><th>공정</th><th>Step</th><th>EDS 도착</th><th>상태</th><th>우선순위</th>${data.some(l=>l.yld)?'<th>EDS 수율</th>':''}</tr></thead>
       <tbody></tbody></table></div>
     </div>`;
   function displayLots(k){
     const rows=data.filter(filters[k][1]);
     modal.querySelector('.lot-note span').textContent=rows.length+'개 / '+sum(rows,l=>l.wf)+'장';
     modal.querySelector('tbody').innerHTML=rows.map(l=>`<tr>
-      <td>${l.lotid}</td>${many?`<td>${i.parts.find(q=>q.lots.includes(l)).product}</td>`:''}<td>${l.wf}</td><td>${labels[l.stage]}</td><td>${l.step??'—'}</td><td>${l.prog.toFixed(1)}</td>
+      <td>${l.lotid}</td>${many?`<td>${i.parts.find(q=>q.lots.includes(l)).product}</td>`:''}<td>${l.wf}</td><td>${labels[l.stage]}</td><td>${l.step??'—'}</td><td>${l.stepNo}</td>
       <td class="${imminent(l)?'soon':''}">${l.fabOut??'—'}</td>
       <td class="${l.status==='HOLD'?'held':''}">${l.status??'—'}</td><td>${l.prio??'—'}</td>${data.some(l=>l.yld)?`<td>${l.yld?l.yld.toFixed(1)+'%':'—'}</td>`:''}</tr>`).join('');
     modal.querySelectorAll('[data-filter]').forEach((b,n)=>b.setAttribute('aria-pressed',n===k));
