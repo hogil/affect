@@ -47,6 +47,13 @@ const RK=16/Math.sqrt(Math.max(...[...products,...cases].flatMap(p=>binned(p.lot
 const TK=24/Math.sqrt(Math.max(...[...products,...cases].flatMap(p=>Object.values(p.states))));
 const leadLine=l=>`선두 lot ${l.lotid} · ${l.stepNo}`;
 const lotLines=lots=>lots.slice().sort((a,b)=>b.prog-a.prog).slice(0,12).map(l=>`${l.lotid} · ${l.wf}장 · ${l.stepNo}${l.stage==='scrap'?' · 폐기':''}`).join('\n')+(lots.length>12?`\n외 ${lots.length-12} lot`:'');
+// 선두 표시: 원 둘레의 굵은 테두리, 위로 뻗은 선, 가로축 위치를 적은 검은 이름표
+const flag=(cx,cy,r,lead,min,max)=>{
+  const w=62,left=Math.max(min+2,Math.min(max-w+4,cx-w/2));
+  return `<g pointer-events="none"><path d="M${cx} 18V${cy-r-3}" stroke="#111" stroke-width="1.8"/>
+    <circle cx="${cx}" cy="${cy}" r="${r+1.2}" fill="none" stroke="#fff" stroke-width="2.4"/><circle cx="${cx}" cy="${cy}" r="${r+3.2}" fill="none" stroke="#111" stroke-width="2.2"/>
+    <rect x="${left}" y="1" width="${w}" height="18" rx="5" fill="#111"/>${txt(left+w/2,14.2,'선두 '+lead.prog.toFixed(1),{c:'#fff',s:12,w:700})}</g>`;
+};
 function lane(groups,fo,x,cy,BINS){
   const lead=groups.map(g=>g.lead).reduce((a,b)=>b.prog>a.prog?b:a),bins=groups.map(g=>binned(g.lots,fo,BINS));
   return (BINS>10?txt(x(0)-5,cy+5,'사고 물량',{a:'end',s:12.5}):txt(x(0)-5,cy+5,'사고',{a:'end',s:11})+txt(x(0)-5,cy+17,'물량',{a:'end',s:11}))+`<path d="M${x(0)} ${cy}H${x(fo)}" stroke="var(--line)"/>`+bins[0].map((_,n)=>{
@@ -64,7 +71,7 @@ function lane(groups,fo,x,cy,BINS){
     return `<g><title>${leadLine(lead)}\n\n이 구간 ${v}장 · ${lots.length} lot\n${each}${lotLines(lots)}</title>
       <rect x="${x(n*fo/BINS)}" y="${cy-14}" width="${x(fo/BINS)-x(0)}" height="42" fill="transparent"/>
       ${pie}
-      ${lots.includes(lead)?`<circle cx="${cx}" cy="${cy}" r="${r+1}" fill="none" stroke="var(--fg)" stroke-width="1.8"/>`:''}
+      ${lots.includes(lead)?flag(cx,cy,r,lead,x(0),x(fo)):''}
       ${txt(cx,cy+26,K(v),{s:BINS>10?12.5:11.5,w:600,c:'var(--fg)'})}</g>`;
   }).join('');
 }
@@ -145,10 +152,9 @@ const slot=(e,el,W)=>{const G=gutter(W),r=el.getBoundingClientRect();return Math
 // 창 크기에 맞춰 캔버스 폭을 늘리고, 그래프는 카드 안쪽 폭 그대로 그린다
 let W,H,CW,CH;
 function fit(){
-  const {clientWidth:w,clientHeight:h}=main.parentNode,zoom=Math.min(h/1080,w/1920),mw=w/zoom,mh=h/zoom,inner=mw-24,row=(mh-170)/2;
-  main.style.cssText=`width:${mw}px;height:${mh}px;--zoom:${zoom};--row:${row}px`;
-  const cols=Math.floor((inner+14)/312);
-  CW=Math.floor((inner-14*(cols-1))/cols)-30;CH=Math.floor(row)-258;
+  const {clientWidth:w,clientHeight:h}=main.parentNode,zoom=Math.min(h/1080,w/1920),mw=w/zoom,mh=h/zoom,inner=mw-24,row=(mh-170)/2,iw=Math.floor(inner*.18); // iw = 사고 카드 폭. 한 줄 5개, 양옆은 비워 둔다
+  main.style.cssText=`width:${mw}px;height:${mh}px;--zoom:${zoom};--row:${row}px;--iw:${iw}px`;
+  CW=iw-30;CH=Math.floor(row)-258;
   const wide=Math.floor((inner+14)/374);
   W=Math.floor((inner-14*(wide-1))/wide)-26;H=Math.floor(row)-190;
 }

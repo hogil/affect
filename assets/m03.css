@@ -61,7 +61,7 @@ main .key{height:56px;padding:0;gap:10px}main .key .explain{margin:0 auto 0 10px
 .families button{display:block;border:0;background:none;padding:8px 13px;border-radius:6px;color:var(--muted)}
 .families button>b,.families button>small{display:none}.families span{font-size:16px;font-weight:600}.families span small{color:inherit}
 .families button[aria-pressed=true]{background:#111;color:#fff}
-.cases{height:calc(var(--row)*2 + 14px);grid-auto-rows:var(--row);grid-template-columns:repeat(auto-fill,minmax(298px,1fr));margin-right:-14px}
+.cases{height:calc(var(--row)*2 + 14px);grid-auto-rows:var(--row);grid-template-columns:repeat(5,var(--iw));justify-content:center;margin-right:-14px}
 .cases .row,.cases .row>span,.cases .row>small{font-size:15px}.cases .row .yl{font-size:14px}
 .row .d{text-align:right}
 main footer{height:36px;font-size:15px}main footer .legend{font-size:15px}
