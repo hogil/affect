@@ -194,7 +194,7 @@ const stats=(bad,p,q)=>`<div class="nums"><span title="재공 중 사고 ${fmt(b
   ?`<span class="cut" title="EDS 결과가 나온 ${fmt(q.n)}장의 median, 양호와의 차이 ${q.gap}%p"><small>사고 수율</small><b class="${q.low?'low':''}">${q.y}</b><i><em class="${q.low?'low':''}">${q.gap}</em> · ${K(q.n)}</i></span><span><small>양호 수율</small><b>${q.good}</b></span>`:''}</div>`;
 const only=i=>[{name:'사고',lots:i.lots,lead:i.lead,c:split?ink(i):'var(--wave0)'}];
 const facts=i=>{const h=hold(i);
-  return `<div class="line lower"><div class="interval"></div><div class="between swap">${arrival(i)<=0?next(i):'<span></span>'}<span>${h?`HOLD <b>${h}</b>`:''}</span></div></div>`};
+  return `<div class="line lower"><div class="interval"></div><div class="between swap">${arrival(i)<=0?next(i):'<span></span>'}<span>${h?`<span title="공정 진행을 멈추고 보류 중인 lot 수">HOLD <b>${h}</b> lot</span>`:''}</span></div></div>`};
 // 여러 제품에 걸친 사고: 0 = 모두 합친 물량, 1부터 제품 하나씩
 const shownAt={};
 function incidentCard(e){
@@ -245,8 +245,11 @@ render=()=>{
   split=want&&!!family;
   const rows=by(products.filter(p=>!family||p.family===family));
   main.dataset.mode='plot';
-  main.querySelector('.summary').innerHTML=metrics([['제품',rows.length],['재공',K(sum(rows,p=>p.wip))],['사고',K(sum(rows,p=>p.inFab))],
-    ['사고 비중',pct(sum(rows,p=>p.inFab),sum(rows,p=>p.wip))],['HOLD',sum(rows,hold)]]);
+  // 맨 위 요약: 제품군별 사고 · 재공 · 비중. 고른 제품군만 진하게
+  main.querySelector('.summary').innerHTML=`<div class="fams">${[['DRAM','DRAM'],['Flash','Flash'],['전체','']].map(([name,key])=>{
+    const ps=products.filter(p=>!key||p.family===key),bad=sum(ps,p=>p.inFab),wip=sum(ps,p=>p.wip);
+    return `<span class="${key===(family??'')?'on':''}" title="${name} ${ps.length}개 제품\n사고 ${fmt(bad)}장 / 재공 ${fmt(wip)}장"><strong>${name}</strong><small>사고</small><b>${K(bad)}</b><small>재공</small><b>${K(wip)}</b><small>비중</small><b>${pct(bad,wip)}</b></span>`;
+  }).join('')}</div>`;
   main.querySelector('.explain').innerHTML=view.wave
     ?legend([['재공','var(--wave1)'],...(split?[]:[['사고','var(--wave0)']]),['폐기',C.scrap]])
     :'';

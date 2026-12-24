@@ -96,3 +96,6 @@ section.item .interval{font-size:13px}
 /* 주별 Fab-Out량: 사고 뺀 재공 연하늘, 사고 남색 */
 body.light.daily{--wave0:#23395d}
 .legend i.goal,main .key .legend i.goal{border-radius:0;height:2px;width:23px;background:repeating-linear-gradient(90deg,#111 0 5px,transparent 5px 9px)}
+/* 맨 위 제품군별 요약 */
+.fams{display:flex;gap:10px}.fams>span{display:flex;align-items:baseline;gap:6px;padding:7px 14px;border:1px solid var(--line);border-radius:9px;white-space:nowrap}
+.fams>.on{border-color:#111}.fams strong{font-size:16px;margin-right:4px}.fams small{font-size:13px}.fams b{font-size:18px}.fams b:not(:last-child){margin-right:5px}
