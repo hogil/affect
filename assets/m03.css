@@ -1,4 +1,4 @@
-body.light{--wave0:#ec4887;--stock:#3e63dd;--goal:#7d8798;--bg:#fff;--near:#111;--zone:#f1f2f5;--accent:#111;--fg:#111;--ring:#4b5262;--held:#111;--well:#f1f2f5}
+body.light{--wave0:#ef679b;--stock:#5f7ee3;--goal:#7d8798;--bg:#fff;--near:#111;--zone:#f1f2f5;--accent:#111;--fg:#111;--ring:#4b5262;--held:#111;--well:#f1f2f5}
 .light dialog{--surface:#f5f6f8}
 .cases{grid-template-rows:none;grid-auto-rows:407px;overflow-y:auto;scroll-snap-type:y proximity;scrollbar-width:thin;scrollbar-gutter:stable;margin-right:-14px}
 
