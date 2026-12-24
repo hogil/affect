@@ -133,7 +133,7 @@ function weeks(p,groups,W,H){
         return `<rect x="${x(c.w)-bw/2}" y="${a}" width="${bw}" height="${h}" fill="${fill}"/>${ink&&at?txt(x(c.w),at+fs*.36,K(v),{c:ink,s:fs,w:650}):''}`};
       return `<g><title>${span}\n재공 ${fmt(c.all)}장\n사고 ${fmt(c.bad)}장${held?` (HOLD ${held}장)`:''}\n재공 - 사고 ${fmt(c.rest)}장\n목표 ${fmt(c.goal)}장 → ${gap<0?'부족':'초과'} ${fmt(Math.abs(gap))}장 (${r}%)${c.lots.length?'\n\n'+lotLines(c.lots):''}</title>
         <rect x="${x(c.w)-cw/2}" y="0" width="${cw}" height="${base}" fill="transparent"/>
-        ${solo?'':bar(c.rest,'var(--stock)','#111')}${c.parts.map(({g,v})=>bar(v,g.c,solo?'':split?'#111':'#fff')).join('')}
+        ${solo?'':bar(c.rest,'var(--stock)','var(--stock-ink)')}${c.parts.map(({g,v})=>bar(v,g.c,solo?'':split?'#111':'var(--wave0-ink)')).join('')}
         ${solo?c.bad?txt(x(c.w),y(c.bad)-5,K(c.bad),{c:'var(--fg)',s:fs,w:650}):'':txt(x(c.w),Math.min(y(c.all),line)-6,r+'%',{c:tone(r),s:fs,w:700})}
         <path d="M${x(c.w)} ${base}v5" stroke="var(--axis)"/>${txt(x(c.w),H-5,span,{s:W<460?10.5:fs})}</g>`;
     }).join('')}
@@ -154,8 +154,8 @@ let W,H,CW,CH;
 function fit(){
   const {clientWidth:w,clientHeight:h}=main.parentNode,zoom=Math.min(h/1080,w/1920),mw=w/zoom,mh=h/zoom,inner=mw-24,row=(mh-170)/2,iw=Math.floor(inner*.18); // iw = 카드 폭. 사고·제품 모두 한 줄 5개, 양옆은 비워 둔다
   main.style.cssText=`width:${mw}px;height:${mh}px;--zoom:${zoom};--row:${row}px;--iw:${iw}px;--side:${Math.floor((inner-iw*5-56)/2)}px`;
-  CW=iw-30;CH=Math.floor(row)-258;
-  W=iw-26;H=Math.floor(row)-190;
+  CW=iw-30;CH=Math.floor(row)-240;
+  W=iw-26;H=Math.floor(row)-172;
 }
 fit();
 window.addEventListener('resize',()=>{fit();render()});
@@ -189,8 +189,12 @@ function edsYield(i){
 const drop=q=>`<em class="drop ${q.low?'low':''}" title="양호 수율과의 차이(%p)">${q.gap}</em>`;
 // 수율 한 줄: 양호 · 사고 · 차이 · 계산에 쓴 장수
 const yields=q=>q?`<span class="yields"><small>수율</small><span>양호 <b>${q.good}</b></span><span>사고 <b class="${q.low?'low':''}">${q.y}</b></span>${drop(q)}<small class="n" title="EDS 결과가 나온 웨이퍼 수">계산 ${fmt(q.n)}장</small></span>`:'';
-const stats=(bad,p,q)=>`<div class="nums"><span title="재공 중 사고 ${fmt(bad)}장"><small>사고</small><b>${K(bad)}</b><i>${pct(bad,p.wip)}</i></span><span title="재공 ${fmt(p.wip)}장"><small>재공</small><b>${K(p.wip)}</b></span>${q
-  ?`<span class="cut" title="EDS 결과가 나온 ${fmt(q.n)}장의 median, 양호와의 차이 ${q.gap}%p"><small>사고 수율</small><b class="${q.low?'low':''}">${q.y}</b><i><em class="${q.low?'low':''}">${q.gap}</em> · ${K(q.n)}</i></span><span><small>양호 수율</small><b>${q.good}</b></span>`:''}</div>`;
+// 숫자 한 줄: 왼쪽 끝에 사고 · 재공 · 비율, 오른쪽 끝에 사고 수율 · 양호 수율 · 수율 GAP
+const stats=(bad,p,q)=>{
+  const cell=(name,v,c='')=>`<span><small>${name}</small><b class="${c}">${v}</b></span>`,low=q?.low?'low':'';
+  return `<div class="nums"><span class="qtys" title="재공 ${fmt(p.wip)}장 중 사고 ${fmt(bad)}장">${cell('사고',K(bad))}${cell('재공',K(p.wip))}${cell('비율',pct(bad,p.wip))}</span>${q
+    ?`<span class="ylds" title="EDS 결과가 나온 ${fmt(q.n)}장의 median, 양호와의 차이 ${q.gap}%p">${cell('사고 수율',q.y,low)}${cell('양호 수율',q.good)}${cell('수율 GAP',q.gap,low)}</span>`:''}</div>`;
+};
 const only=i=>[{name:'사고',lots:i.lots,lead:i.lead,c:split?ink(i):'var(--wave0)'}];
 const facts=i=>{const h=hold(i);
   return `<div class="line lower"><div class="interval"></div><div class="between swap">${arrival(i)<=0?next(i):'<span></span>'}<span>${h?`<span title="공정 진행을 멈추고 보류 중인 lot 수">HOLD <b>${h}</b> lot</span>`:''}</span></div></div>`};
@@ -238,6 +242,24 @@ function card(p){
       <i style="background:${split?ink(i):'var(--wave0)'}"></i><span class="t">${i.title}</span>${y?`<span class="y"><b class="${y.low?'low':''}">${y.y}</b> ${drop(y)}</span>`:''}<span class="w">${K(i.states.fabin)}</span><span class="d" title="${leadLine(firstLot(i.lots))}"><small>${md(arrival(i))}</small> ${badge(arrival(i))}</span></button>`}).join('')}</div><div class="interval"></div></div>
   </section>`;
 }
+// 주별 Fab-Out량 색: 사고와 재공 - 사고를 10가지씩 따로 고른다. Step별 현황에는 쓰지 않는다
+const TONES={
+  wave0:{name:'사고',at:0,list:[['분홍','#ff5fa2'],['연분홍','#ffb8d2'],['노랑','#ffd43b'],['연두','#b5e25f'],['하늘','#7ccbf7'],['주황','#ff8a3d'],['보라','#8b5cf6'],['청록','#19b8a6'],['빨강','#e03131'],['남색','#1f2f56']]},
+  stock:{name:'재공 - 사고',at:0,list:[['검정','#16181d'],['진회색','#4a5060'],['남색','#22366b'],['진보라','#43306f'],['진초록','#1b5043'],['연하늘','#bfe0f7'],['연노랑','#fbe49a'],['연분홍','#f9d0de'],['연보라','#d9d2f5'],['베이지','#eadfcb']]}
+};
+const inkOn=c=>{const [r,g,b]=[1,3,5].map(k=>parseInt(c.slice(k,k+2),16));return r*.299+g*.587+b*.114>140?'#111':'#fff'};
+const paint=()=>Object.entries(TONES).forEach(([key,t])=>{
+  const c=t.list[t.at][1],css=document.body.style;
+  if(view.wave){css.removeProperty('--'+key);css.removeProperty(`--${key}-ink`)}
+  else{css.setProperty('--'+key,c);css.setProperty(`--${key}-ink`,inkOn(c))}
+});
+main.addEventListener('click',e=>{
+  const b=e.target.closest('[data-tone]');
+  if(!b)return;
+  TONES[b.dataset.tone].at=Number(b.dataset.n);
+  main.querySelectorAll(`[data-tone="${b.dataset.tone}"]`).forEach(x=>x.setAttribute('aria-pressed',x===b));
+  paint();
+});
 render=()=>{
   const order=Number(main.querySelector('.orders [aria-pressed=true]').dataset.order),get=ORDERS[order][1],family=main.dataset.family;
   const by=list=>order===3?list:list.slice().sort((a,b)=>get(b)-get(a)||b.target-a.target);
@@ -251,10 +273,10 @@ render=()=>{
   }).join('')}</div>`;
   main.querySelector('.explain').innerHTML=view.wave
     ?legend([['재공','var(--wave1)'],...(split?[]:[['사고','var(--wave0)']]),['폐기',C.scrap]])
-    :'';
+    :`<div class="pick">${Object.entries(TONES).map(([key,t])=>`<span>${t.name}${t.list.map(([name,c],n)=>`<button type="button" data-tone="${key}" data-n="${n}" aria-pressed="${t.at===n}" aria-label="${t.name} ${n+1}번 ${name}" title="${name}" style="background:${c};color:${inkOn(c)}!important">${n+1}</button>`).join('')}</span>`).join('')}</div>`;
   const grid=main.querySelector('.cases');
   grid.classList.toggle('byproduct',!!family);
-  main.classList.toggle('weekly',!view.wave); // 주별 화면은 Step별 현황과 다른 색을 쓴다
+  paint();
   grid.innerHTML=family?rows.map(card).join(''):by(cases).map(incidentCard).join('');
   const key=[family,order].join();
   if(grid.dataset.key!==key){grid.scrollTop=0;grid.dataset.key=key}

@@ -67,7 +67,7 @@ main .key{height:56px;padding:0;gap:10px}main .key .explain{margin:0 auto 0 10px
 main footer{height:36px;font-size:15px}main footer .legend{font-size:15px}
 .item .nums,.cases button.item .nums{gap:16px;align-items:flex-start;min-height:59px}
 .item .nums span{gap:0}.item .nums i{margin:0;font-size:15px;line-height:1.3;font-family:inherit}.item .nums b{font-size:19px;line-height:1.25}
-.nums .cut{border-left:1px solid var(--line);padding-left:16px}.item .nums .low{color:#d13438}.item .nums em{font-weight:650}
+.item .nums .low{color:#d13438}.item .nums em{font-weight:650}
 section.item .nums{margin:0 18px 0 auto}section.item>.between{align-items:flex-start}
 .slot{position:relative;min-width:0;min-height:0}.cases .slot>.item{width:100%;height:100%}
 .cases .slot>.item{padding:16px 14px 12px}.slot .item>.between{align-items:flex-end}.slot .identity strong{white-space:nowrap}
@@ -82,8 +82,7 @@ main .item .next b.dd.dd.dd,main .item .row b.dd.dd.dd{padding:0 5px;border-radi
 main .item b.dd.dd.dd.dd.near,dialog b.dd.near{background:#111;color:#fff}
 main .item b.dd.dd.dd.dd.past,dialog b.dd.past{background:#0f766e;color:#fff}
 /* 사고·재공 | 사고 수율·양호 수율: 두 묶음. 칸 폭을 고정해 모든 카드에서 같은 자리에 온다 */
-.item .nums,.cases button.item .nums{display:grid;grid-template-columns:50px 52px 88px 56px;column-gap:7px;justify-content:start}
-.item .nums span{white-space:nowrap}.nums .cut{margin-left:15px;padding-left:14px}
+.item .nums span{white-space:nowrap}
 section.item{padding:12px 12px 9px}section.item .nums{margin:0}
 section.item>.between{align-items:center}section.item .eta{display:flex;align-items:center;gap:12px}
 section.item .interval{font-size:13px}
@@ -102,16 +101,12 @@ main{padding-inline:calc(12px + var(--side))}
 /* 제품 카드 목록: 긴 사고명이 잘리지 않게 칸 사이와 숫자 폭을 줄인다 */
 .cases .row{gap:4px}.cases .row .t{font-size:13px;letter-spacing:-.6px}.cases .row .y{font-size:12.5px;letter-spacing:-.5px}.row .y .drop{font-size:11.5px}
 .cases .row .w{min-width:26px;font-size:13px;letter-spacing:-.5px}.row .d{min-width:72px;letter-spacing:-.5px}.row .d small{font-size:12px}main .item .row b.dd.dd.dd{font-size:12px;padding:0 3px}
-/* 임시: 주별 Fab-Out량의 사고 · 재공 - 사고 색 조합 고르기. 정해지면 이 묶음을 지우고 한 조합만 남긴다 */
-main.weekly .cases>:nth-child(10n+1){--wave0:#e8590c;--stock:#b8dcf5;--pick:'1번'}
-main.weekly .cases>:nth-child(10n+2){--wave0:#6a3fc8;--stock:#fbe08a;--pick:'2번'}
-main.weekly .cases>:nth-child(10n+3){--wave0:#c2255c;--stock:#c6e8b0;--pick:'3번'}
-main.weekly .cases>:nth-child(10n+4){--wave0:#0b7285;--stock:#ffd0b0;--pick:'4번'}
-main.weekly .cases>:nth-child(10n+5){--wave0:#1f2a44;--stock:#f7bfd0;--pick:'5번'}
-main.weekly .cases>:nth-child(10n+6){--wave0:#2b8a3e;--stock:#e0d3f7;--pick:'6번'}
-main.weekly .cases>:nth-child(10n+7){--wave0:#8a4b21;--stock:#a9e3dc;--pick:'7번'}
-main.weekly .cases>:nth-child(10n+8){--wave0:#212529;--stock:#ffc94d;--pick:'8번'}
-main.weekly .cases>:nth-child(10n+9){--wave0:#c92a2a;--stock:#ead9bd;--pick:'9번'}
-main.weekly .cases>:nth-child(10n+10){--wave0:#1971c2;--stock:#f3a683;--pick:'10번'}
-.cases .visual:has([stroke="var(--goal)"]){position:relative}
-.cases .visual:has([stroke="var(--goal)"])::after{content:var(--pick);position:absolute;left:43%;bottom:32px;transform:translateX(-50%);width:auto;height:auto;inset-inline-end:auto;top:auto;background:#fff;color:#111;border:1px solid #111;border-radius:6px;padding:1px 8px;font-size:14px;font-weight:700;pointer-events:none}
+/* 숫자 줄: 두 묶음을 양쪽 끝에 붙인다 */
+.item .nums,.cases button.item .nums{display:flex;justify-content:space-between;gap:0;min-height:41px;margin-top:3px}
+.item .nums .qtys,.item .nums .ylds{display:grid;grid-template-columns:34px 43px 44px;column-gap:8px}
+.item .nums .ylds{grid-template-columns:47px 47px 48px;column-gap:7px;text-align:right;border-left:1px solid var(--line);padding-left:7px}
+.item .nums small{font-size:11.5px;letter-spacing:-.2px}.item .nums b{font-size:16.5px;letter-spacing:-.5px}
+/* 주별 Fab-Out량 색 고르기 */
+.pick{display:grid;gap:4px}.pick>span{display:grid;grid-template-columns:74px repeat(10,30px);gap:4px;align-items:center;font-size:13px;color:var(--fg)}
+main .pick button{display:block;height:21px;padding:0;text-align:center;border:0;border-radius:5px;font-size:12px;font-weight:700;cursor:pointer}
+main .pick button[aria-pressed=true]{outline:2px solid #111;outline-offset:1px}
