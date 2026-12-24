@@ -52,7 +52,7 @@ section.item .interval{position:absolute;inset:0;background:var(--panel);border-
 .drop.low{background:#fde8e8;color:#c42b30}.yl .drop:not(.low){background:var(--well)}
 .cases button.item .nums{gap:26px}
 /* 넓은 화면: 머리말 두 줄로 줄이고 나머지는 카드에 */
-main{padding:8px 18px}
+main{padding:8px 12px}
 main header{height:54px;padding:0 6px}main header>div:first-child{display:flex;align-items:baseline;gap:14px}
 main h1{font-size:25px;margin:0;letter-spacing:-.8px}
 main .summary .metrics{gap:30px}main .summary .metrics span{flex-direction:row;align-items:baseline;gap:7px}main .summary .metrics b{font-size:21px}
@@ -61,7 +61,7 @@ main .key{height:56px;padding:0;gap:10px}main .key .explain{margin:0 auto 0 10px
 .families button{display:block;border:0;background:none;padding:8px 13px;border-radius:6px;color:var(--muted)}
 .families button>b,.families button>small{display:none}.families span{font-size:16px;font-weight:600}.families span small{color:inherit}
 .families button[aria-pressed=true]{background:#111;color:#fff;box-shadow:none}
-.cases{height:calc(var(--row)*2 + 14px);grid-auto-rows:var(--row);grid-template-columns:repeat(auto-fill,minmax(350px,1fr));margin-right:-14px}
+.cases{height:calc(var(--row)*2 + 14px);grid-auto-rows:var(--row);grid-template-columns:repeat(auto-fill,minmax(298px,1fr));margin-right:-14px}
 .cases .row,.cases .row>span,.cases .row>small{font-size:15px}.cases .row .yl{font-size:14px}
 .row .d{text-align:right}.foot:not(.split) .rows{column-gap:14px}.foot:not(.split) .row{gap:5px;padding:0}.cases .foot:not(.split) .row .w{min-width:0}.cases .foot:not(.split) .row .t{letter-spacing:-.4px}.foot:not(.split) .row .d{min-width:0}
 main footer{height:36px;font-size:15px}main footer .legend{font-size:15px}
@@ -70,7 +70,8 @@ main footer{height:36px;font-size:15px}main footer .legend{font-size:15px}
 .nums .cut{border-left:1px solid var(--line);padding-left:16px}.item .nums .low{color:#d13438}.item .nums em{font-weight:650}
 section.item .nums{margin:0 18px 0 auto}section.item>.between{align-items:flex-start}
 .slot{position:relative;min-width:0;min-height:0}.cases .slot>.item{width:100%;height:100%}
-.step{position:absolute;left:112px;top:9px;display:flex;align-items:center;gap:3px;height:28px;font-size:13px;color:var(--fg)}
+.cases .slot>.item{padding:16px 14px 12px}.slot .item>.between{align-items:flex-end}.slot .identity strong{white-space:nowrap}
+.step{position:absolute;right:14px;top:8px;display:flex;align-items:center;gap:3px;height:28px;font-size:13px;color:var(--fg)}
 .cases .step button{width:24px;height:24px;padding:0 0 2px;border:1px solid var(--axis);border-radius:6px;background:var(--panel);font-size:16px;line-height:1;display:flex;flex-direction:row;align-items:center;justify-content:center}
 .cases .step button:hover:not(:disabled){border-color:#111}.step button:disabled{opacity:.35;cursor:default}
 .step span{min-width:84px;text-align:center;font-weight:600;white-space:nowrap}

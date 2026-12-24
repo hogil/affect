@@ -48,7 +48,7 @@ function lane(g,fo,x,cy,f,BINS){
     return `<g><title>${v}장 · ${lots.length} lot\n${lotLines(lots)}</title>
       <circle cx="${cx}" cy="${cy}" r="${r}" fill="${g.c}"/>${slice}
       ${lots.includes(g.lead)?`<circle cx="${cx}" cy="${cy}" r="${r+1}" fill="none" stroke="var(--fg)" stroke-width="1.8"/>`:''}
-      ${txt(cx,cy+26*f,K(v),{s:12.5,w:600,c:'var(--fg)'})}</g>`;
+      ${txt(cx,cy+26*f,K(v),{s:x(0)>8?12.5:11.5,w:600,c:'var(--fg)'})}</g>`;
   }).join('');
 }
 // 회색 = 제품 전체 진행 물량, 바닥의 색 띠 = 그중 사고. 세로 눈금이 같아 띠 두께가 곧 비중이다
@@ -81,13 +81,13 @@ function days(p,groups,W,H){
   // 좁은 카드에서 세 자리 숫자가 이웃과 겹치면 큰 쪽만 적는다
   const shown=[];
   sums.map((v,n)=>[v,n]).sort((a,b)=>b[0]-a[0]).forEach(([v,n])=>{
-    const wide=m=>K(sums[m]).length*(W<460?6.2:7.6);
+    const wide=m=>K(sums[m]).length*(W<460?6.9:7.6);
     if(v&&shown.every(m=>Math.abs(x(m+1)-x(n+1))>(wide(m)+wide(n))/2+1))shown.push(n);
   });
   return chart(W,H,'FAB Out까지 남은 일수별 도착 물량',`
     <rect x="8" y="2" width="${x(3.5)-8}" height="${base-2}" rx="4" fill="var(--zone)"/>${txt(14,16,'3일 내',{a:'start',c:'var(--near)',s:12.5,w:600})}
     <path d="M8 ${base}H${W-4}" stroke="var(--axis)"/>
-    ${[0,5,10,15].map(d=>`<path d="M${x(d)} ${base}v5" stroke="var(--axis)"/>${txt(x(d),H-5,d?`${md(d)} D-${d}`:'오늘')}`).join('')}
+    ${[0,5,10,15].map(d=>`<path d="M${x(d)} ${base}v5" stroke="var(--axis)"/>${txt(x(d),H-5,d?`${md(d)} D-${d}`:'오늘',{s:W<460?11.5:13})}`).join('')}
     ${byDay.map((parts,n)=>{
       const total=sum(parts,s=>s.v);let y=base;
       if(!total)return '';
@@ -110,10 +110,10 @@ const slot=(e,el,W)=>{const G=gutter(W),r=el.getBoundingClientRect();return Math
 // 창 크기에 맞춰 캔버스 폭을 늘리고, 그래프는 카드 안쪽 폭 그대로 그린다
 let W,H,CW,CH;
 function fit(){
-  const {clientWidth:w,clientHeight:h}=main.parentNode,zoom=Math.min(h/1080,w/1920),mw=w/zoom,mh=h/zoom,inner=mw-36,row=(mh-170)/2;
+  const {clientWidth:w,clientHeight:h}=main.parentNode,zoom=Math.min(h/1080,w/1920),mw=w/zoom,mh=h/zoom,inner=mw-24,row=(mh-170)/2;
   main.style.cssText=`width:${mw}px;height:${mh}px;--zoom:${zoom};--row:${row}px`;
-  const cols=Math.floor((inner+14)/364);
-  CW=Math.floor((inner-14*(cols-1))/cols)-38;CH=Math.floor(row)-258;
+  const cols=Math.floor((inner+14)/312);
+  CW=Math.floor((inner-14*(cols-1))/cols)-30;CH=Math.floor(row)-258;
   W=Math.floor((inner-28)/3)-38;H=Math.floor(row)-232;
 }
 fit();
@@ -157,7 +157,7 @@ function incidentCard(e){
     <span class="between">${many>1?`<span class="identity"><small>${i.id}　${i.line}</small><strong>${i.title}</strong></span>`:identity(i)}${eta(i)}</span>
     ${stats(v,p,q)}
     <span class="visual">${view.plot(p,only(i),CW,CH)}</span>
-    ${tracker(i,{w:CW,gap:(CW-110)/4,h:69,cy:27,k:TK,min:14,fs:12,thick:300,show:K})}${facts(i)}</button>${many>1?`<div class="step" role="group" aria-label="제품 바꿔 보기" title="휠로도 제품을 바꿀 수 있습니다">
+    ${tracker(i,{w:CW,x0:24,gap:(CW-98)/4,ns:11.5,h:69,cy:27,k:TK,min:14,fs:12,thick:300,show:K})}${facts(i)}</button>${many>1?`<div class="step" role="group" aria-label="제품 바꿔 보기" title="휠로도 제품을 바꿀 수 있습니다">
       <button type="button" data-move="-1" aria-label="이전 제품" ${k?'':'disabled'}>−</button><span aria-live="polite">${k?`${i.product} <small>${k}/${many}</small>`:i.product}</span><button type="button" data-move="1" aria-label="다음 제품" ${k<many?'':'disabled'}>+</button></div>`:''}</div>`;
 }
 function move(slot,by){
