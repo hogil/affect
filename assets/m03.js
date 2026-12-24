@@ -254,6 +254,7 @@ render=()=>{
     :'';
   const grid=main.querySelector('.cases');
   grid.classList.toggle('byproduct',!!family);
+  main.classList.toggle('weekly',!view.wave); // 주별 화면은 Step별 현황과 다른 색을 쓴다
   grid.innerHTML=family?rows.map(card).join(''):by(cases).map(incidentCard).join('');
   const key=[family,order].join();
   if(grid.dataset.key!==key){grid.scrollTop=0;grid.dataset.key=key}

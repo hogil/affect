@@ -102,16 +102,16 @@ main{padding-inline:calc(12px + var(--side))}
 /* 제품 카드 목록: 긴 사고명이 잘리지 않게 칸 사이와 숫자 폭을 줄인다 */
 .cases .row{gap:4px}.cases .row .t{font-size:13px;letter-spacing:-.6px}.cases .row .y{font-size:12.5px;letter-spacing:-.5px}.row .y .drop{font-size:11.5px}
 .cases .row .w{min-width:26px;font-size:13px;letter-spacing:-.5px}.row .d{min-width:72px;letter-spacing:-.5px}.row .d small{font-size:12px}main .item .row b.dd.dd.dd{font-size:12px;padding:0 3px}
-/* 임시: '재공 - 사고' 색 고르기. 정해지면 이 묶음을 지우고 --stock 하나만 남긴다 */
-.cases>:nth-child(10n+1){--stock:#bfe0f7;--pick:'1번'}
-.cases>:nth-child(10n+2){--stock:#d9d2f5;--pick:'2번'}
-.cases>:nth-child(10n+3){--stock:#f9d0de;--pick:'3번'}
-.cases>:nth-child(10n+4){--stock:#ffd5bd;--pick:'4번'}
-.cases>:nth-child(10n+5){--stock:#fbe49a;--pick:'5번'}
-.cases>:nth-child(10n+6){--stock:#d9ecae;--pick:'6번'}
-.cases>:nth-child(10n+7){--stock:#eadfcb;--pick:'7번'}
-.cases>:nth-child(10n+8){--stock:#c3d0e0;--pick:'8번'}
-.cases>:nth-child(10n+9){--stock:#8fc1ea;--pick:'9번'}
-.cases>:nth-child(10n+10){--stock:#f5c451;--pick:'10번'}
+/* 임시: 주별 Fab-Out량의 사고 · 재공 - 사고 색 조합 고르기. 정해지면 이 묶음을 지우고 한 조합만 남긴다 */
+main.weekly .cases>:nth-child(10n+1){--wave0:#e8590c;--stock:#b8dcf5;--pick:'1번'}
+main.weekly .cases>:nth-child(10n+2){--wave0:#6a3fc8;--stock:#fbe08a;--pick:'2번'}
+main.weekly .cases>:nth-child(10n+3){--wave0:#c2255c;--stock:#c6e8b0;--pick:'3번'}
+main.weekly .cases>:nth-child(10n+4){--wave0:#0b7285;--stock:#ffd0b0;--pick:'4번'}
+main.weekly .cases>:nth-child(10n+5){--wave0:#1f2a44;--stock:#f7bfd0;--pick:'5번'}
+main.weekly .cases>:nth-child(10n+6){--wave0:#2b8a3e;--stock:#e0d3f7;--pick:'6번'}
+main.weekly .cases>:nth-child(10n+7){--wave0:#8a4b21;--stock:#a9e3dc;--pick:'7번'}
+main.weekly .cases>:nth-child(10n+8){--wave0:#212529;--stock:#ffc94d;--pick:'8번'}
+main.weekly .cases>:nth-child(10n+9){--wave0:#c92a2a;--stock:#ead9bd;--pick:'9번'}
+main.weekly .cases>:nth-child(10n+10){--wave0:#1971c2;--stock:#f3a683;--pick:'10번'}
 .cases .visual:has([stroke="var(--goal)"]){position:relative}
 .cases .visual:has([stroke="var(--goal)"])::after{content:var(--pick);position:absolute;left:43%;bottom:32px;transform:translateX(-50%);width:auto;height:auto;inset-inline-end:auto;top:auto;background:#fff;color:#111;border:1px solid #111;border-radius:6px;padding:1px 8px;font-size:14px;font-weight:700;pointer-events:none}
